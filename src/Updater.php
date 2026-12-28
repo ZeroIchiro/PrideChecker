@@ -167,11 +167,7 @@ final class Updater
         $this->swap($newDir);
 
         if ($this->pdo !== null) {
-            Installer::applySchema($this->pdo, PC_ROOT . '/install/schema.sql');
-            Installer::migrate($this->pdo);
-            // Standardwerte ergänzen (idempotent, überschreibt nichts) — damit
-            // neue Defaults künftiger Versionen auch per Web-Update ankommen.
-            Installer::seedDefaults($this->pdo);
+            $this->runSchemaMaintenance();
         }
 
         if ($channel === 'release') {
@@ -194,6 +190,63 @@ final class Updater
                 ? pc_t('Update auf Version :version eingespielt.', [':version' => (string) $newVersion])
                 : pc_t('Dev-Stand übernommen (Commit :sha).', [':sha' => substr((string) $newSha, 0, 10)]),
         ];
+    }
+
+    /**
+     * Schema prüfen/ergänzen: fehlende Tabellen aus install/schema.sql
+     * anlegen, Migrationen und Standardwerte ausführen (idempotent).
+     * Repariert Deployments, deren Code aktueller ist als ihr Schema —
+     * apply() steigt bei „up to date“ aus und würde das Schema sonst
+     * nicht anfassen.
+     * @return array{status:string, message:string}
+     * @throws RuntimeException wenn danach erwartete Tabellen fehlen
+     */
+    public function repairSchema(): array
+    {
+        if ($this->pdo === null) {
+            throw new RuntimeException(pc_t('Für die Schema-Prüfung ist eine Datenbankverbindung nötig.'));
+        }
+        $expected = self::expectedTables(PC_ROOT . '/install/schema.sql');
+        $missing = array_values(array_diff($expected, $this->existingTables()));
+
+        $this->runSchemaMaintenance();
+
+        $stillMissing = array_values(array_diff($expected, $this->existingTables()));
+        if ($stillMissing !== []) {
+            throw new RuntimeException(pc_t('Schema unvollständig — es fehlen weiterhin: :tables.', [':tables' => implode(', ', $stillMissing)]));
+        }
+        if ($missing === []) {
+            return ['status' => 'ok', 'message' => pc_t('Schema war vollständig — Migrationen und Standardwerte geprüft.')];
+        }
+        return ['status' => 'repaired', 'message' => pc_t('Fehlende Tabellen angelegt: :tables.', [':tables' => implode(', ', $missing)])];
+    }
+
+    /** Tabellennamen aus dem Schema-Script lesen (CREATE TABLE IF NOT EXISTS …). */
+    private static function expectedTables(string $schemaFile): array
+    {
+        $sql = (string) file_get_contents($schemaFile);
+        preg_match_all('~CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`?([a-zA-Z0-9_]+)`?~i', $sql, $m);
+        return array_values(array_unique($m[1] ?? []));
+    }
+
+    /** Alle Tabellennamen der aktuellen Datenbank. */
+    private function existingTables(): array
+    {
+        $names = [];
+        foreach ($this->pdo->query('SHOW TABLES') as $row) {
+            $names[] = (string) reset($row);
+        }
+        return $names;
+    }
+
+    /** Schema, Migrationen und Standardwerte (idempotent). */
+    private function runSchemaMaintenance(): void
+    {
+        Installer::applySchema($this->pdo, PC_ROOT . '/install/schema.sql');
+        Installer::migrate($this->pdo);
+        // Standardwerte ergänzen (idempotent, überschreibt nichts) — damit
+        // neue Defaults künftiger Versionen auch per Web-Update ankommen.
+        Installer::seedDefaults($this->pdo);
     }
 
     /* ---------- Internas ---------------------------------------------------- */

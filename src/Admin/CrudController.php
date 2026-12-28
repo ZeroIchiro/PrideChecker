@@ -87,6 +87,7 @@ final class CrudController
             'record'    => $record,
             'values'    => $values,
             'relations' => $relations,
+            'werk_fields' => $params['type'] === 'werk' ? FieldRepository::all('werk') : [],
             'errors'    => $errors['messages'] ?? [],
             'canPublish' => Auth::can('publish'),
             'canManage' => Auth::can('manage'),
@@ -391,6 +392,15 @@ final class CrudController
         }
 
         if ($type === 'werk') {
+            // „Art des Werks“ ist als Einfachauswahl (Dropdown) Pflichtfeld —
+            // siehe EntityConfig: single + required.
+            $fieldIds = array_values(array_filter((array) ($_POST['field_ids'] ?? [])));
+            if (count($fieldIds) > 1) {
+                $errors['field_ids'] = \pc_t('Bitte genau eine Art des Werks auswählen.');
+            } elseif (count($fieldIds) === 0) {
+                $errors['field_ids'] = \pc_t('Art des Werks ist erforderlich.');
+            }
+
             $n = 0;
             foreach (self::titleRowsFromPost() as $row) {
                 $n++;

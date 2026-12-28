@@ -213,6 +213,8 @@ def main():
     code, _, formHtml = browser.get("/admin/werk/neu")
     check("Werk-Formular mit Beteiligten-Picker", "pc_werk_picker" in formHtml)
     check("Werk-Formular mit Sprachauswahl am Haupttitel", "title_lang" in formHtml and "pc-title-template" in formHtml)
+    check("Art-des-Werks-Dropdown im Formular", "f-field-ids" in formHtml and "Bitte wählen" in formHtml)
+    werk_field, _ = sql("SELECT id FROM pridechecker.pc_fields WHERE kind='werk' AND name='Film'")
     token = browser.csrf_from(formHtml)
     m_action = re.search(r'<form method="post" action="([^"]+)" class="admin-form">', formHtml)
     code, url, _ = browser.post(m_action.group(1) if m_action else "/admin/werk", {
@@ -220,11 +222,14 @@ def main():
         "title_langs[]": "es", "title_alts[]": "E2E-Werk (Español)",
         "description": "E2E-Testwerk mit explizit queerer Geschichte.",
         "public_note": "", "internal_note": "",
-        "field_ids[]": "", "person_ids[]": person_id, "werk_roles[]": "Autorin",
+        "field_ids[]": werk_field, "person_ids[]": person_id, "werk_roles[]": "Autorin",
     })
     m = re.search(r"/admin/werk/(\d+)$", url)
     werk_id = m.group(1) if m else None
     check("Werk angelegt (Redirect in Bearbeitungsansicht)", werk_id is not None, f"(url {url})")
+
+    count, _ = sql(f"SELECT COUNT(*) FROM pridechecker.pc_work_fields WHERE werk_id={werk_id}")
+    check("Art des Werks gespeichert (genau eine)", count == "1", f"(got {count})")
 
     count, _ = sql(f"SELECT COUNT(*) FROM pridechecker.pc_work_persons WHERE werk_id={werk_id} AND role='Autorin'")
     check("Werk ↔ Person mit Rolle verknüpft", count == "1", f"(got {count})")

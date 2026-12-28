@@ -176,4 +176,22 @@ final class SettingsController
         }
         pc_redirect('admin/einstellungen');
     }
+
+    /** Schema prüfen/ergänzen (nur Administrator) — repariert fehlende Tabellen. */
+    public function repairSchema(array $params = []): void
+    {
+        if (!Auth::can('manage')) {
+            Flash::set('error', pc_t('Einstellungen sind der Administrator-Rolle vorbehalten.'));
+            pc_redirect('admin');
+        }
+
+        try {
+            $updater = new \PC\Updater(\PC\Database::pdo());
+            $outcome = $updater->repairSchema();
+            Flash::set('ok', $outcome['message']);
+        } catch (\RuntimeException $e) {
+            Flash::set('error', $e->getMessage());
+        }
+        pc_redirect('admin/einstellungen');
+    }
 }

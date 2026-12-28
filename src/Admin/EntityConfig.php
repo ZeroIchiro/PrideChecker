@@ -57,7 +57,7 @@ final class EntityConfig
                     'title_lang'  => ['type' => 'lang', 'label' => 'Sprache (Haupttitel)', 'manual' => true],
                     'year'        => ['type' => 'year', 'label' => 'Jahr (Erscheinungsjahr)'],
                     'description' => ['type' => 'textarea', 'label' => 'Beschreibung', 'max' => 8000],
-                    'fields'      => ['type' => 'multi_field', 'label' => 'Medienart', 'kind' => 'werk'],
+                    'fields'      => ['type' => 'multi_field', 'label' => 'Art des Werks', 'kind' => 'werk', 'single' => true, 'required' => true],
                     'public_note' => ['type' => 'textarea', 'label' => 'Redaktionelle Hinweise & Korrekturen (öffentlich)', 'max' => 4000],
                     'internal_note' => ['type' => 'textarea', 'label' => 'Interne Notiz (erscheint nie öffentlich)', 'max' => 4000],
                 ],
