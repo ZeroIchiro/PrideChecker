@@ -11,3 +11,6 @@ storage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Python-Artefakte
+__pycache__/
