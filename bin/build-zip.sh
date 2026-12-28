@@ -21,7 +21,9 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("pc-version.txt", version + "\n")
     for d in include_dirs:
         for p in sorted((root / d).rglob("*")):
-            if p.is_file() and "__pycache__" not in p.parts and not (d == "config" and p.name == "config.php"):
+            if p.is_file() and "__pycache__" not in p.parts \
+                    and not (d == "config" and p.name == "config.php") \
+                    and not (d == "bin" and p.name == "build-zip.sh"):
                 z.write(p, p.relative_to(root))
     for f in include_files:
         z.write(root / f, f)
