@@ -211,7 +211,7 @@ return [
     'GitHub-Repository muss im Format Besitzer/Repository angegeben werden.' => 'The GitHub repository must be given as owner/repository.',
     'Gitea-Repository muss im Format Besitzer/Repository angegeben werden.' => 'The Gitea repository must be given as owner/repository.',
     'Gitea-URL muss eine absolute http(s)-Adresse sein.' => 'The Gitea URL must be an absolute http(s) address.',
-    'Hinweis: Einspielen läuft webbasiert — CLI/Cron ebenfalls als Webserver-Benutzer ausführen: sudo -u www-data php bin/update.php --auto' => 'Note: applying runs web-based — run CLI/cron as the web server user as well: sudo -u www-data php bin/update.php --auto',
+    'Hinweis: Einspielen läuft webbasiert — CLI/Cron ebenfalls als Webserver-Benutzer ausführen (z. B. www-data oder web2): sudo -u <benutzer> php bin/update.php --auto' => 'Note: applying runs web-based — run CLI/cron as the web server user as well (e.g. www-data or web2): sudo -u <user> php bin/update.php --auto',
     'Release einspielen' => 'Apply release',
     'Dev-Stand übernehmen' => 'Apply dev state',
     'Release-Update jetzt herunterladen und einspielen?' => 'Download and apply the release update now?',

@@ -169,6 +169,9 @@ final class Updater
         if ($this->pdo !== null) {
             Installer::applySchema($this->pdo, PC_ROOT . '/install/schema.sql');
             Installer::migrate($this->pdo);
+            // Standardwerte ergänzen (idempotent, überschreibt nichts) — damit
+            // neue Defaults künftiger Versionen auch per Web-Update ankommen.
+            Installer::seedDefaults($this->pdo);
         }
 
         if ($channel === 'release') {
