@@ -76,7 +76,20 @@
         <?= pc_csrf_field() ?>
         <button type="submit" class="btn btn-ghost"><?= pc_t('Jetzt prüfen') ?></button>
     </form>
-    <p class="muted" style="margin:.6rem 0 0"><?= pc_t('Hinweis: Einspielen erfolgt über CLI/Cron (Dateirechte): php bin/update.php --auto') ?></p>
+    <div class="form-actions">
+        <form method="post" action="<?= pc_url('admin/updates/apply') ?>" class="inline-form" data-confirm="<?= pc_e(pc_t('Release-Update jetzt herunterladen und einspielen?')) ?>">
+            <?= pc_csrf_field() ?>
+            <input type="hidden" name="channel" value="release">
+            <button type="submit" class="btn btn-primary"><?= pc_t('Release einspielen') ?></button>
+        </form>
+        <form method="post" action="<?= pc_url('admin/updates/apply') ?>" class="inline-form" style="display:flex;align-items:center;gap:.5rem" data-confirm="<?= pc_e(pc_t('Dev-Stand übernehmen? Lokale, nicht committete Änderungen gehen verloren.')) ?>">
+            <?= pc_csrf_field() ?>
+            <input type="hidden" name="channel" value="dev">
+            <label><input type="checkbox" name="confirm_dev" value="1"> <?= pc_t('Ich habe keine uncommitteten lokalen Änderungen') ?></label>
+            <button type="submit" class="btn btn-ghost"><?= pc_t('Dev-Stand übernehmen') ?></button>
+        </form>
+    </div>
+    <p class="muted" style="margin:.6rem 0 0"><?= pc_t('Hinweis: Einspielen läuft webbasiert — CLI/Cron ebenfalls als Webserver-Benutzer ausführen: sudo -u www-data php bin/update.php --auto') ?></p>
 </section>
 
 <section class="admin-block">

@@ -151,4 +151,29 @@ final class SettingsController
         }
         pc_redirect('admin/einstellungen');
     }
+
+    /** Update direkt webbasiert einspielen (nur Administrator). */
+    public function applyUpdate(array $params = []): void
+    {
+        if (!Auth::can('manage')) {
+            Flash::set('error', pc_t('Einstellungen sind der Administrator-Rolle vorbehalten.'));
+            pc_redirect('admin');
+        }
+
+        $channel = ($_POST['channel'] ?? '') === 'dev' ? 'dev' : 'release';
+        if ($channel === 'dev' && empty($_POST['confirm_dev'])) {
+            Flash::set('error', pc_t('Dev-Update erfordert Bestätigung: lokale, nicht committete Änderungen würden überschrieben.'));
+            pc_redirect('admin/einstellungen');
+        }
+
+        @set_time_limit(300);
+        $updater = new \PC\Updater(\PC\Database::pdo());
+        try {
+            $outcome = $updater->apply($channel);
+            Flash::set('ok', $outcome['message']);
+        } catch (\RuntimeException $e) {
+            Flash::set('error', $e->getMessage());
+        }
+        pc_redirect('admin/einstellungen');
+    }
 }

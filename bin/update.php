@@ -10,8 +10,8 @@ declare(strict_types=1);
  *   php bin/update.php --apply=release|dev
  *                                     Update erzwingen/kanalfest einspielen
  *
- * Empfohlener Cron (als Dateibesitzer ausführen, z. B. Benutzer raine):
- *   17 4 * * * cd /pfad/zu/pridechecker && php bin/update.php --auto >> storage/update/cron.log 2>&1
+ * Empfohlener Cron (als Webserver-Benutzer ausführen, z. B. www-data):
+ *   17 4 * * * cd /pfad/zu/pridechecker && sudo -u www-data php bin/update.php --auto >> storage/update/cron.log 2>&1
  */
 
 if (PHP_SAPI !== 'cli') {

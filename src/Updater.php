@@ -10,8 +10,9 @@ declare(strict_types=1);
  * Der Tausch läuft über Umbenennungen (schnell, atomar pro Verzeichnis)
  * mit Backup unter storage/update/backup-* und Rollback bei Fehlern.
  * config/config.php, .htaccess und storage/ werden nie angetastet.
- * Ausführen idealerweise per CLI/Cron als Dateibesitzer (bin/update.php);
- * die Prüfung ist auch im Admin möglich (nur lesend).
+ * Ausführen als Webserver-Benutzer (z. B. www-data): webbasiert aus dem
+ * Admin oder per CLI/Cron (sudo -u www-data php bin/update.php). Das
+ * Deployment gehört dem Webserver-Benutzer — Sonderrechte nicht nötig.
  */
 
 namespace PC;
@@ -323,8 +324,10 @@ final class Updater
      */
     private function swap(string $newDir): void
     {
+        // Nur Runtime-Elemente — Deployments sollen frei von Dev-Artefakten
+        // bleiben (docs/tests/README leben im Entwicklungs-Repository).
         $items = ['src', 'templates', 'assets', 'languages', 'install', 'bin',
-                  'docs', 'tests', 'index.php', 'install.php', 'README.md', 'config/config.example.php'];
+                  'index.php', 'install.php', 'config/config.example.php'];
         $workDir = dirname($newDir);
         $backup = $workDir . '/backup-' . date('YmdHis');
         $stale = $workDir . '/stale';
