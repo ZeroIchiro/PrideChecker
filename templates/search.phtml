@@ -1,0 +1,118 @@
+<?php
+/**
+ * PrideChecker — Suchseite (funktioniert ohne JavaScript, per AJAX erweitert).
+ * Variablen: $query, $results (person|organisation|activity => Result oder null), $fields
+ */
+$hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['category'] !== ''
+    || $query['from'] !== '' || $query['to'] !== '' || $query['org'] !== '' || $query['person'] !== '';
+?>
+<section class="page-head">
+    <div class="container">
+        <h1>Suche</h1>
+        <p class="lead">Durchsuche freigegebene Personen, Organisationen und Aktivitäten. Unveröffentlichte Inhalte werden niemals angezeigt.</p>
+
+        <form class="filter-bar search-form" action="<?= pc_url('suche') ?>" method="get">
+            <label class="visually-hidden" for="s-q">Suchbegriff</label>
+            <input type="search" id="s-q" name="q" placeholder="Suchbegriff …" value="<?= pc_e($query['q']) ?>" data-pc-suggest autocomplete="off">
+            <label class="visually-hidden" for="s-type">Bereich</label>
+            <select id="s-type" name="typ">
+                <option value="">Alles</option>
+                <option value="person"<?= $query['type'] === 'person' ? ' selected' : '' ?>>Personen</option>
+                <option value="organisation"<?= $query['type'] === 'organisation' ? ' selected' : '' ?>>Organisationen</option>
+                <option value="activity"<?= $query['type'] === 'activity' ? ' selected' : '' ?>>Aktivitäten</option>
+            </select>
+            <label class="visually-hidden" for="s-category">Aktivitätsart</label>
+            <select id="s-category" name="kategorie">
+                <option value="">Alle Aktivitätsarten</option>
+                <?php foreach (['statement', 'political_engagement', 'funding', 'org_support', 'campaign', 'other'] as $cat): ?>
+                    <option value="<?= pc_e($cat) ?>"<?= $query['category'] === $cat ? ' selected' : '' ?>><?= pc_e(pc_category_label($cat)) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <label class="visually-hidden" for="s-from">Von</label>
+            <input type="date" id="s-from" name="von" value="<?= pc_e($query['from']) ?>">
+            <label class="visually-hidden" for="s-to">Bis</label>
+            <input type="date" id="s-to" name="bis" value="<?= pc_e($query['to']) ?>">
+            <button type="submit" class="btn btn-primary">Suchen</button>
+        </form>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <?php if (!$hasQuery): ?>
+            <div class="empty-state">
+                <h2>Wonach suchst du?</h2>
+                <p>Gib oben einen Suchbegriff ein oder nutze die Filter. Die Suche findet Namen, Künstlernamen, Organisationen, Aktivitäten und Branchen.</p>
+            </div>
+        <?php else: ?>
+            <?php $printed = false; ?>
+
+            <?php if (!empty($results['person'])): $r = $results['person']; $printed = true; ?>
+                <h2 class="result-heading">Personen <span class="muted">(<?= (int) $r['total'] ?>)</span></h2>
+                <?php if ($r['items'] === []): ?>
+                    <p class="muted">Keine Treffer.</p>
+                <?php else: ?>
+                    <div class="person-grid compact">
+                        <?php foreach ($r['items'] as $p): ?>
+                            <a class="person-card" href="<?= pc_url('person/' . rawurlencode($p['slug'])) ?>">
+                                <span class="avatar avatar-letter" aria-hidden="true"><?= pc_e(mb_strtoupper(mb_substr($p['name'], 0, 1))) ?></span>
+                                <span class="person-name"><?= pc_e($p['name']) ?></span>
+                                <?php if (!empty($p['stage_name'])): ?><span class="person-stage"><?= pc_e($p['stage_name']) ?></span><?php endif; ?>
+                                <span class="person-meta"><?= pc_e($p['field_names'] ?: '') ?></span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            <?php endif; ?>
+
+            <?php if (!empty($results['organisation'])): $r = $results['organisation']; $printed = true; ?>
+                <h2 class="result-heading">Organisationen <span class="muted">(<?= (int) $r['total'] ?>)</span></h2>
+                <?php if ($r['items'] === []): ?>
+                    <p class="muted">Keine Treffer.</p>
+                <?php else: ?>
+                    <div class="org-grid compact">
+                        <?php foreach ($r['items'] as $o): ?>
+                            <a class="card org-card" href="<?= pc_url('organisation/' . rawurlencode($o['slug'])) ?>">
+                                <h2><?= pc_e($o['name']) ?></h2>
+                                <span class="person-meta"><?= pc_e($o['field_names'] ?: '') ?></span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            <?php endif; ?>
+
+            <?php if (!empty($results['activity'])): $r = $results['activity']; $printed = true; ?>
+                <h2 class="result-heading">Aktivitäten <span class="muted">(<?= (int) $r['total'] ?>)</span></h2>
+                <?php if ($r['items'] === []): ?>
+                    <p class="muted">Keine Treffer.</p>
+                <?php else: ?>
+                    <div class="activity-list">
+                        <?php foreach ($r['items'] as $a): ?>
+                            <article class="activity-item">
+                                <div class="activity-meta">
+                                    <span class="badge badge-category"><?= pc_e(pc_category_label($a['category'])) ?></span>
+                                    <?php if (!empty($a['event_date'])): ?>
+                                        <time datetime="<?= pc_e($a['event_date']) ?>"><?= pc_e(pc_format_date($a['event_date'])) ?></time>
+                                    <?php endif; ?>
+                                </div>
+                                <h3><a href="<?= pc_url('aktivitaet/' . rawurlencode($a['slug'])) ?>"><?= pc_e($a['title']) ?></a></h3>
+                                <p class="activity-who"><?= pc_e(trim(implode(', ', array_filter([(string) ($a['person_names'] ?? ''), (string) ($a['org_names'] ?? '')])))) ?></p>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            <?php endif; ?>
+
+            <?php if (!$printed || (
+                (empty($results['person']) || $results['person']['items'] === [])
+                && (empty($results['organisation']) || $results['organisation']['items'] === [])
+                && (empty($results['activity']) || $results['activity']['items'] === [])
+            )): ?>
+                <div class="empty-state">
+                    <h2>Keine Treffer</h2>
+                    <p>Es gibt keine freigegebenen Einträge zu dieser Suche. Vorschlag: Suchbegriff kürzen oder Filter lösen.</p>
+                </div>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
+</section>

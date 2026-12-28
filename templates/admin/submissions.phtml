@@ -1,0 +1,57 @@
+<?php
+/**
+ * PrideChecker — Admin-Liste der Hinweise/Korrekturen.
+ * Variablen: $result, $filters, $canManage
+ */
+$statusLabels = ['new' => 'Neu', 'in_review' => 'In Prüfung', 'accepted' => 'Angenommen', 'rejected' => 'Abgelehnt', 'resolved' => 'Erledigt'];
+?>
+<h1>Hinweise &amp; Korrekturen</h1>
+
+<form class="filter-bar" action="<?= pc_url('admin/hinweise') ?>" method="get">
+    <label class="visually-hidden" for="sub-kind">Art</label>
+    <select id="sub-kind" name="art">
+        <option value="">Alle Arten</option>
+        <option value="hint"<?= $filters['kind'] === 'hint' ? ' selected' : '' ?>>Hinweise</option>
+        <option value="correction"<?= $filters['kind'] === 'correction' ? ' selected' : '' ?>>Korrekturen</option>
+    </select>
+    <label class="visually-hidden" for="sub-status">Status</label>
+    <select id="sub-status" name="status">
+        <option value="">Alle Stati</option>
+        <?php foreach ($statusLabels as $key => $label): ?>
+            <option value="<?= pc_e($key) ?>"<?= $filters['status'] === $key ? ' selected' : '' ?>><?= pc_e($label) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <button type="submit" class="btn btn-primary">Filtern</button>
+    <a class="btn btn-ghost" href="<?= pc_url('admin/hinweise') ?>">Zurücksetzen</a>
+</form>
+
+<p class="result-count"><?= (int) $result['total'] ?> Meldungen</p>
+
+<?php if ($result['items'] === []): ?>
+    <div class="empty-state"><h2>Keine Meldungen</h2><p>Es sind keine Hinweise oder Korrekturen mit diesen Filtern vorhanden.</p></div>
+<?php else: ?>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+            <tr><th>#</th><th>Art</th><th>Betreff</th><th>Status</th><th>Eingegangen</th><th></th></tr>
+            </thead>
+            <tbody>
+            <?php foreach ($result['items'] as $s): ?>
+                <tr>
+                    <td><?= (int) $s['id'] ?></td>
+                    <td><?= pc_e($s['kind'] === 'hint' ? 'Hinweis' : 'Korrektur') ?></td>
+                    <td class="cell-title"><a href="<?= pc_url('admin/hinweise/' . (int) $s['id']) ?>"><?= pc_e(\PC\Validator::text($s['subject_label'], 80)) ?></a></td>
+                    <td><span class="badge badge-status <?= pc_e($s['status'] === 'new' ? 'is-review' : '') ?>"><?= pc_e($statusLabels[$s['status']] ?? $s['status']) ?></span></td>
+                    <td><?= pc_e(pc_format_datetime($s['created_at'])) ?></td>
+                    <td class="col-actions"><a class="btn btn-ghost btn-small" href="<?= pc_url('admin/hinweise/' . (int) $s['id']) ?>">Ansehen</a></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php
+    $baseUrl = pc_url('admin/hinweise');
+    $baseQuery = array_filter(['art' => $filters['kind'], 'status' => $filters['status']]);
+    require PC_ROOT . '/templates/_pagination.phtml';
+    ?>
+<?php endif; ?>

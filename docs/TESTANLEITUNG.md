@@ -1,0 +1,56 @@
+# Testanleitung — PrideChecker 0.1.0
+
+## Automatisierte Suite
+
+```bash
+python3 tests/e2e_test.py http://localhost/pridechecker
+```
+
+Erwartetes Ergebnis: **50 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
+getestet gegen PHP 8.5.4 / MariaDB 11.8.6 / Apache 2.4). Die Suite räumt ihre
+Testdatensätze (Präfix `E2E-`) selbst auf.
+
+Abgedeckt: öffentliche Seiten (200/404), Admin-Schutz, Login (+Fehlermeldung),
+CRUD für Person/Quelle/Aktivität, Workflow-Übergänge inkl. Blockierung
+finanzieller Unterstützungen ohne freigegebene Quelle, Umlaut-Slugs,
+XSS-Escaping, öffentliche Suche (Seite + JSON-API, keine Entwürfe),
+Hinweis-/Korrekturformular (Zeitfalle, Honeypot, Rate-Limit 3/h),
+CSRF-Ablehnung, Login-Sperrschutz.
+
+## Manuelle Prüfungen
+
+### 1. Öffentliche Seite
+1. `Startseite` — Hero, Suche, Kategorien, Dokumentationskarten, Methodik-Schritte, Mission.
+2. `Datenbank` — leere Liste zeigt Hinweistext; mit Daten: Karten, Filter nach Bereich, Suche, Pagination.
+3. `Person` — Profil, Bereiche, Werke, Aktivitäten mit ausklappbaren Quellen, Verbindungen mit Art + Disclaimer, „Zuletzt geprüft“, Korrektur-Link.
+4. `Organisationen`/`Organisation` — analog mit verknüpften Personen.
+5. `Aktivität` — Kategorie-Badge, Datum, Beschreibung, Kontext, Beteiligte, Quellen mit Primär-/Sekundär-Kennzeichnung und Archiv-Link.
+6. `Suche` — ohne JavaScript funktioniert das Formular (Server-Rendering); mit JavaScript erscheinen Vorschläge unter dem Suchfeld (Pfeiltasten, Enter, Escape).
+
+### 2. Redaktion
+1. Anmeldung unter `/admin/`.
+2. **Quelle anlegen** (Titel, URL, Herausgeber, Datum, Typ) → „Zur Prüfung einreichen“ → „Freigeben“.
+3. **Person anlegen** → Bereich via Suchfeld wählen (AJAX) → Organisation verknüpfen (Art + Anmerkung) → speichern.
+4. **Aktivität anlegen** (Kategorie „Finanzielle Unterstützung“) → Person und Quelle verknüpfen.
+5. Versuch „Freigeben“ **ohne** freigegebene Quelle → muss mit Blockierung abgelehnt werden.
+6. Nach Freigabe der Quelle → „Freigeben“ → Datensatz erscheint öffentlich.
+7. „Überarbeitung erforderlich“ ohne Notiz → Fehler; mit Notiz → Statuswechsel, Notiz landet in der internen Historie.
+8. Listen: Filter nach Status/Kategorie/Quellentyp, Suche, Sortierung, Pagination.
+9. Dashboard: Zähler, Plausibilitätspanel, „freigegeben, aber seitdem bearbeitet“.
+10. Einstellungen (nur Admin): Seitenname, Slogan, Kontakt-E-Mail, Einträge pro Seite, Suchmindestlänge.
+
+### 3. Formulare und Sicherheit
+1. `/hinweis-einreichen` absenden (mit 3 s Abstand zum Laden) → Bestätigung; Meldung erscheint unter `/admin/hinweise`.
+2. `/korrektur-melden?betreff=…` → Betreff vorbelegt.
+3. Sofortiges Absenden (< 3 s) → abgewiesen. Honeypot-Feld füllen → abgewiesen. 4. Meldung innerhalb einer Stunde → abgewiesen.
+4. Formular-Tampering: `pc_csrf` verändern → 403.
+5. Versuch, `/admin/api/lookup` ohne Anmeldung zu erreichen → Redirect zum Login.
+6. URL-Felder: `javascript:alert(1)` → Validierungsfehler.
+7. Titel mit `<script>` → öffentliche Seite zeigt ihn escaped (Quelltext prüfen).
+8. 5× falsches Passwort → Meldung über Sperrung; Konto bleibt 15 Minuten für diese IP gesperrt.
+
+### 4. Datenschutz-/Minimierungs-Checks
+- Rohe IP-Adressen werden nirgendwo gespeichert (nur gesalzener SHA-256-Hash).
+- Name/E-Mail bei Meldungen sind optional; ohne Eingabe bleibt das Feld leer.
+- Interne Notizen (`internal_note`) tauchen in keiner öffentlichen Ausgabe oder API-Antwort auf.
+- Unfreigegebene Datensätze sind weder über Listen, Detailseiten noch API erreichbar.

@@ -1,0 +1,189 @@
+<?php
+/**
+ * PrideChecker — Generisches Bearbeitungsformular.
+ * Variablen: $config, $type, $id, $record, $values, $relations, $errors,
+ *            $canPublish, $canManage, $transitions, $formTitle
+ */
+
+$action = pc_url($id > 0 ? "admin/{$type}/{$id}" : "admin/{$type}/neu");
+$labels = $relations['labels'] ?? [];
+
+/** Rendert ein Token-Auswahlfeld. */
+$renderPicker = static function (string $lookupType, string $name, array $selected, string $placeholder) {
+    ?>
+    <div class="pc-picker" data-pc-picker="<?= pc_e($lookupType) ?>" data-name="<?= pc_e($name) ?>">
+        <div class="pc-picker-chips">
+            <?php foreach ($selected as $selId => $selLabel): ?>
+                <span class="chip chip-removable"><?= pc_e($selLabel) ?>
+                    <input type="hidden" name="<?= pc_e($name) ?>" value="<?= (int) $selId ?>">
+                    <button type="button" class="chip-x" aria-label="Verknüpfung entfernen">×</button>
+                </span>
+            <?php endforeach; ?>
+        </div>
+        <input type="text" class="pc-picker-input" placeholder="<?= pc_e($placeholder) ?>" autocomplete="off">
+        <ul class="pc-picker-results" hidden></ul>
+    </div>
+    <?php
+};
+?>
+<h1><?= pc_e($formTitle) ?></h1>
+
+<?php if ($errors !== []): ?>
+    <div class="flash flash-error" role="alert">
+        <strong>Bitte prüfen:</strong>
+        <ul>
+            <?php foreach ($errors as $error): ?><li><?= pc_e($error) ?></li><?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
+
+<form method="post" action="<?= $action ?>" class="admin-form">
+    <?= pc_csrf_field() ?>
+
+    <div class="form-columns">
+        <div class="form-main">
+
+            <?php foreach ($config['fields'] as $key => $field): ?>
+                <?php if ($field['type'] === 'multi_field' || $field['type'] === 'multi_relation'): ?>
+                    <?php continue; ?>
+                <?php endif; ?>
+                <div class="field">
+                    <?php $fieldId = 'f-' . $key; ?>
+                    <label for="<?= $fieldId ?>">
+                        <?= pc_e($field['label']) ?>
+                        <?php if (!empty($field['required'])): ?><span class="req">Pflichtfeld</span><?php endif; ?>
+                    </label>
+
+                    <?php if ($field['type'] === 'text'): ?>
+                        <input type="text" id="<?= $fieldId ?>" name="<?= pc_e($key) ?>" maxlength="<?= (int) ($field['max'] ?? 190) ?>"
+                               value="<?= pc_e($values[$key] ?? '') ?>">
+                    <?php elseif ($field['type'] === 'textarea'): ?>
+                        <textarea id="<?= $fieldId ?>" name="<?= pc_e($key) ?>" rows="5"><?= pc_e($values[$key] ?? '') ?></textarea>
+                    <?php elseif ($field['type'] === 'works'): ?>
+                        <textarea id="<?= $fieldId ?>" name="<?= pc_e($key) ?>" rows="4" placeholder="Ein Werk pro Zeile"><?= pc_e($values[$key] ?? '') ?></textarea>
+                    <?php elseif ($field['type'] === 'url'): ?>
+                        <input type="url" id="<?= $fieldId ?>" name="<?= pc_e($key) ?>" inputmode="url"
+                               placeholder="https:// …" value="<?= pc_e($values[$key] ?? '') ?>">
+                    <?php elseif ($field['type'] === 'date'): ?>
+                        <input type="date" id="<?= $fieldId ?>" name="<?= pc_e($key) ?>" value="<?= pc_e($values[$key] ?? '') ?>">
+                    <?php elseif ($field['type'] === 'enum'): ?>
+                        <select id="<?= $fieldId ?>" name="<?= pc_e($key) ?>">
+                            <option value="">— bitte wählen —</option>
+                            <?php foreach ($field['options'] as $optKey => $optLabel): ?>
+                                <option value="<?= pc_e($optKey) ?>"<?= ($values[$key] ?? '') === $optKey ? ' selected' : '' ?>><?= pc_e($optLabel) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    <?php endif; ?>
+
+                    <?php if (!empty($errors[$key])): ?><p class="field-error"><?= pc_e($errors[$key]) ?></p><?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+
+            <?php if ($type === 'person'): ?>
+                <div class="field">
+                    <span class="field-label">Verknüpfte Organisationen</span>
+                    <p class="field-help">Art und Anmerkung dokumentieren die Art der Verbindung. Eine bloße Verbindung ist kein Beleg für Zustimmung zu allen Positionen.</p>
+
+                    <div class="org-link-list" data-org-rows>
+                        <?php foreach ($relations['org_links'] ?? [] as $link): ?>
+                            <div class="org-link-row">
+                                <span class="org-link-name"><?= pc_e($labels['org_links'][$link['organisation_id']] ?? ('#' . $link['organisation_id'])) ?>
+                                    <input type="hidden" name="org_ids[]" value="<?= (int) $link['organisation_id'] ?>">
+                                    <button type="button" class="chip-x" aria-label="Verbindung entfernen">×</button>
+                                </span>
+                                <select name="org_kind[]" aria-label="Art der Verbindung">
+                                    <?php foreach (['member' => 'Mitgliedschaft', 'founder' => 'Gründung', 'donor' => 'Finanzielle Unterstützung', 'supporter' => 'Öffentliche Unterstützung', 'employee' => 'Anstellung/Mandat', 'other' => 'Sonstige Verbindung'] as $k => $l): ?>
+                                        <option value="<?= pc_e($k) ?>"<?= $link['relation_kind'] === $k ? ' selected' : '' ?>><?= pc_e($l) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <input type="text" name="org_note[]" maxlength="255" placeholder="Anmerkung (optional)" value="<?= pc_e($link['note']) ?>">
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <?php $renderPicker('organisation', 'pc_org_picker', [], 'Organisation suchen und hinzufügen …'); ?>
+                    <?php if (!empty($errors['org_links'])): ?><p class="field-error"><?= pc_e($errors['org_links']) ?></p><?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <aside class="form-side">
+            <section class="side-box">
+                <h2>Redaktioneller Status</h2>
+                <?php if ($record !== null): ?>
+                    <p>Aktuell: <span class="badge badge-status <?= pc_e(pc_status_class($record['review_status'])) ?>"><?= pc_e(pc_status_label($record['review_status'])) ?></span></p>
+                    <?php if (!empty($record['last_reviewed_at'])): ?>
+                        <p class="muted">Letzte Prüfung: <?= pc_e(pc_format_datetime($record['last_reviewed_at'])) ?></p>
+                    <?php endif; ?>
+
+                    <?php $allowedForRole = array_values(array_filter($transitions, static fn (string $t): bool => !in_array($t, ['published', 'archived', 'needs_revision'], true) || $canPublish)); ?>
+                    <?php if ($allowedForRole !== []): ?>
+                        <div class="transition-box">
+                            <label for="transition-note">Notiz zum Statuswechsel <span class="muted">(Pflicht bei „Überarbeitung erforderlich“)</span></label>
+                            <textarea id="transition-note" name="notiz" rows="2" maxlength="2000"></textarea>
+                            <div class="transition-buttons">
+                                <?php foreach ($allowedForRole as $target): ?>
+                                    <button type="submit" class="btn btn-ghost btn-small" formaction="<?= pc_url("admin/{$type}/{$id}/status") ?>" name="ziel" value="<?= pc_e($target) ?>"
+                                        <?= $target === 'published' ? 'data-confirm="Freigeben: Der Eintrag wird öffentlich sichtbar. Fortfahren?"' : '' ?>>
+                                        <?= pc_e(['in_review' => 'Zur Prüfung einreichen', 'published' => 'Freigeben', 'needs_revision' => 'Überarbeitung erforderlich', 'archived' => 'Archivieren'][$target] ?? $target) ?>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <p class="muted">Neue Einträge starten als <strong>Entwurf</strong> und werden über „Zur Prüfung einreichen“ in den Freigabeprozess gegeben.</p>
+                <?php endif; ?>
+
+                <?php if (!empty($record['internal_note'])): ?>
+                    <div class="internal-note">
+                        <h3>Interne Notiz (Verlauf)</h3>
+                        <pre><?= pc_e($record['internal_note']) ?></pre>
+                    </div>
+                <?php endif; ?>
+            </section>
+
+            <?php if ($type === 'person'): ?>
+                <section class="side-box">
+                    <h2>Tätigkeitsbereiche</h2>
+                    <?php $renderPicker('field_person', 'field_ids[]', $labels['field'] ?? [], 'Bereich suchen (z. B. Autor:innen) …'); ?>
+                </section>
+            <?php elseif ($type === 'organisation'): ?>
+                <section class="side-box">
+                    <h2>Tätigkeitsbereiche</h2>
+                    <?php $renderPicker('field_organisation', 'field_ids[]', $labels['field'] ?? [], 'Bereich suchen …'); ?>
+                </section>
+            <?php elseif ($type === 'activity'): ?>
+                <section class="side-box">
+                    <h2>Beteiligte Personen</h2>
+                    <?php $renderPicker('person', 'person_ids[]', $labels['person'] ?? [], 'Person suchen …'); ?>
+                </section>
+                <section class="side-box">
+                    <h2>Beteiligte Organisationen</h2>
+                    <?php $renderPicker('organisation', 'organisation_ids[]', $labels['organisation'] ?? [], 'Organisation suchen …'); ?>
+                </section>
+                <section class="side-box">
+                    <h2>Zugeordnete Quellen</h2>
+                    <?php $renderPicker('source', 'source_ids[]', $labels['source'] ?? [], 'Quelle suchen …'); ?>
+                    <p class="field-help">Wichtig: finanzielle Unterstützungen und Organisationsunterstützungen brauchen mindestens eine freigegebene Quelle, bevor die Aktivität freigegeben werden kann.</p>
+                </section>
+            <?php endif; ?>
+        </aside>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Speichern</button>
+        <a class="btn btn-ghost" href="<?= pc_url('admin/' . $type) ?>">Abbrechen</a>
+        <?php if ($record !== null && $record['review_status'] === 'published'): ?>
+            <a class="btn btn-ghost" target="_blank" href="<?= pc_url(($type === 'person' ? 'person/' : ($type === 'organisation' ? 'organisation/' : 'aktivitaet/')) . rawurlencode($record['slug'])) ?>">Öffentliche Ansicht</a>
+        <?php endif; ?>
+        <?php if ($record !== null && $canManage): ?>
+            <button type="submit" class="btn btn-danger" form="pc-delete-form"
+                    data-confirm="Diesen Datensatz endgültig löschen?">Löschen</button>
+        <?php endif; ?>
+    </div>
+</form>
+
+<?php if ($record !== null && $canManage): ?>
+    <form id="pc-delete-form" method="post" action="<?= pc_url("admin/{$type}/{$id}/loeschen") ?>"></form>
+<?php endif; ?>

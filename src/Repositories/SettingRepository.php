@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+/**
+ * PrideChecker — Einstellungen (Key/Value, weiße Liste der Schlüssel).
+ */
+
+namespace PC\Repositories;
+
+use PC\Database;
+
+final class SettingRepository
+{
+    private const ALLOWED = ['site_name', 'slogan', 'contact_email', 'items_per_page', 'search_min_chars'];
+
+    public static function get(string $name, string $default = ''): string
+    {
+        $value = Database::value('SELECT value FROM pc_settings WHERE name = ?', [$name]);
+        return $value === null ? $default : (string) $value;
+    }
+
+    public static function set(string $name, string $value): void
+    {
+        if (!in_array($name, self::ALLOWED, true)) {
+            return;
+        }
+        Database::run(
+            'INSERT INTO pc_settings (name, value) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE value = VALUES(value)',
+            [$name, $value]
+        );
+    }
+
+    public static function itemsPerPage(): int
+    {
+        $value = (int) self::get('items_per_page', '20');
+        return max(5, min(100, $value));
+    }
+
+    public static function searchMinChars(): int
+    {
+        $value = (int) self::get('search_min_chars', '2');
+        return max(1, min(10, $value));
+    }
+}

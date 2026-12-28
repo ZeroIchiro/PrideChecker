@@ -1,0 +1,66 @@
+<?php
+/**
+ * PrideChecker — Datenbank: Personenliste.
+ * Variablen: $result, $filters, $fields
+ */
+?>
+<section class="page-head">
+    <div class="container">
+        <h1>Datenbank</h1>
+        <p class="lead">Dokumentierte Personen aus Kultur und Unterhaltung. Angezeigt werden ausschließlich freigegebene Einträge mit belegbaren Aktivitäten.</p>
+
+        <form class="filter-bar" action="<?= pc_url('datenbank') ?>" method="get">
+            <label class="visually-hidden" for="f-q">Suche</label>
+            <input type="search" id="f-q" name="q" placeholder="Name oder Stichwort …"
+                   value="<?= pc_e($filters['q']) ?>">
+            <label class="visually-hidden" for="f-field">Tätigkeitsbereich</label>
+            <select id="f-field" name="feld">
+                <option value="">Alle Bereiche</option>
+                <?php foreach ($fields as $field): ?>
+                    <option value="<?= pc_e($field['slug']) ?>"<?= $filters['field'] === $field['slug'] ? ' selected' : '' ?>>
+                        <?= pc_e($field['name']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit" class="btn btn-primary">Filtern</button>
+            <?php if ($filters['q'] !== '' || $filters['field'] !== ''): ?>
+                <a class="btn btn-ghost" href="<?= pc_url('datenbank') ?>">Zurücksetzen</a>
+            <?php endif; ?>
+        </form>
+
+        <p class="result-count"><?= (int) $result['total'] ?> Personen</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <?php if ($result['items'] === []): ?>
+            <div class="empty-state">
+                <h2>Keine Einträge gefunden</h2>
+                <p>Für diese Suche gibt es bisher keine freigegebenen Einträge. Neue Dokumentationen erscheinen erst nach redaktioneller Prüfung.</p>
+            </div>
+        <?php else: ?>
+            <div class="person-grid">
+                <?php foreach ($result['items'] as $person): ?>
+                    <a class="person-card" href="<?= pc_url('person/' . rawurlencode($person['slug'])) ?>">
+                        <?php if (!empty($person['image_url'])): ?>
+                            <span class="avatar"><img src="<?= pc_attr_url($person['image_url']) ?>" alt="" loading="lazy" referrerpolicy="no-referrer"></span>
+                        <?php else: ?>
+                            <span class="avatar avatar-letter" aria-hidden="true"><?= pc_e(mb_strtoupper(mb_substr($person['name'], 0, 1))) ?></span>
+                        <?php endif; ?>
+                        <span class="person-name"><?= pc_e($person['name']) ?></span>
+                        <?php if (!empty($person['stage_name'])): ?>
+                            <span class="person-stage"><?= pc_e($person['stage_name']) ?></span>
+                        <?php endif; ?>
+                        <span class="person-meta">
+                            <?= pc_e($person['field_names'] ?: 'Tätigkeitsbereiche in Bearbeitung') ?>
+                        </span>
+                        <span class="person-count"><?= (int) $person['activity_count'] ?> dokumentierte Aktivitäten</span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+
+            <?php require __DIR__ . '/_pagination.phtml'; ?>
+        <?php endif; ?>
+    </div>
+</section>

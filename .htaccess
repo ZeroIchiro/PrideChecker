@@ -1,0 +1,21 @@
+# PrideChecker — Frontcontroller-Konfiguration (Apache)
+DirectoryIndex index.php
+Options -Indexes
+
+# Interne Verzeichnisse sind nicht direkt erreichbar.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|src|templates|install|bin|docs|dist)/ - [F,L]
+
+    # Vorhandene Dateien/Ordner (Assets, Uploads) direkt ausliefern,
+    # alles andere an den Frontcontroller.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Fallback ohne mod_rewrite: sensible Dateien trotzdem sperren.
+<FilesMatch "\.(sql|md|lock|example\.php)$">
+    Require all denied
+</FilesMatch>

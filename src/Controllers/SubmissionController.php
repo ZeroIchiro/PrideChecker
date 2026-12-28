@@ -1,0 +1,134 @@
+<?php
+declare(strict_types=1);
+/**
+ * PrideChecker — Öffentliche Formulare: Hinweis einreichen / Korrektur melden.
+ *
+ * Schutzkombination: CSRF-Token, Honeypot-Feld, Mindestausfüllzeit,
+ * IP-basiertes Ratenlimit. Keine rohe IP-Speicherung (gesalzener Hash).
+ */
+
+namespace PC\Controllers;
+
+use PC\RateLimiter;
+use PC\Repositories\SubmissionRepository;
+use PC\Validator;
+
+final class SubmissionController
+{
+    private const KINDS = [
+        'hint'       => ['form' => 'hinweis',    'title' => 'Hinweis einreichen'],
+        'correction' => ['form' => 'korrektur',  'title' => 'Korrektur melden'],
+    ];
+
+    public function hintForm(array $params = []): void
+    {
+        $this->renderForm('hint');
+    }
+
+    public function correctionForm(array $params = []): void
+    {
+        $this->renderForm('correction');
+    }
+
+    public function hintSubmit(array $params = []): void
+    {
+        $this->handle('hint');
+    }
+
+    public function correctionSubmit(array $params = []): void
+    {
+        $this->handle('correction');
+    }
+
+    private function renderForm(string $kind): void
+    {
+        $meta = self::KINDS[$kind];
+        $values = [
+            'subject_label' => trim((string) ($_GET['betreff'] ?? '')),
+            'sender_name'   => '',
+            'sender_email'  => '',
+            'message'       => '',
+        ];
+
+        pc_render($meta['form'], [
+            'kind'    => $kind,
+            'values'  => $values,
+            'errors'  => [],
+        ], $meta['title']);
+    }
+
+    private function handle(string $kind): void
+    {
+        $meta = self::KINDS[$kind];
+
+        $values = [
+            'subject_label' => Validator::text((string) ($_POST['subject_label'] ?? ''), 255),
+            'sender_name'   => Validator::text((string) ($_POST['sender_name'] ?? ''), 190),
+            'sender_email'  => trim((string) ($_POST['sender_email'] ?? '')),
+            'message'       => Validator::longText((string) ($_POST['message'] ?? ''), 10000),
+        ];
+
+        $errors = [];
+        if ($values['subject_label'] === '') {
+            $errors['subject_label'] = 'Bitte gib an, worum es geht (Person, Organisation oder Aktivität).';
+        }
+        if (mb_strlen($values['message']) < 20) {
+            $errors['message'] = 'Bitte beschreibe den Hinweis mit mindestens 20 Zeichen.';
+        }
+        if ($values['sender_email'] !== '' && Validator::email($values['sender_email']) === null) {
+            $errors['sender_email'] = 'Die E-Mail-Adresse sieht nicht gültig aus (optional, aber wenn, dann korrekt).';
+        }
+        $values['sender_email'] = $values['sender_email'] !== '' ? (string) Validator::email($values['sender_email']) : '';
+
+        // Spamschutz
+        if (!$this->spamCheckOk($errors)) {
+            // Bewusst ohne Details antworten, damit Angreifer nichts lernen.
+            $errors['form'] = 'Die Meldung konnte nicht angenommen werden. Bitte versuche es später erneut.';
+        }
+
+        if ($errors !== []) {
+            pc_render($meta['form'], [
+                'kind'    => $kind,
+                'values'  => $values,
+                'errors'  => $errors,
+            ], $meta['title']);
+            return;
+        }
+
+        SubmissionRepository::create([
+            'kind'           => $kind,
+            'subject_type'   => 'general',
+            'subject_label'  => $values['subject_label'],
+            'subject_id'     => null,
+            'sender_name'    => $values['sender_name'],
+            'sender_email'   => $values['sender_email'],
+            'message'        => $values['message'],
+            'ip_hash'        => \pc_ip_hash(),
+        ]);
+
+        \pc_redirect($kind === 'hint' ? 'hinweis-einreichen?gesendet=1' : 'korrektur-melden?gesendet=1');
+    }
+
+    /** @param array<string,string> $errors */
+    private function spamCheckOk(array &$errors): bool
+    {
+        // Honeypot: Feld ist im CSS unsichtbar und muss leer bleiben.
+        if (trim((string) ($_POST['pc_website'] ?? '')) !== '') {
+            return false;
+        }
+
+        // Mindestausfüllzeit gegen Bots (Formular-Timestamp).
+        $openedAt = (int) ($_POST['pc_opened_at'] ?? 0);
+        $now = time();
+        if ($openedAt <= 0 || $openedAt > $now || ($now - $openedAt) < 3 || ($now - $openedAt) > 86400) {
+            return false;
+        }
+
+        // Ratenlimit pro IP-Hash.
+        if (!RateLimiter::allowSubmission(\pc_ip_hash())) {
+            return false;
+        }
+
+        return true;
+    }
+}

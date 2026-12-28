@@ -1,0 +1,57 @@
+<?php
+/**
+ * PrideChecker — Admin-Detail einer Meldung.
+ * Variablen: $submission, $canManage
+ */
+$statusLabels = ['new' => 'Neu', 'in_review' => 'In Prüfung', 'accepted' => 'Angenommen', 'rejected' => 'Abgelehnt', 'resolved' => 'Erledigt'];
+?>
+<p class="back-link"><a href="<?= pc_url('admin/hinweise') ?>">← Zurück zur Liste</a></p>
+
+<h1>Meldung #<?= (int) $submission['id'] ?>
+    <span class="badge badge-status"><?= pc_e($statusLabels[$submission['status']] ?? $submission['status']) ?></span>
+</h1>
+
+<div class="form-columns">
+    <div class="form-main">
+        <section class="detail-block">
+            <h2><?= pc_e($submission['kind'] === 'hint' ? 'Hinweis' : 'Korrektur') ?> zu</h2>
+            <p class="prose"><strong><?= pc_e($submission['subject_label']) ?></strong></p>
+            <h2>Mitteilung</h2>
+            <p class="prose"><?= nl2br(pc_e($submission['message'])) ?></p>
+        </section>
+    </div>
+
+    <aside class="form-side">
+        <section class="side-box">
+            <h2>Meta</h2>
+            <ul class="meta-list">
+                <li>Eingegangen: <?= pc_e(pc_format_datetime($submission['created_at'])) ?></li>
+                <li>Name: <?= $submission['sender_name'] !== null && $submission['sender_name'] !== '' ? pc_e($submission['sender_name']) : '— (optional nicht angegeben)' ?></li>
+                <li>E-Mail: <?= $submission['sender_email'] !== null && $submission['sender_email'] !== '' ? pc_e($submission['sender_email']) : '— (optional nicht angegeben)' ?></li>
+                <li>IP-Hash: <code><?= pc_e(mb_substr($submission['ip_hash'], 0, 16)) ?>…</code></li>
+            </ul>
+        </section>
+
+        <?php if ($canManage): ?>
+            <section class="side-box">
+                <h2>Bearbeiten</h2>
+                <form method="post" action="<?= pc_url('admin/hinweise/' . (int) $submission['id'] . '/status') ?>">
+                    <?= pc_csrf_field() ?>
+                    <div class="field">
+                        <label for="sub-status">Status</label>
+                        <select id="sub-status" name="status">
+                            <?php foreach ($statusLabels as $key => $label): ?>
+                                <option value="<?= pc_e($key) ?>"<?= $submission['status'] === $key ? ' selected' : '' ?>><?= pc_e($label) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="sub-note">Interne Bearbeitungsnotiz</label>
+                        <textarea id="sub-note" name="admin_note" rows="3"><?= pc_e((string) $submission['admin_note']) ?></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Speichern</button>
+                </form>
+            </section>
+        <?php endif; ?>
+    </aside>
+</div>

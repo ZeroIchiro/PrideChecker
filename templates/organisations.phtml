@@ -1,0 +1,54 @@
+<?php
+/**
+ * PrideChecker — Organisationen-Liste.
+ * Variablen: $result, $filters, $fields
+ */
+?>
+<section class="page-head">
+    <div class="container">
+        <h1>Organisationen</h1>
+        <p class="lead">Dokumentierte Organisationen und Initiativen. Angezeigt werden ausschließlich freigegebene Einträge.</p>
+
+        <form class="filter-bar" action="<?= pc_url('organisationen') ?>" method="get">
+            <label class="visually-hidden" for="o-q">Suche</label>
+            <input type="search" id="o-q" name="q" placeholder="Organisation suchen …" value="<?= pc_e($filters['q']) ?>">
+            <label class="visually-hidden" for="o-field">Tätigkeitsbereich</label>
+            <select id="o-field" name="feld">
+                <option value="">Alle Bereiche</option>
+                <?php foreach ($fields as $field): ?>
+                    <option value="<?= pc_e($field['slug']) ?>"<?= $filters['field'] === $field['slug'] ? ' selected' : '' ?>><?= pc_e($field['name']) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit" class="btn btn-primary">Filtern</button>
+            <?php if ($filters['q'] !== '' || $filters['field'] !== ''): ?>
+                <a class="btn btn-ghost" href="<?= pc_url('organisationen') ?>">Zurücksetzen</a>
+            <?php endif; ?>
+        </form>
+
+        <p class="result-count"><?= (int) $result['total'] ?> Organisationen</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <?php if ($result['items'] === []): ?>
+            <div class="empty-state">
+                <h2>Keine Einträge gefunden</h2>
+                <p>Für diese Suche gibt es bisher keine freigegebenen Einträge.</p>
+            </div>
+        <?php else: ?>
+            <div class="org-grid">
+                <?php foreach ($result['items'] as $org): ?>
+                    <a class="card org-card" href="<?= pc_url('organisation/' . rawurlencode($org['slug'])) ?>">
+                        <h2><?= pc_e($org['name']) ?></h2>
+                        <?php if (!empty($org['description'])): ?>
+                            <p><?= pc_e(pc_excerpt($org['description'], 160)) ?></p>
+                        <?php endif; ?>
+                        <span class="person-meta"><?= pc_e($org['field_names'] ?: 'Bereiche in Bearbeitung') ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+            <?php require __DIR__ . '/_pagination.phtml'; ?>
+        <?php endif; ?>
+    </div>
+</section>

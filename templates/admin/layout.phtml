@@ -1,0 +1,74 @@
+<?php
+/**
+ * PrideChecker — Admin-Grundlayout.
+ * Variablen: $content, $page_title, $nav_active, $auth_user.
+ */
+
+$siteName = pc_setting('site_name', 'PrideChecker');
+$flash    = pc_flash_take();
+
+$navItems = [
+    'dashboard'    => ['Übersicht', 'admin'],
+    'person'       => ['Personen', 'admin/person'],
+    'organisation' => ['Organisationen', 'admin/organisation'],
+    'activity'     => ['Aktivitäten', 'admin/activity'],
+    'source'       => ['Quellen', 'admin/source'],
+    'submissions'  => ['Hinweise & Korrekturen', 'admin/hinweise'],
+    'settings'     => ['Einstellungen', 'admin/einstellungen'],
+];
+?>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title><?= pc_e(($page_title !== null && $page_title !== '' ? $page_title . ' — ' : '') . 'Redaktion ' . $siteName) ?></title>
+    <link rel="icon" href="<?= pc_asset('img/logo.svg') ?>" type="image/svg+xml">
+    <link rel="stylesheet" href="<?= pc_asset('css/admin.css') ?>">
+</head>
+<body class="admin-body" data-pc-base="<?= pc_e(pc_base_path()) ?>">
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+<?php if ($auth_user !== null): ?>
+<header class="admin-topbar">
+    <div class="admin-topbar-inner">
+        <a class="brand" href="<?= pc_url('admin') ?>"><span class="brand-name"><?= pc_e($siteName) ?></span><span class="brand-sub">Redaktion</span></a>
+        <div class="admin-user">
+            <span class="role-badge role-<?= pc_e($auth_user['role']) ?>"><?= pc_e(['admin' => 'Administrator', 'editor' => 'Redakteur', 'author' => 'Autor'][$auth_user['role']] ?? $auth_user['role']) ?></span>
+            <span><?= pc_e($auth_user['username']) ?></span>
+            <form method="post" action="<?= pc_url('admin/logout') ?>">
+                <?= pc_csrf_field() ?>
+                <button type="submit" class="btn btn-ghost btn-small">Abmelden</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<div class="admin-shell">
+    <nav class="admin-nav" aria-label="Redaktionsnavigation">
+        <ul>
+            <?php foreach ($navItems as $key => [$label, $path]): ?>
+                <li>
+                    <a href="<?= pc_url($path) ?>"<?= $nav_active === $key ? ' aria-current="page"' : '' ?>><?= pc_e($label) ?></a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </nav>
+
+    <main id="main" class="admin-main">
+        <?php if ($flash !== null): ?>
+            <div class="flash flash-<?= pc_e($flash['type']) ?>" role="status"><?= pc_e($flash['message']) ?></div>
+        <?php endif; ?>
+        <?= $content ?>
+    </main>
+</div>
+<?php else: ?>
+<main id="main" class="admin-login-page">
+    <?= $content ?>
+</main>
+<?php endif; ?>
+
+<script src="<?= pc_asset('js/admin.js') ?>" defer></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<?php
+/**
+ * PrideChecker — Gemeinsames Formular-Partial für Hinweis/Korrektur.
+ * Variablen: $kind ('hint'|'correction'), $values, $errors
+ */
+$action = pc_url($kind === 'hint' ? 'hinweis-einreichen' : 'korrektur-melden');
+?>
+<section class="page-head">
+    <div class="container">
+        <?php if ($kind === 'hint'): ?>
+            <p class="eyebrow rainbow-line">Recherche-Tipp</p>
+            <h1>Hinweis einreichen</h1>
+            <p class="lead">Du kennens eine öffentlich dokumentierte Aussage, Aktivität oder Verbindung, die hier fehlt? Reiche einen Beleg ein. Wir prüfen jeden Hinweis redaktionell.</p>
+        <?php else: ?>
+            <p class="eyebrow rainbow-line">Gegendarstellung &amp; Korrektur</p>
+            <h1>Korrektur melden</h1>
+            <p class="lead">Etwas ist unvollständig, veraltet oder fehlerhaft dargestellt? Melde es — Gegendarstellungen werden geprüft und dokumentiert.</p>
+        <?php endif; ?>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container form-page">
+        <?php if (isset($_GET['gesendet'])): ?>
+            <div class="flash flash-ok" role="status">
+                Danke! Deine Meldung ist eingegangen und wird redaktionell geprüft.
+            </div>
+        <?php endif; ?>
+
+        <?php if (!empty($errors['form'])): ?>
+            <div class="flash flash-error" role="alert"><?= pc_e($errors['form']) ?></div>
+        <?php endif; ?>
+
+        <form class="stack-form" action="<?= $action ?>" method="post" novalidate>
+            <?= pc_csrf_field() ?>
+            <input type="hidden" name="pc_opened_at" value="<?= time() ?>">
+            <!-- Honeypot: für Menschen unsichtbar, muss leer bleiben -->
+            <div class="hp-field" aria-hidden="true">
+                <label for="pc_website">Website</label>
+                <input type="text" id="pc_website" name="pc_website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="field">
+                <label for="subject_label">Worum geht es? <span class="req">Pflichtfeld</span></label>
+                <input type="text" id="subject_label" name="subject_label" required maxlength="255"
+                       placeholder="z. B. Name der Person/Organisation oder Titel der Aktivität"
+                       value="<?= pc_e($values['subject_label']) ?>">
+                <?php if (!empty($errors['subject_label'])): ?><p class="field-error"><?= pc_e($errors['subject_label']) ?></p><?php endif; ?>
+            </div>
+
+            <div class="field">
+                <label for="message">Mitteilung <span class="req">Pflichtfeld</span></label>
+                <textarea id="message" name="message" rows="8" required
+                          placeholder="Was ist passiert? Bitte Quelle(n) nennen (Link, Datum, Auszug)."><?= pc_e($values['message']) ?></textarea>
+                <?php if (!empty($errors['message'])): ?><p class="field-error"><?= pc_e($errors['message']) ?></p><?php endif; ?>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="sender_name">Name (optional)</label>
+                    <input type="text" id="sender_name" name="sender_name" maxlength="190" autocomplete="name"
+                           value="<?= pc_e($values['sender_name']) ?>">
+                </div>
+                <div class="field">
+                    <label for="sender_email">E-Mail (optional)</label>
+                    <input type="email" id="sender_email" name="sender_email" maxlength="190" autocomplete="email"
+                           value="<?= pc_e($values['sender_email']) ?>">
+                    <?php if (!empty($errors['sender_email'])): ?><p class="field-error"><?= pc_e($errors['sender_email']) ?></p><?php endif; ?>
+                </div>
+            </div>
+
+            <p class="privacy-note">
+                Datenminimierung: Name und E-Mail sind freiwillig — ohne Angabe können wir nicht antworten.
+                Wir speichern keine IP-Adressen, sondern nur einen gesalzenen Hash zum Spamschutz.
+                Meldungen werden nur für die redaktionelle Prüfung verwendet.
+            </p>
+
+            <button type="submit" class="btn btn-primary">Meldung senden</button>
+        </form>
+    </div>
+</section>

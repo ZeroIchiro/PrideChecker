@@ -1,0 +1,10 @@
+# Zugangsdaten — niemals committen!
+config/config.php
+
+# Build-Artefakte (Release-ZIPs werden nicht versioniert)
+dist/
+
+# Sonstiges
+*.log
+.DS_Store
+Thumbs.db

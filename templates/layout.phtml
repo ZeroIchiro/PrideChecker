@@ -1,0 +1,86 @@
+<?php
+/**
+ * PrideChecker — Öffentliches Grundlayout.
+ * Verfügbare Variablen: $content, $page_title, $nav_active, $auth_user.
+ */
+
+use PC\Session;
+
+$siteName = pc_setting('site_name', 'PrideChecker');
+$slogan   = pc_setting('slogan', 'Their words. Their actions. The facts.');
+$flash    = pc_flash_take();
+?>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= pc_e($page_title !== null && $page_title !== '' ? $page_title . ' — ' . $siteName : $siteName) ?></title>
+    <meta name="description" content="PrideChecker — dokumentierte öffentliche Aussagen, politische Aktivitäten und Verbindungen von Persönlichkeiten aus Kultur und Unterhaltung zu LGBTQ+-Rechten.">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" href="<?= pc_asset('img/logo.svg') ?>" type="image/svg+xml">
+    <link rel="stylesheet" href="<?= pc_asset('css/frontend.css') ?>">
+</head>
+<body data-pc-base="<?= pc_e(pc_base_path()) ?>">
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="<?= pc_url('') ?>" aria-label="<?= pc_e($siteName) ?> — Startseite">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="30" height="30" role="img" focusable="false">
+                    <circle cx="14" cy="14" r="9" fill="none" stroke="#7755DF" stroke-width="3"/>
+                    <line x1="21" y1="21" x2="28" y2="28" stroke="#B99AFF" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M7 12 A 9 9 0 0 1 14 5" fill="none" stroke="#E5484D" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M5 14 A 9 9 0 0 1 7 9" fill="none" stroke="#F5A524" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span class="brand-name"><?= pc_e($siteName) ?></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Hauptnavigation">
+            <a href="<?= pc_url('datenbank') ?>"<?= $nav_active === 'datenbank' ? ' aria-current="page"' : '' ?>>Datenbank</a>
+            <a href="<?= pc_url('organisationen') ?>"<?= $nav_active === 'organisationen' ? ' aria-current="page"' : '' ?>>Organisationen</a>
+            <a href="<?= pc_url('methodik') ?>"<?= $nav_active === 'methodik' ? ' aria-current="page"' : '' ?>>Methodik</a>
+            <a href="<?= pc_url('ueber-uns') ?>"<?= $nav_active === 'ueber-uns' ? ' aria-current="page"' : '' ?>>Über uns</a>
+        </nav>
+
+        <a class="btn btn-ghost btn-small" href="<?= pc_url('suche') ?>">Suche</a>
+    </div>
+</header>
+
+<?php if ($flash !== null): ?>
+    <div class="container">
+        <div class="flash flash-<?= pc_e($flash['type']) ?>" role="status"><?= pc_e($flash['message']) ?></div>
+    </div>
+<?php endif; ?>
+
+<main id="main">
+    <?= $content ?>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div>
+            <p class="footer-brand"><?= pc_e($siteName) ?></p>
+            <p class="footer-slogan"><?= pc_e($slogan) ?></p>
+        </div>
+        <nav aria-label="Fußzeilennavigation">
+            <ul class="footer-links">
+                <li><a href="<?= pc_url('ueber-uns') ?>">Über uns</a></li>
+                <li><a href="<?= pc_url('methodik') ?>">Quellenstandards</a></li>
+                <li><a href="<?= pc_url('korrektur-melden') ?>">Korrekturen</a></li>
+                <li><a href="<?= pc_url('datenschutz') ?>">Datenschutz</a></li>
+                <li><a href="<?= pc_url('impressum') ?>">Impressum</a></li>
+            </ul>
+        </nav>
+        <div class="footer-meta">
+            <p><a href="<?= pc_url('hinweis-einreichen') ?>">Hinweis einreichen</a></p>
+            <p class="muted">Dokumentiert wird, was belegbar ist. Nicht mehr, nicht weniger.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="<?= pc_asset('js/search.js') ?>" defer></script>
+</body>
+</html>
