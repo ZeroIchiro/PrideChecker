@@ -6,7 +6,7 @@
 python3 tests/e2e_test.py http://localhost/pridechecker
 ```
 
-Erwartetes Ergebnis: **63 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
+Erwartetes Ergebnis: **65 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
 getestet gegen PHP 8.5.4 / MariaDB 11.8.6 / Apache 2.4). Die Suite räumt ihre
 Testdatensätze (Präfix `E2E-`) selbst auf.
 
@@ -17,7 +17,7 @@ XSS-Escaping, öffentliche Suche (Seite + JSON-API, keine Entwürfe),
 Hinweis-/Korrekturformular (Zeitfalle, Honeypot, Rate-Limit 3/h),
 CSRF-Ablehnung, Login-Sperrschutz, Sprachumschalter DE/EN (inkl. Session-Halt
 und `lang`-Attribut), Haltungs-Schalter Pro/Anti (Badges, Listen- und API-Filter,
-Meldeformular).
+Meldeformular, Auto-Updater (Einstellungs-Sektion, Live-Prüfung).
 
 ## Manuelle Prüfungen
 
@@ -78,3 +78,11 @@ Meldeformular).
 3. Manuell: Konfiguration entfernen + `config/` für den Webserver beschreibbar machen →
    Formular erscheint; nach Abschluss schreibt der Installer die Konfiguration und
    sperrt sich selbst.
+
+### 7. Auto-Updater
+1. Einstellungen → „Aktualisierungen“: Kanal, Auto-Schalter, GitHub/Gitea-Ziele setzen und
+   „Jetzt prüfen“ drücken → Meldung mit Release-Version und Dev-Commit.
+2. CLI: `php bin/update.php --check` (Status), `--apply=dev` (Tausch gegen Gitea main —
+   bricht bei uncommitteten Änderungen ab, `--force` erzwingt), `--auto` (für Cron).
+3. Nach dem Einspielen: Datenbank-Migrationen laufen automatisch; Test: Seite aufrufen und
+   Suite erneut starten.

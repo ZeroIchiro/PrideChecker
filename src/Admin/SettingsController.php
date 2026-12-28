@@ -28,6 +28,16 @@ final class SettingsController
                 'items_per_page'   => SettingRepository::itemsPerPage(),
                 'search_min_chars' => SettingRepository::searchMinChars(),
             ],
+            'update' => [
+                'channel'     => SettingRepository::get('update_channel', 'release'),
+                'auto'        => SettingRepository::get('update_auto', '1') === '1',
+                'auto_dev'    => SettingRepository::get('update_auto_dev', '0') === '1',
+                'github_repo' => SettingRepository::get('update_github_repo', 'ZeroIchiro/pridechecker'),
+                'gitea_url'   => SettingRepository::get('update_gitea_url', 'http://192.168.1.2:3001'),
+                'gitea_repo'  => SettingRepository::get('update_gitea_repo', 'RaineSchroeder/PrideChecker'),
+                'last_check'  => SettingRepository::get('update_last_check'),
+                'last_result' => SettingRepository::get('update_last_result'),
+            ],
         ], pc_t('Einstellungen'), ['layout' => 'admin/layout', 'nav' => 'settings']);
     }
 
@@ -58,6 +68,28 @@ final class SettingsController
             $errors[] = pc_t('Mindestlänge Suche: Wert zwischen 1 und 10.');
         }
 
+        $updateChannel = in_array($_POST['update_channel'] ?? '', ['release', 'dev'], true)
+            ? (string) $_POST['update_channel'] : 'release';
+        $githubRepo = Validator::text((string) ($_POST['update_github_repo'] ?? ''), 190);
+        $giteaRepo = Validator::text((string) ($_POST['update_gitea_repo'] ?? ''), 190);
+        $giteaUrl = trim((string) ($_POST['update_gitea_url'] ?? ''));
+
+        $repoPattern = '~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~';
+        if ($githubRepo !== '' && preg_match($repoPattern, $githubRepo) !== 1) {
+            $errors[] = pc_t('GitHub-Repository muss im Format Besitzer/Repository angegeben werden.');
+        }
+        if ($giteaRepo !== '' && preg_match($repoPattern, $giteaRepo) !== 1) {
+            $errors[] = pc_t('Gitea-Repository muss im Format Besitzer/Repository angegeben werden.');
+        }
+        if ($giteaUrl !== '') {
+            $validatedUrl = Validator::url($giteaUrl);
+            if ($validatedUrl === null) {
+                $errors[] = pc_t('Gitea-URL muss eine absolute http(s)-Adresse sein.');
+            } else {
+                $giteaUrl = rtrim($validatedUrl, '/');
+            }
+        }
+
         if ($errors !== []) {
             Flash::set('error', implode(' ', $errors));
             \pc_redirect('admin/einstellungen');
@@ -68,8 +100,55 @@ final class SettingsController
         SettingRepository::set('contact_email', $email ?? '');
         SettingRepository::set('items_per_page', (string) $perPage);
         SettingRepository::set('search_min_chars', (string) $minChars);
+        SettingRepository::set('update_channel', $updateChannel);
+        SettingRepository::set('update_auto', !empty($_POST['update_auto']) ? '1' : '0');
+        SettingRepository::set('update_auto_dev', !empty($_POST['update_auto_dev']) ? '1' : '0');
+        SettingRepository::set('update_github_repo', $githubRepo);
+        SettingRepository::set('update_gitea_url', $giteaUrl);
+        SettingRepository::set('update_gitea_repo', $giteaRepo);
 
         Flash::set('ok', pc_t('Einstellungen gespeichert.'));
-        \pc_redirect('admin/einstellungen');
+        pc_redirect('admin/einstellungen');
+    }
+
+    /** Live-Update-Prüfung aus der Einstellungsseite (nur Administrator). */
+    public function runCheck(array $params = []): void
+    {
+        if (!Auth::can('manage')) {
+            Flash::set('error', pc_t('Einstellungen sind der Administrator-Rolle vorbehalten.'));
+            pc_redirect('admin');
+        }
+
+        $updater = new \PC\Updater(\PC\Database::pdo());
+        try {
+            $result = $updater->check();
+
+            $release = is_array($result['release'] ?? null) ? $result['release'] : [];
+            if (!empty($release['error'])) {
+                $parts[] = pc_t('Release-Kanal nicht erreichbar.');
+            } else {
+                $parts[] = pc_t('Release-Kanal: :version (:status).', [
+                    ':version' => (string) ($release['version'] ?? '—'),
+                    ':status'  => !empty($release['version']) && version_compare((string) $release['version'], PC_VERSION, '>')
+                        ? pc_t('Update verfügbar') : pc_t('aktuell'),
+                ]);
+            }
+
+            $dev = is_array($result['dev'] ?? null) ? $result['dev'] : [];
+            if (!empty($dev['error'])) {
+                $parts[] = pc_t('Dev-Kanal nicht erreichbar.');
+            } else {
+                $known = SettingRepository::get('dev_last_sha');
+                $parts[] = pc_t('Dev-Kanal: Commit :sha (:status).', [
+                    ':sha'    => mb_substr((string) ($dev['sha'] ?? ''), 0, 10),
+                    ':status' => ($dev['sha'] ?? '') !== '' && ($dev['sha'] ?? '') !== $known ? pc_t('neu') : pc_t('bekannt'),
+                ]);
+            }
+
+            Flash::set('ok', pc_t('Prüfung abgeschlossen.') . ' ' . implode(' ', $parts));
+        } catch (\RuntimeException $e) {
+            Flash::set('error', $e->getMessage());
+        }
+        pc_redirect('admin/einstellungen');
     }
 }

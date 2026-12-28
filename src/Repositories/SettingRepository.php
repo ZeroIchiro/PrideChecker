@@ -10,7 +10,10 @@ use PC\Database;
 
 final class SettingRepository
 {
-    private const ALLOWED = ['site_name', 'slogan', 'contact_email', 'items_per_page', 'search_min_chars'];
+    private const ALLOWED = ['site_name', 'slogan', 'contact_email', 'items_per_page', 'search_min_chars',
+        'update_channel', 'update_auto', 'update_auto_dev', 'update_github_repo',
+        'update_gitea_url', 'update_gitea_repo', 'dev_last_sha', 'release_last_version',
+        'update_last_check', 'update_last_result'];
 
     public static function get(string $name, string $default = ''): string
     {

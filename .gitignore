@@ -4,6 +4,9 @@ config/config.php
 # Build-Artefakte (Release-ZIPs werden nicht versioniert)
 dist/
 
+# Update-Arbeitsverzeichnis (Downloads, Backups, Logs)
+storage/
+
 # Sonstiges
 *.log
 .DS_Store

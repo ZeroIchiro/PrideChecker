@@ -58,6 +58,7 @@ final class Routes
             ['POST', '/admin/hinweise/{id}/status', [SubmissionAdminController::class, 'setStatus'], 'auth'],
             ['GET',  '/admin/einstellungen',      [SettingsController::class, 'form'], null],
             ['POST', '/admin/einstellungen',      [SettingsController::class, 'save'], null],
+            ['POST', '/admin/updates/check',      [SettingsController::class, 'runCheck'], 'auth'],
             ['GET',  '/admin/api/lookup',         [LookupController::class, 'search'], 'auth'],
 
             ['GET',  '/admin/{type}',             [CrudController::class, 'index'],  'auth'],

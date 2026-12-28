@@ -340,6 +340,18 @@ def main():
     code, _, body = browser.get("/install.php")
     check("Installer gesperrt (bereits installiert)", code == 200 and "Bereits installiert" in body)
 
+    print("\n— Auto-Updater —")
+    code, _, body = browser.get("/admin/login")
+    token = browser.csrf_from(body)
+    user, password = admin_credentials()
+    browser.post("/admin/login", {"username": user, "password": password, "pc_csrf": token, "return_to": ""})
+    code, _, body = browser.get("/admin/einstellungen")
+    check("Einstellungen: Update-Sektion vorhanden", "Aktualisierungen" in body and "Jetzt prüfen" in body)
+    token = browser.csrf_from(body)
+    code, _, body = browser.post("/admin/updates/check", {"pc_csrf": token})
+    check("Update-Prüfung läuft (Gitea erreicht)", "Prüfung abgeschlossen" in body)
+    code, _, _ = browser.post("/admin/logout", {"pc_csrf": browser.csrf_from(browser.get("/admin")[2])})
+
     print("\n— i18n (Sprachumschalter) —")
     code, _, body = browser.get("/?lang=en")
     check("EN: Startseite übersetzt + lang-Attribut",

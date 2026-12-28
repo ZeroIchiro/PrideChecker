@@ -5,7 +5,7 @@ Options -Indexes
 # Interne Verzeichnisse sind nicht direkt erreichbar.
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(config|src|templates|install|bin|docs|dist)/ - [F,L]
+    RewriteRule ^(config|src|templates|install|bin|docs|dist|storage)/ - [F,L]
 
     # Vorhandene Dateien/Ordner (Assets, Uploads) direkt ausliefern,
     # alles andere an den Frontcontroller.

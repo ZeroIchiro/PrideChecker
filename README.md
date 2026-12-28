@@ -60,24 +60,37 @@ php bin/install.php                              # Schema + Seeds + Admin-Konto
 
 Details: [`docs/INSTALL.md`](docs/INSTALL.md).
 
+## Aktualisierungen (Auto-Updater)
+
+- Zwei Kanäle: **Release** (GitHub-Releases, stabil) und **Dev** (Gitea-Zweig `main`)
+- Prüfen: Einstellungen → „Jetzt prüfen“ oder CLI `php bin/update.php --check`
+- Automatisch: Cron-Zeile `17 4 * * * cd /pfad/zu/pridechecker && php bin/update.php --auto >> storage/update/cron.log 2>&1`
+  (als Dateibesitzer ausführen, z. B. Benutzer `raine`)
+- Verhalten: Release-Updates werden automatisch eingespielt, wenn „Release-Updates automatisch
+  einspielen“ aktiv ist; Dev-Updates nur bei aktiviertem experimentellen Schalter und **niemals**
+  bei uncommitteten lokalen Änderungen (`--force` erzwingt)
+- Sicherheit: Vorheriger Stand wandert nach `storage/update/backup-*` (Rollback bei Fehlern),
+  `config/config.php` und `.htaccess` bleiben unangetastet, DB-Migrationen laufen automatisch,
+  jede Version kann über die Release-Verweise (Tag/Commit) zurückverfolgt werden
+
 ## Tests
 
 ```bash
 python3 tests/e2e_test.py http://localhost/pridechecker
 ```
 
-Die Suite deckt 63 Prüfpunkte ab (öffentliche Seiten, Login/CSRF, CRUD,
+Die Suite deckt 65 Prüfpunkte ab (öffentliche Seiten, Login/CSRF, CRUD,
 Workflow-Regeln, Suche, Spamschutz, XSS-Escaping, Sprachumschalter) und räumt
 ihre Testdaten selbst wieder auf. Manuelle Prüfschritte: [`docs/TESTANLEITUNG.md`](docs/TESTANLEITUNG.md).
 
-## Stand Version 0.1.1
+## Stand Version 0.2.0
 
 Implementiert: vier Datentypen, gemeinsames Admin-Menü, strukturierte
 Eingabemasken mit AJAX-Auswahlfeldern, Beziehungsmodell, Quellenverwaltung,
 Freigabeworkflow mit Rollen, öffentliche Seite inkl. Startseiten-Struktur,
 Suche (Seite + JSON-API), Hinweis-/Korrekturformulare mit Spamschutz,
-deutsch/englische Oberfläche, Haltungs-Schalter Pro/Anti mit Filtern und
-Web-Installer.
+deutsch/englische Oberfläche, Haltungs-Schalter Pro/Anti mit Filtern,
+Web-Installer und Auto-Updater (GitHub-Release-Kanal, Gitea-Dev-Kanal).
 
 Bewusst nicht Teil von 0.1.0 (für spätere Versionen vorgemerkt):
 Datei-Uploads für Profilbilder (derzeit URL-Feld), Verwaltungsoberfläche für

@@ -32,10 +32,52 @@
         </div>
     </div>
 
+    <h2 style="margin-top:1.4rem"><?= pc_t('Aktualisierungen') ?></h2>
+    <div class="field">
+        <label for="upd-channel"><?= pc_t('Update-Kanal') ?></label>
+        <select id="upd-channel" name="update_channel">
+            <option value="release"<?= $update['channel'] === 'release' ? ' selected' : '' ?>><?= pc_t('Release (stabil — GitHub)') ?></option>
+            <option value="dev"<?= $update['channel'] === 'dev' ? ' selected' : '' ?>><?= pc_t('Dev (Gitea main)') ?></option>
+        </select>
+    </div>
+    <div class="field">
+        <label class="checkline"><input type="checkbox" name="update_auto" value="1"<?= $update['auto'] ? ' checked' : '' ?>>
+        <?= pc_t('Release-Updates automatisch einspielen (Cron)') ?></label>
+        <label class="checkline"><input type="checkbox" name="update_auto_dev" value="1"<?= $update['auto_dev'] ? ' checked' : '' ?>>
+        <?= pc_t('Dev-Updates automatisch einspielen (experimentell)') ?></label>
+    </div>
+    <div class="field">
+        <label for="upd-github"><?= pc_t('GitHub-Repository (Release-Kanal)') ?></label>
+        <input type="text" id="upd-github" name="update_github_repo" value="<?= pc_e($update['github_repo']) ?>" placeholder="Besitzer/Repository">
+    </div>
+    <div class="field-row">
+        <div class="field">
+            <label for="upd-gitea-url"><?= pc_t('Gitea-URL (Dev-Kanal)') ?></label>
+            <input type="url" id="upd-gitea-url" name="update_gitea_url" value="<?= pc_e($update['gitea_url']) ?>">
+        </div>
+        <div class="field">
+            <label for="upd-gitea-repo"><?= pc_t('Gitea-Repository (Dev-Kanal)') ?></label>
+            <input type="text" id="upd-gitea-repo" name="update_gitea_repo" value="<?= pc_e($update['gitea_repo']) ?>" placeholder="Besitzer/Repository">
+        </div>
+    </div>
+
     <div class="form-actions">
         <button type="submit" class="btn btn-primary"><?= pc_t('Speichern') ?></button>
     </div>
 </form>
+
+<section class="admin-block">
+    <h2><?= pc_t('Aktualisierungen') ?> — <?= pc_t('Aktuelle Version:') ?> <code><?= pc_e(PC_VERSION) ?></code></h2>
+    <?php if ($update['last_check'] !== ''): ?>
+        <p class="muted"><?= pc_t('Letzte Update-Prüfung:') ?> <?= pc_e(pc_format_datetime($update['last_check'])) ?>
+        <?php if ($update['last_result'] !== ''): ?> · <code><?= pc_e($update['last_result']) ?></code><?php endif; ?></p>
+    <?php endif; ?>
+    <form method="post" action="<?= pc_url('admin/updates/check') ?>" class="inline-form">
+        <?= pc_csrf_field() ?>
+        <button type="submit" class="btn btn-ghost"><?= pc_t('Jetzt prüfen') ?></button>
+    </form>
+    <p class="muted" style="margin:.6rem 0 0"><?= pc_t('Hinweis: Einspielen erfolgt über CLI/Cron (Dateirechte): php bin/update.php --auto') ?></p>
+</section>
 
 <section class="admin-block">
     <h2><?= pc_t('Tätigkeitsbereiche') ?></h2>
