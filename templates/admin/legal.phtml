@@ -1,0 +1,32 @@
+<?php
+/** PrideChecker — Admin: Rechtstexte (Impressum/Datenschutz).
+ * Variablen: $imprint, $privacy — freies HTML, wird öffentlich ungefiltert gerendert. */
+?>
+<h1><?= pc_t('Rechtliches') ?></h1>
+<p class="muted"><?= pc_e(pc_t('admin.legal.help')) ?></p>
+
+<form method="post" action="<?= pc_url('admin/rechtliches') ?>" class="admin-form">
+    <?= pc_csrf_field() ?>
+
+    <section class="admin-block">
+        <h2><?= pc_t('Impressum') ?></h2>
+        <div class="field">
+            <label for="f-legal-imprint"><?= pc_t('Inhalt (HTML)') ?></label>
+            <textarea id="f-legal-imprint" name="imprint" rows="16" spellcheck="true"><?= pc_e($imprint) ?></textarea>
+            <p class="field-help"><?= pc_e(pc_t('admin.legal.fallback')) ?></p>
+        </div>
+    </section>
+
+    <section class="admin-block">
+        <h2><?= pc_t('Datenschutz') ?></h2>
+        <div class="field">
+            <label for="f-legal-privacy"><?= pc_t('Inhalt (HTML)') ?></label>
+            <textarea id="f-legal-privacy" name="privacy" rows="24" spellcheck="true"><?= pc_e($privacy) ?></textarea>
+            <p class="field-help"><?= pc_e(pc_t('admin.legal.fallback')) ?></p>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><?= pc_t('Speichern') ?></button>
+    </div>
+</form>

@@ -1,12 +1,25 @@
 <?php
 /** PrideChecker — Rechtliche Seiten (Datenschutz/Impressum).
- * Variablen: $headline, $notice — bewusst markierter Platzhalter für den Betreiber. */
+ * Variablen: $headline, $notice, $content.
+ * $content = vom Betreiber im Admin gepflegter HTML-Inhalt (vertrauenswürdige
+ * Eingabe, wird bewusst ungefiltert ausgegeben); ohne Inhalt erscheint der
+ * Platzhalter-Hinweis. */
 ?>
 <section class="page-head">
     <div class="container">
         <h1><?= pc_e($headline) ?></h1>
-        <div class="placeholder-box" role="note">
-            <strong>Platzhalter.</strong> <?= pc_e($notice) ?>
-        </div>
+        <?php if (empty($content)): ?>
+            <div class="placeholder-box" role="note">
+                <strong>Platzhalter.</strong> <?= pc_e($notice) ?>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
+
+<?php if (!empty($content)): ?>
+<section class="section">
+    <div class="container">
+        <div class="legal-content"><?= $content ?></div>
+    </div>
+</section>
+<?php endif; ?>

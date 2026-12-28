@@ -365,6 +365,10 @@ def main():
     token = browser.csrf_from(body)
     code, _, body = browser.post("/admin/updates/check", {"pc_csrf": token})
     check("Update-Prüfung läuft (Gitea erreicht)", "Prüfung abgeschlossen" in body)
+    code, _, body = browser.get("/admin/rechtliches")
+    check("Rechtliches: beide Textareas vorhanden", code == 200 and "f-legal-imprint" in body and "f-legal-privacy" in body)
+    code, _, body = browser.get("/impressum")
+    check("Impressum ohne Inhalt zeigt Platzhalter", code == 200 and "Platzhalter" in body)
     code, _, _ = browser.post("/admin/logout", {"pc_csrf": browser.csrf_from(browser.get("/admin")[2])})
 
     print("\n— i18n (Sprachumschalter) —")

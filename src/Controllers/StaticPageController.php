@@ -3,12 +3,14 @@ declare(strict_types=1);
 /**
  * PrideChecker — Statische Seiten (Methodik, Über uns, Rechtliches).
  *
- * Hinweis: Datenschutz und Impressum enthalten bewusst markierte
- * Platzhalter, die der Betreiber mit rechtsverbindlichen Inhalten
- * füllen muss. Automatische Rechtstexte werden nicht generiert.
+ * Datenschutz und Impressum: Der Betreiber pflegt die Inhalte im Admin
+ * („Rechtliches“). Ohne Inhalt erscheint der markierte Platzhalter;
+ * automatische Rechtstexte werden nicht generiert.
  */
 
 namespace PC\Controllers;
+
+use PC\Repositories\SettingRepository;
 
 final class StaticPageController
 {
@@ -24,18 +26,22 @@ final class StaticPageController
 
     public function privacy(array $params = []): void
     {
-        pc_render('rechtliches', [
-            'headline' => pc_t('Datenschutz'),
-            'notice'   => pc_t('recht.notice.privacy'),
-        ], pc_t('Datenschutz'));
+        $this->legal('Datenschutz', 'recht.notice.privacy', 'legal_privacy');
     }
 
     public function imprint(array $params = []): void
     {
+        $this->legal('Impressum', 'recht.notice.imprint', 'legal_imprint');
+    }
+
+    private function legal(string $headline, string $noticeKey, string $settingKey): void
+    {
+        $content = trim(SettingRepository::get($settingKey));
         pc_render('rechtliches', [
-            'headline' => pc_t('Impressum'),
-            'notice'   => pc_t('recht.notice.imprint'),
-        ], pc_t('Impressum'));
+            'headline' => pc_t($headline),
+            'notice'   => pc_t($noticeKey),
+            'content'  => $content !== '' ? $content : null,
+        ], pc_t($headline));
     }
 
     public function robots(array $params = []): void

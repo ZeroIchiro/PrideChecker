@@ -61,6 +61,9 @@ return [
     'admin.warn.text' => 'Freigegebene Aktivitäten der Kategorie „Finanzielle Unterstützung“ oder „Unterstützung einer Organisation“ ohne freigegebene Quelle. Diese sollten keinen Zustand haben — die Freigabe blockiert das System normalerweise, prüfe Altbestände:',
     'admin.stale.text' => 'Inhalte, deren letzte redaktionelle Überprüfung vor der letzten Änderung liegt.',
     'admin.fields.note' => 'Die Standard-Bereiche (Autor:innen, Musiker:innen, Schauspiel, Regie …) wurden bei der Installation angelegt. Ergänzungen erfolgen in Version 0.1.0 über die Datenbank-Tabelle pc_fields; eine Verwaltungsoberfläche ist für 0.2.0 geplant.',
+
+    'admin.legal.help' => 'Freies HTML erlaubt (Links, Listen, Adressblöcke). Leer gelassene Seiten zeigen den Platzhalter-Hinweis. Der Inhalt wird ungefiltert angezeigt — bitte sorgfältig prüfen.',
+    'admin.legal.fallback' => 'Ohne Inhalt zeigt die öffentliche Seite den Platzhalter-Hinweis.',
     'admin.orgs.help' => 'Art und Anmerkung dokumentieren die Art der Verbindung. Eine bloße Verbindung ist kein Beleg für Zustimmung zu allen Positionen.',
     'admin.sources.help' => 'Wichtig: finanzielle Unterstützungen und Organisationsunterstützungen brauchen mindestens eine freigegebene Quelle, bevor die Aktivität freigegeben werden kann.',
     'admin.sources.inline.help' => 'Jede Quelle hängt direkt am Profil. Primär = eigene Worte und Dokumente, Sekundär = Berichte über die Person.',

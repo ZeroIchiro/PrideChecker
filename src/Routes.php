@@ -59,6 +59,8 @@ final class Routes
             ['POST', '/admin/updates/check',      [SettingsController::class, 'runCheck'], 'auth'],
             ['POST', '/admin/updates/apply',      [SettingsController::class, 'applyUpdate'], 'auth'],
             ['POST', '/admin/updates/repairschema', [SettingsController::class, 'repairSchema'], 'auth'],
+            ['GET',  '/admin/rechtliches',        [SettingsController::class, 'legalForm'], 'auth'],
+            ['POST', '/admin/rechtliches',        [SettingsController::class, 'legalSave'], 'auth'],
             ['GET',  '/admin/api/lookup',         [LookupController::class, 'search'], 'auth'],
 
             ['GET',  '/admin/{type}',             [Admin\CrudController::class, 'index'],  'auth'],

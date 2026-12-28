@@ -194,4 +194,32 @@ final class SettingsController
         }
         pc_redirect('admin/einstellungen');
     }
+
+    /** Rechtstexte (Impressum/Datenschutz) bearbeiten (nur Administrator). */
+    public function legalForm(array $params = []): void
+    {
+        if (!Auth::can('manage')) {
+            Flash::set('error', pc_t('Einstellungen sind der Administrator-Rolle vorbehalten.'));
+            pc_redirect('admin');
+        }
+
+        pc_render('admin/legal', [
+            'imprint' => SettingRepository::get('legal_imprint'),
+            'privacy' => SettingRepository::get('legal_privacy'),
+        ], pc_t('Rechtliches'), ['layout' => 'admin/layout', 'nav' => 'legal']);
+    }
+
+    public function legalSave(array $params = []): void
+    {
+        if (!Auth::can('manage')) {
+            Flash::set('error', pc_t('Einstellungen sind der Administrator-Rolle vorbehalten.'));
+            pc_redirect('admin');
+        }
+
+        SettingRepository::set('legal_imprint', Validator::longText((string) ($_POST['imprint'] ?? ''), 100000));
+        SettingRepository::set('legal_privacy', Validator::longText((string) ($_POST['privacy'] ?? ''), 100000));
+
+        Flash::set('ok', pc_t('Rechtstexte gespeichert.'));
+        pc_redirect('admin/rechtliches');
+    }
 }
