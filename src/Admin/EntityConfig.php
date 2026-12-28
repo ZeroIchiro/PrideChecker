@@ -15,8 +15,10 @@ final class EntityConfig
 {
     /**
      * Feldtypen: text, textarea, works (Liste je Zeile), url, date, year,
-     * stance, multi_field (Tätigkeitsbereiche/Medienart), werk_persons
-     * (Beteiligte mit Rolle). Datentyp 'person' erhält zusätzlich den
+     * lang (Sprach-Auswahl), stance, multi_field (Tätigkeitsbereiche/
+     * Medienart), werk_persons (Beteiligte mit Rolle). 'manual' => true
+     * markiert Felder, die das Formular-Template selbst rendert (Titel +
+     * Sprache in einer Zeile). Datentyp 'person' erhält zusätzlich den
      * Quellen-Inline-Editor.
      *
      * @return array<string, array>
@@ -51,9 +53,9 @@ final class EntityConfig
                 'label_pl'  => 'Werke',
                 'title_col' => 'title',
                 'fields'    => [
-                    'title'       => ['type' => 'text', 'label' => 'Titel', 'required' => true, 'max' => 190],
+                    'title'       => ['type' => 'text', 'label' => 'Titel', 'required' => true, 'max' => 190, 'manual' => true],
+                    'title_lang'  => ['type' => 'lang', 'label' => 'Sprache (Haupttitel)', 'manual' => true],
                     'year'        => ['type' => 'year', 'label' => 'Jahr (Erscheinungsjahr)'],
-                    'alt_titles'  => ['type' => 'works', 'label' => 'Weitere Titel (eines pro Zeile)'],
                     'description' => ['type' => 'textarea', 'label' => 'Beschreibung', 'max' => 8000],
                     'fields'      => ['type' => 'multi_field', 'label' => 'Medienart', 'kind' => 'werk'],
                     'public_note' => ['type' => 'textarea', 'label' => 'Redaktionelle Hinweise & Korrekturen (öffentlich)', 'max' => 4000],

@@ -9,7 +9,7 @@ declare(strict_types=1);
  */
 
 define('PC_ROOT', __DIR__);
-define('PC_VERSION', '0.3.1');
+define('PC_VERSION', '0.3.2');
 require PC_ROOT . '/src/Installer.php';
 require PC_ROOT . '/src/Slugger.php';
 
@@ -103,7 +103,7 @@ if ($installed) {
 
 /* Nur für den Fall, dass install.php außerhalb des App-Baums inkludiert wird. */
 if (!defined('PC_VERSION')) {
-    define('PC_VERSION', '0.3.1');
+    define('PC_VERSION', '0.3.2');
 }
 
 function pcBaseGuess(): string

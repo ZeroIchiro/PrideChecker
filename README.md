@@ -26,7 +26,7 @@ verbreitet und keine automatischen Einstufungen vorgenommen.
 | Datentyp | Tabelle | Zweck |
 |---|---|---|
 | Personen | `pc_persons` | Autor:innen, Musiker:innen, Schauspiel, Regie, … |
-| Werke | `pc_works` | Serien, Filme, Bücher, Musik u. a. — mit Medienart, Jahr, weiteren Titeln und Beteiligten (Rolle) |
+| Werke | `pc_works` | Serien, Filme, Bücher, Musik u. a. — mit Medienart, Jahr, Haupttitel-Sprache, weiteren Titeln (mit Sprachauswahl) und Beteiligten (Rolle) |
 | Quellen | `pc_sources` | Direkt dem Personen-Profil zugeordnet: Primär-/Sekundär-Belege mit Archiv-URL |
 
 Jeder Creator-Eintrag trägt eine **Haltung** (Pro/Anti, grün/rot markiert): „Anti"

@@ -125,6 +125,59 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                     <?php foreach ($errors as $ekey => $emsg): if (str_starts_with((string) $ekey, 'source_')): ?><p class="field-error"><?= pc_e($emsg) ?></p><?php endif; endforeach; ?>
                 </div>
             <?php elseif ($type === 'werk'): ?>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="f-title"><?= pc_t('Titel') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
+                        <input type="text" id="f-title" name="title" maxlength="190" value="<?= pc_e($values['title']) ?>">
+                        <?php if (!empty($errors['title'])): ?><p class="field-error"><?= pc_e($errors['title']) ?></p><?php endif; ?>
+                    </div>
+                    <div class="field">
+                        <label for="f-title-lang"><?= pc_t('Sprache (Haupttitel)') ?></label>
+                        <select id="f-title-lang" name="title_lang">
+                            <option value=""><?= pc_t('Sprache wählen …') ?></option>
+                            <?php foreach (\PC\Languages::all() as $code => $name): ?>
+                                <option value="<?= pc_e($code) ?>"<?= ($values['title_lang'] ?? '') === $code ? ' selected' : '' ?>><?= pc_e($name) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <span class="field-label"><?= pc_t('Weitere Titel') ?></span>
+                    <p class="field-help"><?= pc_e(pc_t('admin.titles.help')) ?></p>
+
+                    <template id="pc-title-template">
+                        <div class="org-link-row">
+                            <select name="title_langs[]" aria-label="<?= pc_e(pc_t('Sprache')) ?>">
+                                <option value=""><?= pc_t('Sprache wählen …') ?></option>
+                                <?php foreach (\PC\Languages::all() as $code => $name): ?>
+                                    <option value="<?= pc_e($code) ?>"><?= pc_e($name) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <input type="text" name="title_alts[]" maxlength="190" placeholder="<?= pc_e(pc_t('Titel in dieser Sprache')) ?>">
+                            <button type="button" class="chip-x" aria-label="<?= pc_e(pc_t('Titel entfernen')) ?>">×</button>
+                        </div>
+                    </template>
+
+                    <div class="org-link-list" data-title-rows>
+                        <?php foreach ($relations['title_rows'] ?? [] as $row): ?>
+                            <div class="org-link-row">
+                                <select name="title_langs[]" aria-label="<?= pc_e(pc_t('Sprache')) ?>">
+                                    <option value=""><?= pc_t('Sprache wählen …') ?></option>
+                                    <?php foreach (\PC\Languages::all() as $code => $name): ?>
+                                        <option value="<?= pc_e($code) ?>"<?= ($row['lang'] ?? '') === $code ? ' selected' : '' ?>><?= pc_e($name) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <input type="text" name="title_alts[]" maxlength="190" placeholder="<?= pc_e(pc_t('Titel in dieser Sprache')) ?>" value="<?= pc_e($row['title']) ?>">
+                                <button type="button" class="chip-x" aria-label="<?= pc_e(pc_t('Titel entfernen')) ?>">×</button>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <button type="button" class="btn btn-ghost btn-small" data-add-title><?= pc_t('Weiteren Titel hinzufügen') ?></button>
+                    <?php foreach ($errors as $ekey => $emsg): if (str_starts_with((string) $ekey, 'title_')): ?><p class="field-error"><?= pc_e($emsg) ?></p><?php endif; endforeach; ?>
+                </div>
+
                 <div class="field">
                     <span class="field-label"><?= pc_t('Beteiligte Personen') ?></span>
                     <p class="field-help"><?= pc_e(pc_t('admin.werk.persons.help')) ?></p>

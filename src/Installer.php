@@ -107,15 +107,30 @@ final class Installer
             $pdo->exec("ALTER TABLE pc_submissions MODIFY subject_type ENUM('person','werk','general') NOT NULL DEFAULT 'general'");
         }
 
-        // pc_works: Haltung entfällt (kommt über die Beteiligten), dafür
-        // „Weitere Titel" für fremdsprachige Titel.
+        // pc_works: Haltung entfällt (kommt über die Beteiligten). Sprache
+        // des Haupttitels + strukturierte weitere Titel (Kinder-Tabelle mit
+        // Sprachcode); alte Freitext-zeilen wandern ohne Sprachangabe über.
         $ws = $pdo->query("SHOW COLUMNS FROM pc_works LIKE 'stance'")->fetch();
         if ($ws !== false) {
             $pdo->exec("ALTER TABLE pc_works DROP COLUMN stance");
         }
+        $tl = $pdo->query("SHOW COLUMNS FROM pc_works LIKE 'title_lang'")->fetch();
+        if ($tl === false) {
+            $pdo->exec("ALTER TABLE pc_works ADD COLUMN title_lang VARCHAR(8) NULL AFTER title");
+        }
         $at = $pdo->query("SHOW COLUMNS FROM pc_works LIKE 'alt_titles'")->fetch();
-        if ($at === false) {
-            $pdo->exec("ALTER TABLE pc_works ADD COLUMN alt_titles TEXT NULL AFTER year");
+        if ($at !== false) {
+            foreach ($pdo->query("SELECT id, alt_titles FROM pc_works WHERE alt_titles IS NOT NULL AND alt_titles != ''") as $row) {
+                foreach (preg_split('~\r?\n~', (string) $row['alt_titles']) as $line) {
+                    $line = trim($line);
+                    if ($line === '') {
+                        continue;
+                    }
+                    $pdo->prepare('INSERT IGNORE INTO pc_work_titles (werk_id, lang, title) VALUES (?, NULL, ?)')
+                        ->execute([(int) $row['id'], $line]);
+                }
+            }
+            $pdo->exec("ALTER TABLE pc_works DROP COLUMN alt_titles");
         }
 
         // Personen: Haltungs-Spalte (Bestandsinstallationen 0.1.x).

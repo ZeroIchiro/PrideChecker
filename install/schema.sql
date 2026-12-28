@@ -55,8 +55,8 @@ CREATE TABLE IF NOT EXISTS pc_works (
     id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     slug             VARCHAR(190) NOT NULL,
     title            VARCHAR(190) NOT NULL,
+    title_lang       VARCHAR(8) NULL,
     year             SMALLINT UNSIGNED NULL,
-    alt_titles       TEXT NULL,
     description      TEXT NULL,
     public_note      TEXT NULL,
     internal_note    TEXT NULL,
@@ -69,6 +69,16 @@ CREATE TABLE IF NOT EXISTS pc_works (
     KEY idx_status (review_status),
     KEY idx_title (title),
     KEY idx_year (year)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+-- Weitere Titel eines Werks in anderen Sprachen (Haupttitel sitzt in pc_works.title).
+CREATE TABLE IF NOT EXISTS pc_work_titles (
+    id       BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    werk_id  BIGINT UNSIGNED NOT NULL,
+    lang     VARCHAR(8) NULL,
+    title    VARCHAR(190) NOT NULL,
+    UNIQUE KEY uq_werk_lang_title (werk_id, lang, title),
+    CONSTRAINT fk_wt_werk FOREIGN KEY (werk_id) REFERENCES pc_works (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- Quellen hängen direkt am Personen-Profil (Primär-/Sekundär-Belege).

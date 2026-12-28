@@ -10,8 +10,12 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($werk['title']))
         <div class="detail-id">
             <div>
                 <h1><?= pc_e($werk['title']) ?></h1>
-                <?php if (!empty($werk['year'])): ?>
-                    <p class="stage-name"><?= pc_t('Jahr') ?>: <?= (int) $werk['year'] ?></p>
+                <?php if (!empty($werk['year']) || !empty($werk['title_lang'])): ?>
+                    <p class="stage-name">
+                        <?php if (!empty($werk['year'])): ?><?= pc_t('Jahr') ?>: <?= (int) $werk['year'] ?><?php endif; ?>
+                        <?php if (!empty($werk['year']) && !empty($werk['title_lang'])): ?> · <?php endif; ?>
+                        <?php if (!empty($werk['title_lang'])): ?><?= pc_t('Sprache') ?>: <?= pc_e(\PC\Languages::name($werk['title_lang'])) ?><?php endif; ?>
+                    </p>
                 <?php endif; ?>
                 <ul class="chip-list">
                     <?php foreach ($detail['fields'] as $field): ?>
@@ -40,17 +44,11 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($werk['title']))
                 <p class="muted"><?= pc_t('Keine Beschreibung hinterlegt.') ?></p>
             <?php endif; ?>
 
-            <?php
-            $altTitles = array_values(array_filter(array_map(
-                static fn (string $line): string => trim($line),
-                explode("\n", (string) ($werk['alt_titles'] ?? ''))
-            ), static fn (string $line): bool => $line !== ''));
-            ?>
-            <?php if ($altTitles !== []): ?>
+            <?php if ($detail['titles'] !== []): ?>
                 <h2><?= pc_t('Weitere Titel') ?></h2>
                 <ul class="works-list">
-                    <?php foreach ($altTitles as $altTitle): ?>
-                        <li><?= pc_e($altTitle) ?></li>
+                    <?php foreach ($detail['titles'] as $row): ?>
+                        <li><?php if (!empty($row['lang'])): ?><?= pc_e(\PC\Languages::name($row['lang'])) ?>: <?php endif; ?><?= pc_e($row['title']) ?></li>
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>

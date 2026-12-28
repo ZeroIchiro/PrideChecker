@@ -39,7 +39,9 @@ final class WorkRepository
 
         $q = trim((string) ($filters['q'] ?? ''));
         if ($q !== '') {
-            $where[] = '(w.title LIKE ? OR w.alt_titles LIKE ? OR w.description LIKE ?)';
+            $where[] = '(w.title LIKE ? OR w.description LIKE ? OR EXISTS (
+                SELECT 1 FROM pc_work_titles wt
+                 WHERE wt.werk_id = w.id AND wt.title LIKE ?))';
             $like = '%' . PersonRepository::escapeLike($q) . '%';
             array_push($params, $like, $like, $like);
         }
@@ -103,7 +105,12 @@ final class WorkRepository
             [$id]
         );
 
-        return ['fields' => $fields, 'persons' => $persons];
+        $titles = Database::all(
+            'SELECT lang, title FROM pc_work_titles WHERE werk_id = ? ORDER BY lang, title',
+            [$id]
+        );
+
+        return ['fields' => $fields, 'persons' => $persons, 'titles' => $titles];
     }
 
     /** Zuletzt freigegebene Werke (Startseite), mit Personennamen. */

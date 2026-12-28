@@ -137,7 +137,7 @@
     });
 
     // Entfernen von Beteiligten-/Quellen-Zeilen außerhalb der Picker.
-    Array.prototype.forEach.call(document.querySelectorAll('[data-wp-rows], [data-source-rows]'), function (container) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wp-rows], [data-source-rows], [data-title-rows]'), function (container) {
         container.addEventListener('click', function (event) {
             if (!event.target.classList.contains('chip-x')) { return; }
             var row = event.target.closest('.org-link-row');
@@ -145,16 +145,17 @@
         });
     });
 
-    // Quellen-Editor: neue leere Zeile aus dem Template klonen.
-    var addSource = document.querySelector('[data-add-source]');
-    if (addSource) {
-        addSource.addEventListener('click', function () {
-            var tpl = document.getElementById('pc-source-template');
-            var rows = document.querySelector('[data-source-rows]');
+    // Zeilen-Editoren (Quellen, weitere Titel): neue Zeile aus Template klonen.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-add-source], [data-add-title]'), function (button) {
+        button.addEventListener('click', function () {
+            var isSource = button.hasAttribute('data-add-source');
+            var tpl = document.getElementById(isSource ? 'pc-source-template' : 'pc-title-template');
+            var rows = document.querySelector(isSource ? '[data-source-rows]' : '[data-title-rows]');
             if (!tpl || !rows) { return; }
             rows.appendChild(tpl.content.cloneNode(true));
-            var first = rows.querySelector('.org-link-row:last-child input[type="url"]');
+            var selector = isSource ? '.org-link-row:last-child input[type="url"]' : '.org-link-row:last-child input[type="text"]';
+            var first = rows.querySelector(selector);
             if (first) { first.focus(); }
         });
-    }
+    });
 })();

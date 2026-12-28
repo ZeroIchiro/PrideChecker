@@ -325,6 +325,14 @@ final class CrudController
                     }
                     break;
 
+                case 'lang':
+                    $value = trim($raw);
+                    if (!\PC\Languages::valid($value)) {
+                        $errors[$key] = \pc_t(':label: unbekannte Sprache.', [':label' => \pc_t($field['label'] ?? $key)]);
+                    }
+                    $data[$key] = $value !== '' ? $value : null;
+                    break;
+
                 case 'date':
                     if (trim($raw) === '') {
                         $data[$key] = null;
@@ -381,7 +389,39 @@ final class CrudController
                 }
             }
         }
+
+        if ($type === 'werk') {
+            $n = 0;
+            foreach (self::titleRowsFromPost() as $row) {
+                $n++;
+                if (mb_strlen($row['raw']) > 190) {
+                    $errors['title_' . $n] = \pc_t('Weiterer Titel :n ist zu lang (max. 190 Zeichen).', [':n' => (string) $n]);
+                }
+                if (!\PC\Languages::valid($row['lang'])) {
+                    $errors['title_' . $n] = \pc_t('Weiterer Titel :n: unbekannte Sprache.', [':n' => (string) $n]);
+                }
+            }
+        }
         return $errors;
+    }
+
+    /** Titel-Zeilen aus dem POST normalisieren (leere Zeilen entfallen). */
+    private static function titleRowsFromPost(): array
+    {
+        $langs = array_values((array) ($_POST['title_langs'] ?? []));
+        $titles = array_values((array) ($_POST['title_alts'] ?? []));
+
+        $rows = [];
+        $count = max(count($langs), count($titles));
+        for ($i = 0; $i < $count; $i++) {
+            $raw = trim((string) ($titles[$i] ?? ''));
+            if ($raw === '') {
+                continue;
+            }
+            $lang = trim((string) ($langs[$i] ?? ''));
+            $rows[] = ['lang' => $lang !== '' ? $lang : null, 'title' => $raw, 'raw' => $raw];
+        }
+        return $rows;
     }
 
     /** Quellen-Zeilen aus dem POST normalisieren (leere Zeilen entfallen). */
@@ -439,6 +479,20 @@ final class CrudController
         if ($type === 'werk') {
             RelationRepository::setWorkFields($id, (array) ($_POST['field_ids'] ?? []));
 
+            $seen = [];
+            Database::run('DELETE FROM pc_work_titles WHERE werk_id = ?', [$id]);
+            foreach (self::titleRowsFromPost() as $row) {
+                $title = Validator::text($row['raw'], 190);
+                if ($title === null || isset($seen[$row['lang'] . '|' . $title])) {
+                    continue;
+                }
+                $seen[$row['lang'] . '|' . $title] = true;
+                Database::run(
+                    'INSERT IGNORE INTO pc_work_titles (werk_id, lang, title) VALUES (?, ?, ?)',
+                    [$id, $row['lang'], $title]
+                );
+            }
+
             $ids = array_values((array) ($_POST['person_ids'] ?? []));
             $roles = array_values((array) ($_POST['werk_roles'] ?? []));
             $links = [];
@@ -457,7 +511,7 @@ final class CrudController
         if ($id === 0) {
             return $type === 'person'
                 ? ['field_ids' => [], 'sources' => []]
-                : ['field_ids' => [], 'person_ids' => [], 'werk_links' => []];
+                : ['field_ids' => [], 'title_rows' => [], 'person_ids' => [], 'werk_links' => []];
         }
 
         if ($type === 'person') {
@@ -475,6 +529,10 @@ final class CrudController
         $fieldIds = RelationRepository::workFieldIds($id);
         return [
             'field_ids'  => $fieldIds,
+            'title_rows' => Database::all(
+                'SELECT lang, title FROM pc_work_titles WHERE werk_id = ? ORDER BY lang, title',
+                [$id]
+            ),
             'person_ids' => array_map(
                 static fn (array $l): int => $l['person_id'],
                 RelationRepository::workPersonLinks($id)

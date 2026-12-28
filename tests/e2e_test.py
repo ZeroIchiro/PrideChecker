@@ -212,11 +212,13 @@ def main():
     print("\n— CRUD: Werk + Verknüpfung —")
     code, _, formHtml = browser.get("/admin/werk/neu")
     check("Werk-Formular mit Beteiligten-Picker", "pc_werk_picker" in formHtml)
+    check("Werk-Formular mit Sprachauswahl am Haupttitel", "title_lang" in formHtml and "pc-title-template" in formHtml)
     token = browser.csrf_from(formHtml)
     m_action = re.search(r'<form method="post" action="([^"]+)" class="admin-form">', formHtml)
     code, url, _ = browser.post(m_action.group(1) if m_action else "/admin/werk", {
-        "pc_csrf": token, "title": "E2E-Werk", "year": "2020",
-        "alt_titles": "E2E-Werk (Originaltitel)", "description": "E2E-Testwerk mit explizit queerer Geschichte.",
+        "pc_csrf": token, "title": "E2E-Werk", "title_lang": "en", "year": "2020",
+        "title_langs[]": "es", "title_alts[]": "E2E-Werk (Español)",
+        "description": "E2E-Testwerk mit explizit queerer Geschichte.",
         "public_note": "", "internal_note": "",
         "field_ids[]": "", "person_ids[]": person_id, "werk_roles[]": "Autorin",
     })
@@ -226,6 +228,10 @@ def main():
 
     count, _ = sql(f"SELECT COUNT(*) FROM pridechecker.pc_work_persons WHERE werk_id={werk_id} AND role='Autorin'")
     check("Werk ↔ Person mit Rolle verknüpft", count == "1", f"(got {count})")
+    tl, _ = sql(f"SELECT title_lang FROM pridechecker.pc_works WHERE id={werk_id}")
+    check("Haupttitel-Sprache gespeichert", tl == "en", f"(got {tl!r})")
+    count, _ = sql(f"SELECT COUNT(*) FROM pridechecker.pc_work_titles WHERE werk_id={werk_id} AND lang='es'")
+    check("Weiterer Titel mit Sprache gespeichert", count == "1", f"(got {count})")
 
     # Werk veröffentlichen und öffentlich prüfen
     code, _, _ = browser.post(f"/admin/werk/{werk_id}/status", {"pc_csrf": browser.csrf_from(browser.get(f"/admin/werk/{werk_id}")[2]), "ziel": "in_review", "notiz": ""})
@@ -235,7 +241,8 @@ def main():
     slug, _ = sql(f"SELECT slug FROM pridechecker.pc_works WHERE id={werk_id}")
     code, _, body = browser.get(f"/werk/{slug}")
     check("Werk öffentlich sichtbar", code == 200 and "E2E-Werk" in body)
-    check("Weitere Titel am Werk sichtbar", "E2E-Werk (Originaltitel)" in body and "Weitere Titel" in body)
+    check("Weitere Titel mit Sprachlabel sichtbar", "E2E-Werk (Español)" in body and "Español" in body and "Weitere Titel" in body)
+    check("Haupttitel-Sprache angezeigt", "English" in body)
     check("Werk verlinkt Person mit Rolle", "/person/e2e-test-script-alert-1-script" in body and "Autorin" in body)
 
     # Person listet verknüpftes Werk
@@ -264,11 +271,11 @@ def main():
 
     code, _, body = browser.get("/api/search?q=E2E-Werk&typ=werk")
     check("Such-API findet Werk", json.loads(body)["total"] == 1)
-    code, _, body = browser.get("/api/search?q=Originaltitel&typ=werk")
+    code, _, body = browser.get("/api/search?q=Espa%C3%B1ol&typ=werk")
     check("Suche findet weiteren Titel", json.loads(body)["total"] == 1)
     code, _, body = browser.get("/suche?q=E2E-Werk&typ=werk")
     check("Suchseite findet Werk", f"werk/{slug}" in body)
-    code, _, body = browser.get("/werke?q=Originaltitel")
+    code, _, body = browser.get("/werke?q=Espa%C3%B1ol")
     check("Werkliste durchsucht weitere Titel", "E2E-Werk" in body)
 
     print("\n— Formulare: Hinweis/Korrektur + Spamschutz —")
