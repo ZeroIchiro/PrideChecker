@@ -14,9 +14,9 @@
         </p>
         <h1><?= pc_e($activity['title']) ?></h1>
         <p class="review-note">
-            Zuletzt redaktionell geprüft:
-            <?= $activity['last_reviewed_at'] !== null ? pc_e(pc_format_date($activity['last_reviewed_at'])) : 'Datum folgt' ?>
-            · <a href="<?= pc_url('korrektur-melden?betreff=' . rawurlencode($activity['title'])) ?>">Korrektur melden</a>
+            <?= pc_t('Zuletzt redaktionell geprüft:') ?>
+            <?= $activity['last_reviewed_at'] !== null ? pc_e(pc_format_date($activity['last_reviewed_at'])) : pc_t('Datum folgt') ?>
+            · <a href="<?= pc_url('korrektur-melden?betreff=' . rawurlencode($activity['title'])) ?>"><?= pc_t('Korrektur melden') ?></a>
         </p>
     </div>
 </section>
@@ -24,24 +24,24 @@
 <div class="container detail-columns">
     <div class="detail-main">
         <section class="detail-block">
-            <h2>Beschreibung</h2>
+            <h2><?= pc_t('Beschreibung') ?></h2>
             <?php if (!empty($activity['description'])): ?>
                 <p class="prose"><?= nl2br(pc_e($activity['description'])) ?></p>
             <?php else: ?>
-                <p class="muted">Keine Beschreibung hinterlegt.</p>
+                <p class="muted"><?= pc_t('Keine Beschreibung hinterlegt.') ?></p>
             <?php endif; ?>
         </section>
 
         <?php if (!empty($activity['context'])): ?>
             <section class="detail-block">
-                <h2>Redaktioneller Kontext</h2>
+                <h2><?= pc_t('Redaktioneller Kontext') ?></h2>
                 <p class="prose"><?= nl2br(pc_e($activity['context'])) ?></p>
             </section>
         <?php endif; ?>
 
         <?php if (!empty($activity['public_note'])): ?>
             <section class="side-box note-box">
-                <h2>Redaktionelle Hinweise &amp; Korrekturen</h2>
+                <h2><?= pc_t('Redaktionelle Hinweise &amp; Korrekturen') ?></h2>
                 <p class="prose"><?= nl2br(pc_e($activity['public_note'])) ?></p>
             </section>
         <?php endif; ?>
@@ -49,9 +49,9 @@
 
     <aside class="detail-side">
         <section class="side-box">
-            <h2>Beteiligte Personen</h2>
+            <h2><?= pc_t('Beteiligte Personen') ?></h2>
             <?php if ($relations['persons'] === []): ?>
-                <p class="muted">Keine zugeordneten Personen.</p>
+                <p class="muted"><?= pc_t('Keine zugeordneten Personen.') ?></p>
             <?php else: ?>
                 <ul class="relation-list plain">
                     <?php foreach ($relations['persons'] as $p): ?>
@@ -62,9 +62,9 @@
         </section>
 
         <section class="side-box">
-            <h2>Beteiligte Organisationen</h2>
+            <h2><?= pc_t('Beteiligte Organisationen') ?></h2>
             <?php if ($relations['organisations'] === []): ?>
-                <p class="muted">Keine zugeordneten Organisationen.</p>
+                <p class="muted"><?= pc_t('Keine zugeordneten Organisationen.') ?></p>
             <?php else: ?>
                 <ul class="relation-list plain">
                     <?php foreach ($relations['organisations'] as $o): ?>
@@ -75,9 +75,9 @@
         </section>
 
         <section class="side-box">
-            <h2>Quellen</h2>
+            <h2><?= pc_t('Quellen') ?></h2>
             <?php if ($sources === []): ?>
-                <p class="muted">Zu dieser Aktivität sind derzeit keine freigegebenen Quellen hinterlegt.</p>
+                <p class="muted"><?= pc_t('Zu dieser Aktivität sind derzeit keine freigegebenen Quellen hinterlegt.') ?></p>
             <?php else: ?>
                 <ul class="source-list stacked">
                     <?php foreach ($sources as $source): ?>
@@ -89,10 +89,10 @@
                             <a href="<?= pc_attr_url($source['url']) ?>" rel="noopener nofollow" target="_blank"><?= pc_e($source['title']) ?></a>
                             <div class="source-meta">
                                 <?php if (!empty($source['publisher'])): ?><span><?= pc_e($source['publisher']) ?></span><?php endif; ?>
-                                <?php if (!empty($source['author'])): ?><span>Autor: <?= pc_e($source['author']) ?></span><?php endif; ?>
+                                <?php if (!empty($source['author'])): ?><span><?= pc_t('Autor:') ?> <?= pc_e($source['author']) ?></span><?php endif; ?>
                                 <?php if (!empty($source['published_at'])): ?><span><?= pc_e(pc_format_date($source['published_at'])) ?></span><?php endif; ?>
                                 <?php if (!empty($source['archive_url'])): ?>
-                                    <a class="archive-link" href="<?= pc_attr_url($source['archive_url']) ?>" rel="noopener nofollow" target="_blank">Archiv-Version</a>
+                                    <a class="archive-link" href="<?= pc_attr_url($source['archive_url']) ?>" rel="noopener nofollow" target="_blank"><?= pc_t('Archiv-Version') ?></a>
                                 <?php endif; ?>
                             </div>
                         </li>

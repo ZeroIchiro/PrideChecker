@@ -6,35 +6,31 @@
 ?>
 <section class="hero">
     <div class="container hero-inner">
-        <p class="eyebrow rainbow-line">Transparenz statt Vermutungen</p>
+        <p class="eyebrow rainbow-line"><?= pc_t('Transparenz statt Vermutungen') ?></p>
         <h1 class="hero-title">Their words.<br>Their actions.<br>The facts.</h1>
-        <p class="lead hero-lead">
-            Entdecke dokumentierte öffentliche Aussagen, politische Aktivitäten und
-            Verbindungen von Persönlichkeiten aus Kultur und Unterhaltung zu
-            LGBTQ+-Rechten.
-        </p>
+        <p class="lead hero-lead"><?= pc_e(pc_t('home.lead')) ?></p>
 
         <form class="hero-search" action="<?= pc_url('suche') ?>" method="get" role="search">
             <label class="visually-hidden" for="hero-q">Person oder Organisation suchen</label>
-            <input type="search" id="hero-q" name="q" placeholder="Person oder Organisation suchen …"
+            <input type="search" id="hero-q" name="q" placeholder="<?= pc_e(pc_t('Person oder Organisation suchen …')) ?>"
                    autocomplete="off" data-pc-suggest
                    value="<?= pc_e((string) ($_GET['q'] ?? '')) ?>">
-            <button type="submit" class="btn btn-primary">Suchen</button>
+            <button type="submit" class="btn btn-primary"><?= pc_t('Suchen') ?></button>
             <div class="pc-suggest" hidden role="listbox" aria-label="Suchvorschläge"></div>
         </form>
 
         <dl class="hero-stats">
-            <div><dt>Personen</dt><dd><?= (int) $stats['persons'] ?></dd></div>
-            <div><dt>Organisationen</dt><dd><?= (int) $stats['organisations'] ?></dd></div>
-            <div><dt>Dokumentierte Aktivitäten</dt><dd><?= (int) $stats['activities'] ?></dd></div>
-            <div><dt>Quellen</dt><dd><?= (int) $stats['sources'] ?></dd></div>
+            <div><dt><?= pc_t('Personen') ?></dt><dd><?= (int) $stats['persons'] ?></dd></div>
+            <div><dt><?= pc_t('Organisationen') ?></dt><dd><?= (int) $stats['organisations'] ?></dd></div>
+            <div><dt><?= pc_t('Dokumentierte Aktivitäten') ?></dt><dd><?= (int) $stats['activities'] ?></dd></div>
+            <div><dt><?= pc_t('Quellen') ?></dt><dd><?= (int) $stats['sources'] ?></dd></div>
         </dl>
     </div>
 </section>
 
 <section class="section">
     <div class="container">
-        <h2>Entdecke die Datenbank</h2>
+        <h2><?= pc_t('Entdecke die Datenbank') ?></h2>
         <div class="tile-grid">
             <?php foreach ($fields as $field): ?>
                 <a class="tile" href="<?= pc_url('datenbank?feld=' . rawurlencode($field['slug'])) ?>">
@@ -43,7 +39,7 @@
                 </a>
             <?php endforeach; ?>
             <a class="tile tile-accent" href="<?= pc_url('organisationen') ?>">
-                <span class="tile-name">Organisationen</span>
+                <span class="tile-name"><?= pc_t('Organisationen') ?></span>
                 <span class="tile-arrow" aria-hidden="true">→</span>
             </a>
         </div>
@@ -52,67 +48,61 @@
 
 <section class="section section-alt">
     <div class="container">
-        <h2>Was wird dokumentiert?</h2>
+        <h2><?= pc_t('Was wird dokumentiert?') ?></h2>
         <div class="card-grid three">
             <article class="card">
-                <h3>Öffentliche Aussagen</h3>
-                <p>Wortlaut, Datum und Kontext öffentlich getroffener Aussagen —
-                   nicht sinnentstellend gekürzt, mit Quellenbeleg.</p>
+                <h3><?= pc_t('Öffentliche Aussagen') ?></h3>
+                <p><?= pc_e(pc_t('home.doc1.text')) ?></p>
             </article>
             <article class="card">
-                <h3>Verbindungen</h3>
-                <p>Nachweisbare organisatorische Verbindungen zu Initiativen und
-                   Organisationen — mit Kennzeichnung der Art der Verbindung.</p>
+                <h3><?= pc_t('Verbindungen') ?></h3>
+                <p><?= pc_e(pc_t('home.doc2.text')) ?></p>
             </article>
             <article class="card">
-                <h3>Politische Aktivitäten</h3>
-                <p>Kampagnenbeteiligung, finanzielle Unterstützung und
-                   öffentliches Engagement — zeitlich eingeordnet.</p>
+                <h3><?= pc_t('Politische Aktivitäten') ?></h3>
+                <p><?= pc_e(pc_t('home.doc3.text')) ?></p>
             </article>
         </div>
-        <p class="section-note">Keine automatische Einstufung: dokumentiert werden konkrete Aussagen und Handlungen, keine Personenbilder.</p>
+        <p class="section-note"><?= pc_t('Keine automatische Einstufung: dokumentiert werden konkrete Aussagen und Handlungen, keine Personenbilder.') ?></p>
     </div>
 </section>
 
 <section class="section">
     <div class="container">
-        <h2>Fakten. Kontext. Transparenz.</h2>
+        <h2><?= pc_t('Fakten. Kontext. Transparenz.') ?></h2>
         <div class="steps">
             <div class="step">
-                <span class="step-num">01 / Recherche</span>
-                <h3>Quellen sammeln</h3>
-                <p>Primärquellen zuerst: Interviews, Erklärungen, Dokumente. Sekundärquellen werden gekennzeichnet.</p>
+                <span class="step-num"><?= pc_t('01 / Recherche') ?></span>
+                <h3><?= pc_t('Quellen sammeln') ?></h3>
+                <p><?= pc_e(pc_t('home.step1.text')) ?></p>
             </div>
             <div class="step">
-                <span class="step-num">02 / Einordnung</span>
-                <h3>Kontext prüfen</h3>
-                <p>Zeitlicher Rahmen, voller Wortlaut und Gegendarstellungen gehören zur Dokumentation dazu.</p>
+                <span class="step-num"><?= pc_t('02 / Einordnung') ?></span>
+                <h3><?= pc_t('Kontext prüfen') ?></h3>
+                <p><?= pc_e(pc_t('home.step2.text')) ?></p>
             </div>
             <div class="step">
-                <span class="step-num">03 / Korrektur</span>
-                <h3>Aktuell halten</h3>
-                <p>Positionierungen können sich ändern. Jeder Eintrag trägt das Datum der letzten redaktionellen Überprüfung.</p>
+                <span class="step-num"><?= pc_t('03 / Korrektur') ?></span>
+                <h3><?= pc_t('Aktuell halten') ?></h3>
+                <p><?= pc_e(pc_t('home.step3.text')) ?></p>
             </div>
         </div>
-        <p class="section-note"><a href="<?= pc_url('methodik') ?>">Mehr zur Methodik und unseren Quellenstandards →</a></p>
+        <p class="section-note"><a href="<?= pc_url('methodik') ?>"><?= pc_t('Mehr zur Methodik und unseren Quellenstandards →') ?></a></p>
     </div>
 </section>
 
 <section class="section section-alt">
     <div class="container mission">
-        <h2>Wissen schafft Entscheidungsfreiheit.</h2>
-        <p class="lead">
-            PrideChecker hilft dir, öffentliche Positionierungen anhand
-            nachvollziehbarer Belege selbst zu beurteilen.
-        </p>
-        <p class="mission-rule">Keine Gerüchte. Keine unbelegten Vorwürfe.</p>
+        <h2><?= pc_t('Wissen schafft Entscheidungsfreiheit.') ?></h2>
+        <p class="lead"><?= pc_e(pc_t('home.mission.text')) ?></p>
+        <p class="mission-rule"><?= pc_t('Keine Gerüchte. Keine unbelegten Vorwürfe.') ?></p>
     </div>
 </section>
 
 <?php if ($recent !== []): ?>
 <section class="section">
     <div class="container">
-        <h2>Aktuell dokumentiert</h2>
+        <h2><?= pc_t('Aktuell dokumentiert') ?></h2>
         <div class="activity-list">
             <?php foreach ($recent as $activity): ?>
                 <article class="activity-item">

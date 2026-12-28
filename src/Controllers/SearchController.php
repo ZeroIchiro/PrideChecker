@@ -42,7 +42,7 @@ final class SearchController
             'query'   => $query,
             'results' => $results,
             'fields'  => FieldRepository::all('person'),
-        ], 'Suche', ['nav' => 'suche']);
+        ], pc_t('Suche'), ['nav' => 'suche']);
     }
 
     /** JSON-Suche für die AJAX-Oberfläche. */
@@ -75,7 +75,7 @@ final class SearchController
                 break;
 
             default:
-                pc_json(['error' => true, 'message' => 'Unbekannter Suchtyp'], 400);
+                pc_json(['error' => true, 'message' => pc_t('Unbekannter Suchtyp')], 400);
         }
 
         $response['items'] = array_values($response['items']);

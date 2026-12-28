@@ -29,27 +29,27 @@ final class SubmissionAdminController
             'result'  => $result,
             'filters' => $filters,
             'canManage' => Auth::can('publish'),
-        ], 'Hinweise & Korrekturen', ['layout' => 'admin/layout', 'nav' => 'submissions']);
+        ], pc_t('Hinweise & Korrekturen'), ['layout' => 'admin/layout', 'nav' => 'submissions']);
     }
 
     public function show(array $params): void
     {
         $submission = SubmissionRepository::find((int) ($params['id'] ?? 0));
         if ($submission === null) {
-            \PC\Router::fail(404, 'Meldung nicht gefunden.');
+            \PC\Router::fail(404, pc_t('Meldung nicht gefunden.'));
             return;
         }
 
         pc_render('admin/submission', [
             'submission' => $submission,
             'canManage'  => Auth::can('publish'),
-        ], 'Meldung #' . $submission['id'], ['layout' => 'admin/layout', 'nav' => 'submissions']);
+        ], pc_t('Meldung #:id', [':id' => $submission['id']]), ['layout' => 'admin/layout', 'nav' => 'submissions']);
     }
 
     public function setStatus(array $params): void
     {
         if (!Auth::can('publish')) {
-            Flash::set('error', 'Dafür fehlt dir die Berechtigung (Redaktionsebene erforderlich).');
+            Flash::set('error', pc_t('Dafür fehlt dir die Berechtigung (Redaktionsebene erforderlich).'));
             \pc_redirect('admin/hinweise');
         }
 
@@ -58,9 +58,9 @@ final class SubmissionAdminController
         $note = Validator::longText((string) ($_POST['admin_note'] ?? ''), 2000);
 
         if (!SubmissionRepository::setStatus($id, $status, $note)) {
-            Flash::set('error', 'Unbekannter Status.');
+            Flash::set('error', pc_t('Unbekannter Status.'));
         } else {
-            Flash::set('ok', 'Meldung aktualisiert.');
+            Flash::set('ok', pc_t('Meldung aktualisiert.'));
         }
         \pc_redirect('admin/hinweise/' . $id);
     }

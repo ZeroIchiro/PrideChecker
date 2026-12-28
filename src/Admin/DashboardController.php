@@ -67,6 +67,6 @@ final class DashboardController
             'stale'            => $stale,
             'recentSubmissions' => $recentSubmissions,
             'submissionCounts' => SubmissionRepository::countByStatus(),
-        ], 'Übersicht', ['layout' => 'admin/layout', 'nav' => 'dashboard']);
+        ], pc_t('Übersicht'), ['layout' => 'admin/layout', 'nav' => 'dashboard']);
     }
 }

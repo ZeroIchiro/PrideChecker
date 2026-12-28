@@ -16,7 +16,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
             <div>
                 <h1><?= pc_e($person['name']) ?></h1>
                 <?php if (!empty($person['stage_name'])): ?>
-                    <p class="stage-name">bekannt als <?= pc_e($person['stage_name']) ?></p>
+                    <p class="stage-name"><?= pc_t('bekannt als') ?> <?= pc_e($person['stage_name']) ?></p>
                 <?php endif; ?>
                 <ul class="chip-list">
                     <?php foreach ($detail['fields'] as $field): ?>
@@ -26,10 +26,10 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
             </div>
         </div>
         <div class="detail-actions">
-            <a class="btn btn-ghost btn-small" href="<?= $correctUrl ?>">Korrektur melden</a>
+            <a class="btn btn-ghost btn-small" href="<?= $correctUrl ?>"><?= pc_t('Korrektur melden') ?></a>
             <p class="review-note">
-                Zuletzt redaktionell geprüft:
-                <?= $person['last_reviewed_at'] !== null ? pc_e(pc_format_date($person['last_reviewed_at'])) : 'Datum folgt' ?>
+                <?= pc_t('Zuletzt redaktionell geprüft:') ?>
+                <?= $person['last_reviewed_at'] !== null ? pc_e(pc_format_date($person['last_reviewed_at'])) : pc_t('Datum folgt') ?>
             </p>
         </div>
     </div>
@@ -38,15 +38,15 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
 <div class="container detail-columns">
     <div class="detail-main">
         <section class="detail-block">
-            <h2>Biografische Beschreibung</h2>
+            <h2><?= pc_t('Biografische Beschreibung') ?></h2>
             <?php if (!empty($person['description'])): ?>
                 <p class="prose"><?= nl2br(pc_e($person['description'])) ?></p>
             <?php else: ?>
-                <p class="muted">Keine Beschreibung hinterlegt.</p>
+                <p class="muted"><?= pc_t('Keine Beschreibung hinterlegt.') ?></p>
             <?php endif; ?>
 
             <?php if ($detail['works'] !== []): ?>
-                <h2>Bekannte Werke</h2>
+                <h2><?= pc_t('Bekannte Werke') ?></h2>
                 <ul class="works-list">
                     <?php foreach ($detail['works'] as $work): ?>
                         <li><?= pc_e($work) ?></li>
@@ -56,9 +56,9 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
         </section>
 
         <section class="detail-block">
-            <h2>Dokumentierte Aktivitäten</h2>
+            <h2><?= pc_t('Dokumentierte Aktivitäten') ?></h2>
             <?php if ($detail['activities'] === []): ?>
-                <p class="muted">Keine freigegebenen Aktivitäten vorhanden.</p>
+                <p class="muted"><?= pc_t('Keine freigegebenen Aktivitäten vorhanden.') ?></p>
             <?php else: ?>
                 <div class="activity-list">
                     <?php foreach ($detail['activities'] as $activity): ?>
@@ -76,7 +76,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
 
                             <?php if ($activity['sources'] !== []): ?>
                                 <details class="source-box">
-                                    <summary><?= count($activity['sources']) ?> Quelle<?= count($activity['sources']) === 1 ? '' : 'n' ?></summary>
+                                    <summary><?= pc_e(pc_t(':n Quelle(n)', [':n' => count($activity['sources'])])) ?></summary>
                                     <ul class="source-list">
                                         <?php foreach ($activity['sources'] as $source): ?>
                                             <li>
@@ -85,7 +85,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
                                                 <?php if (!empty($source['publisher'])): ?> · <?= pc_e($source['publisher']) ?><?php endif; ?>
                                                 <?php if (!empty($source['published_at'])): ?> · <?= pc_e(pc_format_date($source['published_at'])) ?><?php endif; ?>
                                                 <?php if (!empty($source['archive_url'])): ?>
-                                                    · <a class="archive-link" href="<?= pc_attr_url($source['archive_url']) ?>" rel="noopener nofollow" target="_blank">Archiv</a>
+                                                    · <a class="archive-link" href="<?= pc_attr_url($source['archive_url']) ?>" rel="noopener nofollow" target="_blank"><?= pc_t('Archiv') ?></a>
                                                 <?php endif; ?>
                                             </li>
                                         <?php endforeach; ?>
@@ -102,15 +102,15 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
     <aside class="detail-side">
         <?php if (!empty($person['public_note'])): ?>
             <section class="side-box note-box">
-                <h2>Redaktionelle Hinweise &amp; Korrekturen</h2>
+                <h2><?= pc_t('Redaktionelle Hinweise &amp; Korrekturen') ?></h2>
                 <p class="prose"><?= nl2br(pc_e($person['public_note'])) ?></p>
             </section>
         <?php endif; ?>
 
         <section class="side-box">
-            <h2>Verbindungen zu Organisationen</h2>
+            <h2><?= pc_t('Verbindungen zu Organisationen') ?></h2>
             <?php if ($detail['organisations'] === []): ?>
-                <p class="muted">Keine dokumentierten Verbindungen.</p>
+                <p class="muted"><?= pc_t('Keine dokumentierten Verbindungen.') ?></p>
             <?php else: ?>
                 <ul class="relation-list">
                     <?php foreach ($detail['organisations'] as $org): ?>
@@ -124,7 +124,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
-            <p class="rel-disclaimer">Eine Verbindung ist kein Beleg für die Unterstützung sämtlicher Positionen einer Organisation. Maßgeblich sind die jeweils dokumentierten Aktivitäten.</p>
+            <p class="rel-disclaimer"><?= pc_e(pc_t('person.rel.disclaimer')) ?></p>
         </section>
     </aside>
 </div>

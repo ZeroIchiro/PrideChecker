@@ -54,7 +54,7 @@ final class SubmissionController
             'kind'    => $kind,
             'values'  => $values,
             'errors'  => [],
-        ], $meta['title']);
+        ], pc_t($meta['title']));
     }
 
     private function handle(string $kind): void
@@ -70,20 +70,20 @@ final class SubmissionController
 
         $errors = [];
         if ($values['subject_label'] === '') {
-            $errors['subject_label'] = 'Bitte gib an, worum es geht (Person, Organisation oder Aktivität).';
+            $errors['subject_label'] = pc_t('Bitte gib an, worum es geht (Person, Organisation oder Aktivität).');
         }
         if (mb_strlen($values['message']) < 20) {
-            $errors['message'] = 'Bitte beschreibe den Hinweis mit mindestens 20 Zeichen.';
+            $errors['message'] = pc_t('Bitte beschreibe den Hinweis mit mindestens 20 Zeichen.');
         }
         if ($values['sender_email'] !== '' && Validator::email($values['sender_email']) === null) {
-            $errors['sender_email'] = 'Die E-Mail-Adresse sieht nicht gültig aus (optional, aber wenn, dann korrekt).';
+            $errors['sender_email'] = pc_t('Die E-Mail-Adresse sieht nicht gültig aus (optional, aber wenn, dann korrekt).');
         }
         $values['sender_email'] = $values['sender_email'] !== '' ? (string) Validator::email($values['sender_email']) : '';
 
         // Spamschutz
         if (!$this->spamCheckOk($errors)) {
             // Bewusst ohne Details antworten, damit Angreifer nichts lernen.
-            $errors['form'] = 'Die Meldung konnte nicht angenommen werden. Bitte versuche es später erneut.';
+            $errors['form'] = pc_t('Die Meldung konnte nicht angenommen werden. Bitte versuche es später erneut.');
         }
 
         if ($errors !== []) {
@@ -91,7 +91,7 @@ final class SubmissionController
                 'kind'    => $kind,
                 'values'  => $values,
                 'errors'  => $errors,
-            ], $meta['title']);
+            ], pc_t($meta['title']));
             return;
         }
 

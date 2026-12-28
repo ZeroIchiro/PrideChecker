@@ -308,6 +308,17 @@ def main():
     count, _ = sql("SELECT COUNT(*) FROM pridechecker.pc_login_attempts WHERE username='e2e-sperr-test'")
     check("5 Fehlversuche protokolliert", count == "5", f"(got {count})")
 
+    print("\n— i18n (Sprachumschalter) —")
+    code, _, body = browser.get("/?lang=en")
+    check("EN: Startseite übersetzt + lang-Attribut",
+          "Explore the database" in body and '<html lang="en">' in body)
+    code, _, body = browser.get("/datenbank")
+    check("EN: Session hält Sprachwahl", "people</p>" in body)
+    code, _, body = browser.get("/admin/login")
+    check("EN: Admin-Login übersetzt", "Sign in" in body and "Username" in body)
+    code, _, body = browser.get("/?lang=de")
+    check("Rückwechsel zu DE", "Entdecke die Datenbank" in body and '<html lang="de">' in body)
+
     # ---------- Aufräumen ----------
     print("\n— Testdaten aufräumen —")
     cleanup = [

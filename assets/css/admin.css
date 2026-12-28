@@ -177,3 +177,8 @@ h2 { font-size: 1.15rem; margin: 0 0 .6em; }
 }
 @media (min-width: 700px) { .org-link-row { grid-template-columns: minmax(140px, 1fr) 200px 1fr; align-items: center; } }
 .org-link-name { font-weight: 600; display: flex; gap: .4em; align-items: center; }
+
+.lang-nav { display: inline-flex; gap: .25rem; margin-left: .4rem; }
+.lang-nav a { font-size: .78rem; font-weight: 700; color: var(--text-muted); padding: .2em .5em; border-radius: 7px; border: 1px solid transparent; }
+.lang-nav a:hover { text-decoration: none; color: var(--text); }
+.lang-nav a[aria-current="true"] { color: var(--accent-light); border-color: var(--border); }

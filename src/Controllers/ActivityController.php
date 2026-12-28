@@ -14,7 +14,7 @@ final class ActivityController
     {
         $activity = ActivityRepository::findBySlug((string) ($params['slug'] ?? ''), publicOnly: true);
         if ($activity === null) {
-            \PC\Router::fail(404, 'Diese Aktivität ist nicht vorhanden oder noch nicht freigegeben.');
+            \PC\Router::fail(404, pc_t('Diese Aktivität ist nicht vorhanden oder noch nicht freigegeben.'));
             return;
         }
 

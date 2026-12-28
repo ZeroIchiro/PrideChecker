@@ -26,14 +26,14 @@ final class PersonController
             'result'  => $result,
             'filters' => $filters,
             'fields'  => FieldRepository::all('person'),
-        ], 'Datenbank — Personen', ['nav' => 'datenbank']);
+        ], pc_t('Datenbank — Personen'), ['nav' => 'datenbank']);
     }
 
     public function show(array $params = []): void
     {
         $person = PersonRepository::findBySlug((string) ($params['slug'] ?? ''), publicOnly: true);
         if ($person === null) {
-            \PC\Router::fail(404, 'Diese Person ist nicht vorhanden oder noch nicht freigegeben.');
+            \PC\Router::fail(404, pc_t('Diese Person ist nicht vorhanden oder noch nicht freigegeben.'));
             return;
         }
 

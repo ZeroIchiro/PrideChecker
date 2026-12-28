@@ -3,47 +3,47 @@
  * PrideChecker — Admin-Liste der Hinweise/Korrekturen.
  * Variablen: $result, $filters, $canManage
  */
-$statusLabels = ['new' => 'Neu', 'in_review' => 'In Prüfung', 'accepted' => 'Angenommen', 'rejected' => 'Abgelehnt', 'resolved' => 'Erledigt'];
+$statusLabels = ['new' => pc_t('Neu'), 'in_review' => pc_t('In Prüfung'), 'accepted' => pc_t('Angenommen'), 'rejected' => pc_t('Abgelehnt'), 'resolved' => pc_t('Erledigt')];
 ?>
-<h1>Hinweise &amp; Korrekturen</h1>
+<h1><?= pc_t('Hinweise &amp; Korrekturen') ?></h1>
 
 <form class="filter-bar" action="<?= pc_url('admin/hinweise') ?>" method="get">
     <label class="visually-hidden" for="sub-kind">Art</label>
     <select id="sub-kind" name="art">
-        <option value="">Alle Arten</option>
-        <option value="hint"<?= $filters['kind'] === 'hint' ? ' selected' : '' ?>>Hinweise</option>
-        <option value="correction"<?= $filters['kind'] === 'correction' ? ' selected' : '' ?>>Korrekturen</option>
+        <option value=""><?= pc_t('Alle Arten') ?></option>
+        <option value="hint"<?= $filters['kind'] === 'hint' ? ' selected' : '' ?>><?= pc_t('Hinweise') ?></option>
+        <option value="correction"<?= $filters['kind'] === 'correction' ? ' selected' : '' ?>><?= pc_t('Korrekturen') ?></option>
     </select>
     <label class="visually-hidden" for="sub-status">Status</label>
     <select id="sub-status" name="status">
-        <option value="">Alle Stati</option>
+        <option value=""><?= pc_t('Alle Stati') ?></option>
         <?php foreach ($statusLabels as $key => $label): ?>
             <option value="<?= pc_e($key) ?>"<?= $filters['status'] === $key ? ' selected' : '' ?>><?= pc_e($label) ?></option>
         <?php endforeach; ?>
     </select>
-    <button type="submit" class="btn btn-primary">Filtern</button>
-    <a class="btn btn-ghost" href="<?= pc_url('admin/hinweise') ?>">Zurücksetzen</a>
+    <button type="submit" class="btn btn-primary"><?= pc_t('Filtern') ?></button>
+    <a class="btn btn-ghost" href="<?= pc_url('admin/hinweise') ?>"><?= pc_t('Zurücksetzen') ?></a>
 </form>
 
-<p class="result-count"><?= (int) $result['total'] ?> Meldungen</p>
+<p class="result-count"><?= pc_e(pc_t(':n Meldungen', [':n' => (int) $result['total']])) ?></p>
 
 <?php if ($result['items'] === []): ?>
-    <div class="empty-state"><h2>Keine Meldungen</h2><p>Es sind keine Hinweise oder Korrekturen mit diesen Filtern vorhanden.</p></div>
+    <div class="empty-state"><h2><?= pc_t('Keine Meldungen') ?></h2><p><?= pc_e(pc_t('Es sind keine Hinweise oder Korrekturen mit diesen Filtern vorhanden.')) ?></p></div>
 <?php else: ?>
     <div class="table-wrap">
         <table class="admin-table">
             <thead>
-            <tr><th>#</th><th>Art</th><th>Betreff</th><th>Status</th><th>Eingegangen</th><th></th></tr>
+            <tr><th>#</th><th><?= pc_t('Art') ?></th><th><?= pc_t('Betreff') ?></th><th><?= pc_t('Status') ?></th><th><?= pc_t('Eingegangen') ?></th><th></th></tr>
             </thead>
             <tbody>
             <?php foreach ($result['items'] as $s): ?>
                 <tr>
                     <td><?= (int) $s['id'] ?></td>
-                    <td><?= pc_e($s['kind'] === 'hint' ? 'Hinweis' : 'Korrektur') ?></td>
+                    <td><?= pc_e(pc_t($s['kind'] === 'hint' ? 'Hinweis' : 'Korrektur')) ?></td>
                     <td class="cell-title"><a href="<?= pc_url('admin/hinweise/' . (int) $s['id']) ?>"><?= pc_e(\PC\Validator::text($s['subject_label'], 80)) ?></a></td>
                     <td><span class="badge badge-status <?= pc_e($s['status'] === 'new' ? 'is-review' : '') ?>"><?= pc_e($statusLabels[$s['status']] ?? $s['status']) ?></span></td>
                     <td><?= pc_e(pc_format_datetime($s['created_at'])) ?></td>
-                    <td class="col-actions"><a class="btn btn-ghost btn-small" href="<?= pc_url('admin/hinweise/' . (int) $s['id']) ?>">Ansehen</a></td>
+                    <td class="col-actions"><a class="btn btn-ghost btn-small" href="<?= pc_url('admin/hinweise/' . (int) $s['id']) ?>"><?= pc_t('Ansehen') ?></a></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

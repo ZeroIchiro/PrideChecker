@@ -35,6 +35,31 @@ function pc_asset(string $path): string
     return pc_url('assets/' . ltrim($path, '/'));
 }
 
+/** Übersetzung mit Platzhaltern: pc_t(':n Personen', [':n' => 5]). */
+function pc_t(string $key, array $replace = []): string
+{
+    $text = PC\I18n::translate($key);
+    foreach ($replace as $name => $value) {
+        $text = str_replace(':' . ltrim((string) $name, ':'), (string) $value, $text);
+    }
+    return $text;
+}
+
+/** Link auf die aktuelle Seite in einer anderen Sprache. */
+function pc_lang_switch_url(string $locale): string
+{
+    $uri = $_SERVER['REQUEST_URI'] ?? pc_url();
+    $query = [];
+    if (str_contains($uri, '?')) {
+        [$path, $queryString] = explode('?', $uri, 2);
+        parse_str($queryString, $query);
+    } else {
+        $path = $uri;
+    }
+    $query['lang'] = $locale;
+    return $path . '?' . http_build_query($query);
+}
+
 /** HTML-Escaping (immer für Ausgaben verwenden). */
 function pc_e(null|string|int|float $value): string
 {
@@ -139,7 +164,7 @@ function pc_format_date(?string $iso): string
     if ($ts === false) {
         return $iso;
     }
-    return date('d.m.Y', $ts);
+    return PC\I18n::locale() === 'en' ? date('M j, Y', $ts) : date('d.m.Y', $ts);
 }
 
 function pc_format_datetime(?string $iso): string
@@ -148,7 +173,10 @@ function pc_format_datetime(?string $iso): string
         return '';
     }
     $ts = strtotime($iso);
-    return $ts === false ? $iso : date('d.m.Y H:i', $ts);
+    if ($ts === false) {
+        return $iso;
+    }
+    return PC\I18n::locale() === 'en' ? date('M j, Y H:i', $ts) : date('d.m.Y H:i', $ts);
 }
 
 /** Erstes Textstück für Karten/Listen. */
@@ -172,13 +200,13 @@ function pc_ip_hash(): string
 
 function pc_status_label(string $status): string
 {
-    return [
+    return pc_t([
         'draft'          => 'Entwurf',
         'in_review'      => 'In Prüfung',
         'published'      => 'Freigegeben',
         'needs_revision' => 'Überarbeitung erforderlich',
         'archived'       => 'Archiviert',
-    ][$status] ?? $status;
+    ][$status] ?? $status);
 }
 
 function pc_status_class(string $status): string
@@ -194,43 +222,43 @@ function pc_status_class(string $status): string
 
 function pc_category_label(string $category): string
 {
-    return [
-        'statement'           => 'Öffentliche Aussage',
+    return pc_t([
+        'statement'            => 'Öffentliche Aussage',
         'political_engagement' => 'Politisches Engagement',
-        'funding'             => 'Finanzielle Unterstützung',
-        'org_support'         => 'Unterstützung einer Organisation',
-        'campaign'            => 'Teilnahme an Kampagnen',
-        'other'               => 'Sonstige dokumentierte Aktivität',
-    ][$category] ?? $category;
+        'funding'              => 'Finanzielle Unterstützung',
+        'org_support'          => 'Unterstützung einer Organisation',
+        'campaign'             => 'Teilnahme an Kampagnen',
+        'other'                => 'Sonstige dokumentierte Aktivität',
+    ][$category] ?? $category);
 }
 
 function pc_source_type_label(string $type): string
 {
-    return [
+    return pc_t([
         'interview' => 'Originalinterview',
         'statement' => 'Öffentliche Erklärung',
         'social'    => 'Social-Media-Beitrag',
         'press'     => 'Pressebericht',
         'official'  => 'Offizielles Dokument',
         'other'     => 'Sonstige Quelle',
-    ][$type] ?? $type;
+    ][$type] ?? $type);
 }
 
 function pc_rel_kind_label(string $kind): string
 {
-    return [
+    return pc_t([
         'member'    => 'Mitgliedschaft',
         'founder'   => 'Gründung',
         'donor'     => 'Finanzielle Unterstützung',
         'supporter' => 'Öffentliche Unterstützung',
         'employee'  => 'Anstellung/Mandat',
         'other'     => 'Sonstige Verbindung',
-    ][$kind] ?? $kind;
+    ][$kind] ?? $kind);
 }
 
 function pc_source_class_label(string $type): string
 {
     // Quellenklasse: Alle direkt dokumentierten Typen gelten als Primärquellen,
     // Presseberichte als Sekundärquellen.
-    return $type === 'press' ? 'Sekundärquelle' : 'Primärquelle';
+    return pc_t($type === 'press' ? 'Sekundärquelle' : 'Primärquelle');
 }

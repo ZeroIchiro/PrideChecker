@@ -16,6 +16,10 @@ verbreitet und keine automatischen Einstufungen vorgenommen.
 - MariaDB 10.6+ (utf8mb4), ausschließliche Prepared Statements
 - Apache mit `mod_rewrite` (Frontcontroller), responsives dunkles Design (CSS Custom Properties, Vanilla JavaScript)
 - Struktur: `src/` (Namespace `PC\`), `templates/`, `assets/`, `install/schema.sql`, `bin/`
+- **Zweisprachig (de/en):** Umschalter im Seitenkopf, `?lang=en` setzt die Wahl
+  in der Session, ohne Parameter wird `Accept-Language` ausgewertet; Deutsch
+  ist Fallback. Kataloge: `languages/de.php` (Fließtexte) und `languages/en.php`.
+  Inhalte (Personen/Organisationen/Aktivitäten) bleiben in der erfassten Sprache.
 
 ## Datentypen
 
@@ -53,18 +57,19 @@ php bin/install.php                              # Schema + Seeds + Admin-Konto
 python3 tests/e2e_test.py http://localhost/pridechecker
 ```
 
-Die Suite deckt 50 Prüfpunkte ab (öffentliche Seiten, Login/CSRF, CRUD,
-Workflow-Regeln, Suche, Spamschutz, XSS-Escaping) und räumt ihre Testdaten
-selbst wieder auf. Manuelle Prüfschritte: [`docs/TESTANLEITUNG.md`](docs/TESTANLEITUNG.md).
+Die Suite deckt 54 Prüfpunkte ab (öffentliche Seiten, Login/CSRF, CRUD,
+Workflow-Regeln, Suche, Spamschutz, XSS-Escaping, Sprachumschalter) und räumt
+ihre Testdaten selbst wieder auf. Manuelle Prüfschritte: [`docs/TESTANLEITUNG.md`](docs/TESTANLEITUNG.md).
 
 ## Stand Version 0.1.0
 
 Implementiert: vier Datentypen, gemeinsames Admin-Menü, strukturierte
 Eingabemasken mit AJAX-Auswahlfeldern, Beziehungsmodell, Quellenverwaltung,
 Freigabeworkflow mit Rollen, öffentliche Seite inkl. Startseiten-Struktur,
-Suche (Seite + JSON-API), Hinweis-/Korrekturformulare mit Spamschutz.
+Suche (Seite + JSON-API), Hinweis-/Korrekturformulare mit Spamschutz,
+deutsch/englische Oberfläche.
 
 Bewusst nicht Teil von 0.1.0 (für spätere Versionen vorgemerkt):
 Datei-Uploads für Profilbilder (derzeit URL-Feld), Verwaltungsoberfläche für
 Tätigkeitsbereiche (derzeit über `pc_fields`), E-Mail-Versand bei neuen
-Meldungen, Mehrsprachigkeit.
+Meldungen.

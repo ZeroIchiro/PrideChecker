@@ -11,22 +11,22 @@ $slogan   = pc_setting('slogan', 'Their words. Their actions. The facts.');
 $flash    = pc_flash_take();
 ?>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?= pc_e(PC\I18n::locale()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= pc_e($page_title !== null && $page_title !== '' ? $page_title . ' — ' . $siteName : $siteName) ?></title>
-    <meta name="description" content="PrideChecker — dokumentierte öffentliche Aussagen, politische Aktivitäten und Verbindungen von Persönlichkeiten aus Kultur und Unterhaltung zu LGBTQ+-Rechten.">
+    <meta name="description" content="<?= pc_e(pc_t('PrideChecker — dokumentierte öffentliche Aussagen, politische Aktivitäten und Verbindungen von Persönlichkeiten aus Kultur und Unterhaltung zu LGBTQ+-Rechten.')) ?>">
     <meta name="robots" content="index, follow">
     <link rel="icon" href="<?= pc_asset('img/logo.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= pc_asset('css/frontend.css') ?>">
 </head>
 <body data-pc-base="<?= pc_e(pc_base_path()) ?>">
-<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<a class="skip-link" href="#main"><?= pc_t('Zum Inhalt springen') ?></a>
 
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="<?= pc_url('') ?>" aria-label="<?= pc_e($siteName) ?> — Startseite">
+        <a class="brand" href="<?= pc_url('') ?>" aria-label="<?= pc_e($siteName . pc_t('— Startseite')) ?>">
             <span class="brand-mark" aria-hidden="true">
                 <svg viewBox="0 0 32 32" width="30" height="30" role="img" focusable="false">
                     <circle cx="14" cy="14" r="9" fill="none" stroke="#7755DF" stroke-width="3"/>
@@ -38,14 +38,19 @@ $flash    = pc_flash_take();
             <span class="brand-name"><?= pc_e($siteName) ?></span>
         </a>
 
-        <nav class="main-nav" aria-label="Hauptnavigation">
-            <a href="<?= pc_url('datenbank') ?>"<?= $nav_active === 'datenbank' ? ' aria-current="page"' : '' ?>>Datenbank</a>
-            <a href="<?= pc_url('organisationen') ?>"<?= $nav_active === 'organisationen' ? ' aria-current="page"' : '' ?>>Organisationen</a>
-            <a href="<?= pc_url('methodik') ?>"<?= $nav_active === 'methodik' ? ' aria-current="page"' : '' ?>>Methodik</a>
-            <a href="<?= pc_url('ueber-uns') ?>"<?= $nav_active === 'ueber-uns' ? ' aria-current="page"' : '' ?>>Über uns</a>
+        <nav class="main-nav" aria-label="<?= pc_e(pc_t('Hauptnavigation')) ?>">
+            <a href="<?= pc_url('datenbank') ?>"<?= $nav_active === 'datenbank' ? ' aria-current="page"' : '' ?>><?= pc_t('Datenbank') ?></a>
+            <a href="<?= pc_url('organisationen') ?>"<?= $nav_active === 'organisationen' ? ' aria-current="page"' : '' ?>><?= pc_t('Organisationen') ?></a>
+            <a href="<?= pc_url('methodik') ?>"<?= $nav_active === 'methodik' ? ' aria-current="page"' : '' ?>><?= pc_t('Methodik') ?></a>
+            <a href="<?= pc_url('ueber-uns') ?>"<?= $nav_active === 'ueber-uns' ? ' aria-current="page"' : '' ?>><?= pc_t('Über uns') ?></a>
         </nav>
 
-        <a class="btn btn-ghost btn-small" href="<?= pc_url('suche') ?>">Suche</a>
+        <a class="btn btn-ghost btn-small" href="<?= pc_url('suche') ?>"><?= pc_t('Suche') ?></a>
+
+        <nav class="lang-nav" aria-label="<?= pc_e(pc_t('Sprache')) ?>">
+            <a href="<?= pc_e(pc_lang_switch_url('de')) ?>"<?= PC\I18n::locale() === 'de' ? ' aria-current="true"' : '' ?>>DE</a>
+            <a href="<?= pc_e(pc_lang_switch_url('en')) ?>"<?= PC\I18n::locale() === 'en' ? ' aria-current="true"' : '' ?>>EN</a>
+        </nav>
     </div>
 </header>
 
@@ -65,18 +70,18 @@ $flash    = pc_flash_take();
             <p class="footer-brand"><?= pc_e($siteName) ?></p>
             <p class="footer-slogan"><?= pc_e($slogan) ?></p>
         </div>
-        <nav aria-label="Fußzeilennavigation">
+        <nav aria-label="<?= pc_e(pc_t('Fußzeilennavigation')) ?>">
             <ul class="footer-links">
-                <li><a href="<?= pc_url('ueber-uns') ?>">Über uns</a></li>
-                <li><a href="<?= pc_url('methodik') ?>">Quellenstandards</a></li>
-                <li><a href="<?= pc_url('korrektur-melden') ?>">Korrekturen</a></li>
-                <li><a href="<?= pc_url('datenschutz') ?>">Datenschutz</a></li>
-                <li><a href="<?= pc_url('impressum') ?>">Impressum</a></li>
+                <li><a href="<?= pc_url('ueber-uns') ?>"><?= pc_t('Über uns') ?></a></li>
+                <li><a href="<?= pc_url('methodik') ?>"><?= pc_t('Quellenstandards') ?></a></li>
+                <li><a href="<?= pc_url('korrektur-melden') ?>"><?= pc_t('Korrekturen') ?></a></li>
+                <li><a href="<?= pc_url('datenschutz') ?>"><?= pc_t('Datenschutz') ?></a></li>
+                <li><a href="<?= pc_url('impressum') ?>"><?= pc_t('Impressum') ?></a></li>
             </ul>
         </nav>
         <div class="footer-meta">
-            <p><a href="<?= pc_url('hinweis-einreichen') ?>">Hinweis einreichen</a></p>
-            <p class="muted">Dokumentiert wird, was belegbar ist. Nicht mehr, nicht weniger.</p>
+            <p><a href="<?= pc_url('hinweis-einreichen') ?>"><?= pc_t('Hinweis einreichen') ?></a></p>
+            <p class="muted"><?= pc_t('Dokumentiert wird, was belegbar ist. Nicht mehr, nicht weniger.') ?></p>
         </div>
     </div>
 </footer>

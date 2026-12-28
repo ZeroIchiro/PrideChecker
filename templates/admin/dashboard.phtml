@@ -2,15 +2,15 @@
 /** PrideChecker — Admin-Dashboard.
  * Variablen: $stats, $warnings, $stale, $recentSubmissions, $submissionCounts */
 ?>
-<h1>Übersicht</h1>
+<h1><?= pc_t('Übersicht') ?></h1>
 
 <div class="stat-grid">
     <?php foreach ($stats as $type => $stat): ?>
         <a class="stat-card" href="<?= pc_url('admin/' . $type) ?>">
-            <span class="stat-label"><?= pc_e($stat['config']['label_pl']) ?></span>
+            <span class="stat-label"><?= pc_e(pc_t($stat['config']['label_pl'])) ?></span>
             <span class="stat-total"><?= (int) $stat['total'] ?></span>
             <span class="stat-breakdown">
-                <?php foreach (['draft' => 'Entwurf', 'in_review' => 'In Prüfung', 'published' => 'Freigegeben', 'needs_revision' => 'Überarbeitung', 'archived' => 'Archiviert'] as $s => $lbl): ?>
+                <?php foreach (['draft' => pc_t('Entwurf'), 'in_review' => pc_t('In Prüfung'), 'published' => pc_t('Freigegeben'), 'needs_revision' => pc_t('Überarbeitung'), 'archived' => pc_t('Archiviert')] as $s => $lbl): ?>
                     <?php if (!empty($stat['byStatus'][$s])): ?>
                         <span><?= (int) $stat['byStatus'][$s] ?> <?= pc_e(mb_strtolower($lbl)) ?></span>
                     <?php endif; ?>
@@ -19,19 +19,19 @@
         </a>
     <?php endforeach; ?>
     <a class="stat-card" href="<?= pc_url('admin/hinweise') ?>">
-        <span class="stat-label">Hinweise &amp; Korrekturen</span>
+        <span class="stat-label"><?= pc_t('Hinweise &amp; Korrekturen') ?></span>
         <span class="stat-total"><?= (int) array_sum($submissionCounts) ?></span>
         <span class="stat-breakdown">
-            <?php if (!empty($submissionCounts['new'])): ?><span><?= (int) $submissionCounts['new'] ?> neu</span><?php endif; ?>
-            <?php if (!empty($submissionCounts['in_review'])): ?><span><?= (int) $submissionCounts['in_review'] ?> in Prüfung</span><?php endif; ?>
+            <?php if (!empty($submissionCounts['new'])): ?><span><?= (int) $submissionCounts['new'] ?> <?= pc_t('neu') ?></span><?php endif; ?>
+            <?php if (!empty($submissionCounts['in_review'])): ?><span><?= (int) $submissionCounts['in_review'] ?> <?= pc_t('In Prüfung') ?></span><?php endif; ?>
         </span>
     </a>
 </div>
 
 <?php if ($warnings !== []): ?>
     <section class="admin-block warn-block">
-        <h2>Plausibilitätsprüfung</h2>
-        <p class="muted">Freigegebene Aktivitäten der Kategorie „Finanzielle Unterstützung“ oder „Unterstützung einer Organisation“ ohne freigegebene Quelle. Diese sollten keinen Zustand haben — die Freigabe blockiert das System normalerweise, prüfe Altbestände:</p>
+        <h2><?= pc_t('Plausibilitätsprüfung') ?></h2>
+        <p class="muted"><?= pc_e(pc_t('admin.warn.text')) ?></p>
         <ul class="admin-links">
             <?php foreach ($warnings as $w): ?>
                 <li><a href="<?= pc_url('admin/activity/' . (int) $w['id']) ?>"><?= pc_e($w['title']) ?></a></li>
@@ -42,18 +42,18 @@
 
 <?php if ($stale !== []): ?>
     <section class="admin-block">
-        <h2>Freigegeben, aber seitdem bearbeitet</h2>
-        <p class="muted">Inhalte, deren letzte redaktionelle Überprüfung vor der letzten Änderung liegt.</p>
+        <h2><?= pc_t('Freigegeben, aber seitdem bearbeitet') ?></h2>
+        <p class="muted"><?= pc_e(pc_t('admin.stale.text')) ?></p>
         <table class="admin-table">
-            <thead><tr><th>Typ</th><th>Titel</th><th>Geändert</th><th>Geprüft am</th><th></th></tr></thead>
+            <thead><tr><th><?= pc_t('Typ') ?></th><th><?= pc_t('Titel') ?></th><th><?= pc_t('Geändert') ?></th><th><?= pc_t('Geprüft am') ?></th><th></th></tr></thead>
             <tbody>
             <?php foreach ($stale as $row): ?>
                 <tr>
-                    <td><?= pc_e(['person' => 'Person', 'organisation' => 'Organisation', 'activity' => 'Aktivität'][$row['kind']] ?? $row['kind']) ?></td>
+                    <td><?= pc_e(pc_t(['person' => 'Person', 'organisation' => 'Organisation', 'activity' => 'Aktivität'][$row['kind']] ?? $row['kind'])) ?></td>
                     <td><a href="<?= pc_url('admin/' . $row['kind'] . '/' . (int) $row['id']) ?>"><?= pc_e($row['title']) ?></a></td>
                     <td><?= pc_e(pc_format_datetime($row['updated_at'])) ?></td>
                     <td><?= $row['last_reviewed_at'] !== null ? pc_e(pc_format_date($row['last_reviewed_at'])) : '—' ?></td>
-                    <td><a class="btn btn-ghost btn-small" href="<?= pc_url('admin/' . $row['kind'] . '/' . (int) $row['id']) ?>">Prüfen</a></td>
+                    <td><a class="btn btn-ghost btn-small" href="<?= pc_url('admin/' . $row['kind'] . '/' . (int) $row['id']) ?>"><?= pc_t('Prüfen') ?></a></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -62,17 +62,17 @@
 <?php endif; ?>
 
 <section class="admin-block">
-    <h2>Neueste Meldungen</h2>
+    <h2><?= pc_t('Neueste Meldungen') ?></h2>
     <?php if ($recentSubmissions === []): ?>
-        <p class="muted">Noch keine Hinweise oder Korrekturen eingegangen.</p>
+        <p class="muted"><?= pc_t('Noch keine Hinweise oder Korrekturen eingegangen.') ?></p>
     <?php else: ?>
         <ul class="admin-links">
             <?php foreach ($recentSubmissions as $s): ?>
                 <li>
                     <a href="<?= pc_url('admin/hinweise/' . (int) $s['id']) ?>">
-                        #<?= (int) $s['id'] ?> · <?= pc_e($s['kind'] === 'hint' ? 'Hinweis' : 'Korrektur') ?>: <?= pc_e(\PC\Validator::text($s['subject_label'], 60)) ?>
+                        #<?= (int) $s['id'] ?> · <?= pc_e(pc_t($s['kind'] === 'hint' ? 'Hinweis' : 'Korrektur')) ?>: <?= pc_e(\PC\Validator::text($s['subject_label'], 60)) ?>
                     </a>
-                    <span class="badge badge-status <?= pc_e(pc_status_class($s['status'] === 'new' ? 'in_review' : $s['status'])) ?>"><?= pc_e(['new' => 'Neu', 'in_review' => 'In Prüfung', 'accepted' => 'Angenommen', 'rejected' => 'Abgelehnt', 'resolved' => 'Erledigt'][$s['status']] ?? $s['status']) ?></span>
+                    <span class="badge badge-status <?= pc_e(pc_status_class($s['status'] === 'new' ? 'in_review' : $s['status'])) ?>"><?= pc_e(pc_t(['new' => 'Neu', 'in_review' => 'In Prüfung', 'accepted' => 'Angenommen', 'rejected' => 'Abgelehnt', 'resolved' => 'Erledigt'][$s['status']] ?? $s['status'])) ?></span>
                     <span class="muted"><?= pc_e(pc_format_datetime($s['created_at'])) ?></span>
                 </li>
             <?php endforeach; ?>

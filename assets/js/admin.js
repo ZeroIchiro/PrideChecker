@@ -4,6 +4,7 @@
     'use strict';
 
     var base = document.body.getAttribute('data-pc-base') || '';
+    var removeLabel = document.body.getAttribute('data-pc-remove-label') || 'Verknüpfung entfernen';
 
     function escapeHtml(text) {
         var div = document.createElement('div');
@@ -32,8 +33,14 @@
         chip.className = 'chip chip-removable';
         chip.innerHTML = escapeHtml(label) +
             '<input type="hidden" name="' + escapeHtml(name) + '" value="' + id + '">' +
-            '<button type="button" class="chip-x" aria-label="Verknüpfung entfernen">×</button>';
+            '<button type="button" class="chip-x" aria-label="' + escapeHtml(removeLabel) + '">×</button>';
         return chip;
+    }
+
+    function kindOptionsHtml() {
+        var tpl = document.getElementById('pc-org-kind-options');
+        if (tpl) { return tpl.innerHTML; }
+        return '<option value="other" selected>Sonstige Verbindung</option>';
     }
 
     function buildOrgRow(id, label) {
@@ -44,12 +51,7 @@
             '<input type="hidden" name="org_ids[]" value="' + id + '">' +
             '<button type="button" class="chip-x" aria-label="Verbindung entfernen">×</button></span>' +
             '<select name="org_kind[]" aria-label="Art der Verbindung">' +
-            '<option value="member">Mitgliedschaft</option>' +
-            '<option value="founder">Gründung</option>' +
-            '<option value="donor">Finanzielle Unterstützung</option>' +
-            '<option value="supporter">Öffentliche Unterstützung</option>' +
-            '<option value="employee">Anstellung/Mandat</option>' +
-            '<option value="other" selected>Sonstige Verbindung</option>' +
+            kindOptionsHtml() +
             '</select>' +
             '<input type="text" name="org_note[]" maxlength="255" placeholder="Anmerkung (optional)">';
         return row;
@@ -76,6 +78,8 @@
                     var exists = rows.querySelector('input[name="org_ids[]"][value="' + id + '"]');
                     if (exists) { close(); return; }
                     rows.appendChild(buildOrgRow(id, label));
+                    var sel = rows.querySelector('.org-link-row:last-child select');
+                    if (sel) { sel.value = 'other'; }
                 }
             } else if (chips) {
                 var existsChip = chips.querySelector('input[value="' + id + '"]');

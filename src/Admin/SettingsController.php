@@ -16,7 +16,7 @@ final class SettingsController
     public function form(array $params = []): void
     {
         if (!Auth::can('manage')) {
-            Flash::set('error', 'Einstellungen sind der Administrator-Rolle vorbehalten.');
+            Flash::set('error', pc_t('Einstellungen sind der Administrator-Rolle vorbehalten.'));
             \pc_redirect('admin');
         }
 
@@ -28,13 +28,13 @@ final class SettingsController
                 'items_per_page'   => SettingRepository::itemsPerPage(),
                 'search_min_chars' => SettingRepository::searchMinChars(),
             ],
-        ], 'Einstellungen', ['layout' => 'admin/layout', 'nav' => 'settings']);
+        ], pc_t('Einstellungen'), ['layout' => 'admin/layout', 'nav' => 'settings']);
     }
 
     public function save(array $params = []): void
     {
         if (!Auth::can('manage')) {
-            Flash::set('error', 'Einstellungen sind der Administrator-Rolle vorbehalten.');
+            Flash::set('error', pc_t('Einstellungen sind der Administrator-Rolle vorbehalten.'));
             \pc_redirect('admin');
         }
 
@@ -46,16 +46,16 @@ final class SettingsController
 
         $errors = [];
         if ($siteName === '') {
-            $errors[] = 'Seitenname darf nicht leer sein.';
+            $errors[] = pc_t('Seitenname darf nicht leer sein.');
         }
         if ((string) ($_POST['contact_email'] ?? '') !== '' && $email === null) {
-            $errors[] = 'Kontakt-E-Mail sieht nicht gültig aus.';
+            $errors[] = pc_t('Kontakt-E-Mail sieht nicht gültig aus.');
         }
         if ($perPage < 5 || $perPage > 100) {
-            $errors[] = 'Einträge pro Seite: Wert zwischen 5 und 100.';
+            $errors[] = pc_t('Einträge pro Seite: Wert zwischen 5 und 100.');
         }
         if ($minChars < 1 || $minChars > 10) {
-            $errors[] = 'Mindestlänge Suche: Wert zwischen 1 und 10.';
+            $errors[] = pc_t('Mindestlänge Suche: Wert zwischen 1 und 10.');
         }
 
         if ($errors !== []) {
@@ -69,7 +69,7 @@ final class SettingsController
         SettingRepository::set('items_per_page', (string) $perPage);
         SettingRepository::set('search_min_chars', (string) $minChars);
 
-        Flash::set('ok', 'Einstellungen gespeichert.');
+        Flash::set('ok', pc_t('Einstellungen gespeichert.'));
         \pc_redirect('admin/einstellungen');
     }
 }

@@ -6,7 +6,7 @@
 python3 tests/e2e_test.py http://localhost/pridechecker
 ```
 
-Erwartetes Ergebnis: **50 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
+Erwartetes Ergebnis: **54 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
 getestet gegen PHP 8.5.4 / MariaDB 11.8.6 / Apache 2.4). Die Suite räumt ihre
 Testdatensätze (Präfix `E2E-`) selbst auf.
 
@@ -15,7 +15,8 @@ CRUD für Person/Quelle/Aktivität, Workflow-Übergänge inkl. Blockierung
 finanzieller Unterstützungen ohne freigegebene Quelle, Umlaut-Slugs,
 XSS-Escaping, öffentliche Suche (Seite + JSON-API, keine Entwürfe),
 Hinweis-/Korrekturformular (Zeitfalle, Honeypot, Rate-Limit 3/h),
-CSRF-Ablehnung, Login-Sperrschutz.
+CSRF-Ablehnung, Login-Sperrschutz, Sprachumschalter DE/EN (inkl. Session-Halt
+und `lang`-Attribut).
 
 ## Manuelle Prüfungen
 
@@ -54,3 +55,10 @@ CSRF-Ablehnung, Login-Sperrschutz.
 - Name/E-Mail bei Meldungen sind optional; ohne Eingabe bleibt das Feld leer.
 - Interne Notizen (`internal_note`) tauchen in keiner öffentlichen Ausgabe oder API-Antwort auf.
 - Unfreigegebene Datensätze sind weder über Listen, Detailseiten noch API erreichbar.
+
+### 5. Sprachen (de/en)
+1. Header: Umschalter `DE | EN` — Klick wechselt die Sprache und hält sie in der Session.
+2. `?lang=en` an eine beliebige URL hängen → Englisch; `?lang=de` → zurück.
+3. Ohne Parameter entscheidet `Accept-Language` des Browsers (Standard: Deutsch).
+4. `<html lang="…">` folgt der aktiven Sprache; Admin-Oberfläche ist ebenfalls übersetzt.
+5. Inhalte (Personen etc.) werden in ihrer Erfassungssprache angezeigt — die Übersetzung betrifft die Oberfläche.

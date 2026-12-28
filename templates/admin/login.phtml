@@ -4,7 +4,7 @@
 <div class="login-card">
     <p class="login-brand">
         <span class="brand-name">PrideChecker</span>
-        <span class="brand-sub">Redaktion</span>
+        <span class="brand-sub"><?= pc_t('Redaktion') ?></span>
     </p>
 
     <?php if ($error !== null): ?>
@@ -16,17 +16,17 @@
         <input type="hidden" name="return_to" value="<?= pc_e($return_to) ?>">
 
         <div class="field">
-            <label for="username">Benutzername</label>
+            <label for="username"><?= pc_t('Benutzername') ?></label>
             <input type="text" id="username" name="username" required autocomplete="username" autofocus maxlength="64">
         </div>
 
         <div class="field">
-            <label for="password">Passwort</label>
+            <label for="password"><?= pc_t('Passwort') ?></label>
             <input type="password" id="password" name="password" required autocomplete="current-password">
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block">Anmelden</button>
+        <button type="submit" class="btn btn-primary btn-block"><?= pc_t('Anmelden') ?></button>
     </form>
 
-    <p class="muted login-note">Zugang nur für die Redaktion. Bei wiederholten Fehlversuchen wird der Zugang vorübergehend gesperrt.</p>
+    <p class="muted login-note"><?= pc_e(pc_t('admin.login.note')) ?></p>
 </div>

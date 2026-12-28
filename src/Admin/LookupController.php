@@ -44,7 +44,7 @@ final class LookupController
         return array_map(static fn (array $r): array => [
             'id'    => (int) $r['id'],
             'label' => $r['name'] . ($r['stage_name'] !== '' ? ' (' . $r['stage_name'] . ')' : ''),
-            'meta'  => $r['review_status'] === 'published' ? 'freigegeben' : \pc_status_label($r['review_status']),
+            'meta'  => $r['review_status'] === 'published' ? \pc_t('freigegeben') : \pc_status_label($r['review_status']),
         ], Database::all(
             'SELECT id, name, stage_name, review_status FROM pc_persons
              WHERE name LIKE ? OR stage_name LIKE ?
@@ -58,7 +58,7 @@ final class LookupController
         return array_map(static fn (array $r): array => [
             'id'    => (int) $r['id'],
             'label' => $r['name'],
-            'meta'  => $r['review_status'] === 'published' ? 'freigegeben' : \pc_status_label($r['review_status']),
+            'meta'  => $r['review_status'] === 'published' ? \pc_t('freigegeben') : \pc_status_label($r['review_status']),
         ], Database::all(
             'SELECT id, name, review_status FROM pc_organisations
              WHERE name LIKE ?

@@ -63,7 +63,7 @@ final class CrudController
             'filters' => $filters,
             'result'  => $result,
             'canManage' => Auth::can('manage'),
-        ], $config['label_pl'], ['layout' => 'admin/layout', 'nav' => $params['type']]);
+        ], \pc_t($config['label_pl']), ['layout' => 'admin/layout', 'nav' => $params['type']]);
     }
 
     public function form(array $params): void
@@ -73,7 +73,7 @@ final class CrudController
 
         $record = $id > 0 ? $config['repo']::find($id) : null;
         if ($id > 0 && $record === null) {
-            \PC\Router::fail(404, 'Datensatz nicht gefunden.');
+            \PC\Router::fail(404, \pc_t('Datensatz nicht gefunden.'));
             return;
         }
 
@@ -95,9 +95,9 @@ final class CrudController
             'canManage' => Auth::can('manage'),
             'transitions' => self::allowedTransitions((string) ($record['review_status'] ?? 'draft')),
             'formTitle' => $id > 0
-                ? $config['label'] . ' bearbeiten'
-                : $config['label'] . ' anlegen',
-        ], $id > 0 ? 'Bearbeiten' : 'Anlegen', [
+                ? \pc_t(':label bearbeiten', [':label' => \pc_t($config['label'])])
+                : \pc_t(':label anlegen', [':label' => \pc_t($config['label'])]),
+        ], $id > 0 ? \pc_t('Bearbeiten') : \pc_t('Anlegen'), [
             'layout' => 'admin/layout',
             'nav'    => $params['type'],
         ]);
@@ -110,7 +110,7 @@ final class CrudController
 
         $record = $id > 0 ? $config['repo']::find($id) : null;
         if ($id > 0 && $record === null) {
-            \PC\Router::fail(404, 'Datensatz nicht gefunden.');
+            \PC\Router::fail(404, \pc_t('Datensatz nicht gefunden.'));
             return;
         }
         $this->assertCanEdit($record);
@@ -164,7 +164,7 @@ final class CrudController
         });
 
         $statusNow = $record !== null ? (string) $record['review_status'] : 'draft';
-        Flash::set('ok', $config['label'] . ' gespeichert (Status: ' . \pc_status_label($statusNow) . ').');
+        Flash::set('ok', \pc_t(':label gespeichert (Status: :status).', [':label' => \pc_t($config['label']), ':status' => \pc_status_label($statusNow)]));
         \pc_redirect("admin/{$params['type']}/{$savedId}");
     }
 
@@ -178,7 +178,7 @@ final class CrudController
 
         $record = $config['repo']::find($id);
         if ($record === null || !in_array($target, self::ALL_STATUSES, true)) {
-            \PC\Router::fail(404, 'Datensatz oder Zielstatus unbekannt.');
+            \PC\Router::fail(404, \pc_t('Datensatz oder Zielstatus unbekannt.'));
             return;
         }
 
@@ -186,25 +186,24 @@ final class CrudController
         $allowed = self::TRANSITIONS[$current] ?? [];
 
         if (!in_array($target, $allowed, true)) {
-            Flash::set('error', "Übergang von „" . \pc_status_label($current) . "“ nach „"
-                . \pc_status_label($target) . "“ ist nicht erlaubt.");
+            Flash::set('error', \pc_t('Übergang von „:a“ nach „:b“ ist nicht erlaubt.', [':a' => \pc_status_label($current), ':b' => \pc_status_label($target)]));
             \pc_redirect("admin/{$params['type']}/{$id}");
         }
 
         if (in_array($target, ['published', 'archived', 'needs_revision'], true) && !Auth::can('publish')) {
-            Flash::set('error', 'Dafür fehlt dir die Berechtigung (Redaktionsebene erforderlich).');
+            Flash::set('error', \pc_t('Dafür fehlt dir die Berechtigung (Redaktionsebene erforderlich).'));
             \pc_redirect("admin/{$params['type']}/{$id}");
         }
 
         if ($target === 'needs_revision' && $note === '') {
-            Flash::set('error', 'Für „Überarbeitung erforderlich“ ist eine Begründung nötig.');
+            Flash::set('error', \pc_t('Für „Überarbeitung erforderlich“ ist eine Begründung nötig.'));
             \pc_redirect("admin/{$params['type']}/{$id}");
         }
 
         if ($target === 'published') {
             $blockReason = $this->publishBlockReason($params['type'], $record);
             if ($blockReason !== null) {
-                Flash::set('error', 'Freigabe blockiert: ' . $blockReason);
+                Flash::set('error', \pc_t('Freigabe blockiert: :reason', [':reason' => $blockReason]));
                 \pc_redirect("admin/{$params['type']}/{$id}");
             }
         }
@@ -223,14 +222,14 @@ final class CrudController
         $values[] = $id;
 
         Database::run($sql, $values);
-        Flash::set('ok', 'Status geändert: ' . \pc_status_label($target) . '.');
+        Flash::set('ok', \pc_t('Status geändert: :s.', [':s' => \pc_status_label($target)]));
         \pc_redirect("admin/{$params['type']}/{$id}");
     }
 
     public function delete(array $params): void
     {
         if (!Auth::can('manage')) {
-            Flash::set('error', 'Löschen ist der Administrator-Rolle vorbehalten. Nutze „Archivieren“.');
+            Flash::set('error', \pc_t('Löschen ist der Administrator-Rolle vorbehalten. Nutze „Archivieren“.'));
             \pc_redirect("admin/{$params['type']}");
         }
 
@@ -238,12 +237,12 @@ final class CrudController
         $id = (int) ($params['id'] ?? 0);
         $record = $config['repo']::find($id);
         if ($record === null) {
-            \PC\Router::fail(404, 'Datensatz nicht gefunden.');
+            \PC\Router::fail(404, \pc_t('Datensatz nicht gefunden.'));
             return;
         }
 
         Database::run("DELETE FROM {$config['table']} WHERE id = ?", [$id]);
-        Flash::set('ok', $config['label'] . ' gelöscht.');
+        Flash::set('ok', \pc_t(':label gelöscht.', [':label' => \pc_t($config['label'])]));
         \pc_redirect("admin/{$params['type']}");
     }
 
@@ -253,7 +252,7 @@ final class CrudController
     {
         $config = EntityConfig::get($type);
         if ($config === null) {
-            \PC\Router::fail(404, 'Unbekannter Datentyp.');
+            \PC\Router::fail(404, \pc_t('Unbekannter Datentyp.'));
         }
         return $config;
     }
@@ -262,7 +261,7 @@ final class CrudController
     private function assertCanEdit(?array $record): void
     {
         if (!Auth::can('edit')) {
-            \PC\Router::fail(403, 'Keine Berechtigung.');
+            \PC\Router::fail(403, \pc_t('Keine Berechtigung.'));
         }
         if ($record === null) {
             return;
@@ -272,8 +271,7 @@ final class CrudController
             return;
         }
         if (!Auth::can('publish')) {
-            \PC\Router::fail(403, 'Dieser Datensatz ist in redaktioneller Bearbeitung '
-                . 'und kann nur von Redakteuren geändert werden.');
+            \PC\Router::fail(403, \pc_t('Dieser Datensatz ist in redaktioneller Bearbeitung und kann nur von Redakteuren geändert werden.'));
         }
     }
 
@@ -289,7 +287,7 @@ final class CrudController
                 case 'text':
                     $value = Validator::text($raw, $field['max'] ?? 190);
                     if (($field['required'] ?? false) && $value === '') {
-                        $errors[$key] = ($field['label'] ?? $key) . ' ist erforderlich.';
+                        $errors[$key] = \pc_t(':label ist erforderlich.', [':label' => \pc_t($field['label'] ?? $key)]);
                     }
                     $data[$key] = $value;
                     break;
@@ -297,7 +295,7 @@ final class CrudController
                 case 'textarea':
                     $value = Validator::longText($raw, $field['max'] ?? 20000);
                     if (($field['required'] ?? false) && $value === '') {
-                        $errors[$key] = ($field['label'] ?? $key) . ' ist erforderlich.';
+                        $errors[$key] = \pc_t(':label ist erforderlich.', [':label' => \pc_t($field['label'] ?? $key)]);
                     }
                     $data[$key] = $value;
                     break;
@@ -312,8 +310,7 @@ final class CrudController
                     } else {
                         $value = Validator::url($raw);
                         if ($value === null) {
-                            $errors[$key] = ($field['label'] ?? $key)
-                                . ' muss eine absolute URL mit http(s) sein.';
+                            $errors[$key] = \pc_t(':label muss eine absolute URL mit http(s) sein.', [':label' => \pc_t($field['label'] ?? $key)]);
                         }
                         $data[$key] = $value;
                     }
@@ -325,7 +322,7 @@ final class CrudController
                     } else {
                         $value = Validator::date($raw);
                         if ($value === null) {
-                            $errors[$key] = ($field['label'] ?? $key) . ' muss das Format JJJJ-MM-TT haben.';
+                            $errors[$key] = \pc_t(':label muss das Format JJJJ-MM-TT haben.', [':label' => \pc_t($field['label'] ?? $key)]);
                         }
                         $data[$key] = $value;
                     }
@@ -334,7 +331,7 @@ final class CrudController
                 case 'enum':
                     $value = trim($raw);
                     if (!isset($field['options'][$value])) {
-                        $errors[$key] = ($field['label'] ?? $key) . ': ungültiger Wert.';
+                        $errors[$key] = \pc_t(':label: ungültiger Wert.', [':label' => \pc_t($field['label'] ?? $key)]);
                     }
                     $data[$key] = $value;
                     break;
@@ -366,13 +363,13 @@ final class CrudController
             case 'activity':
                 $category = (string) ($_POST['category'] ?? '');
                 if (!ActivityRepository::isValidCategory($category)) {
-                    $errors['category'] = 'Aktivitätskategorie: ungültiger Wert.';
+                    $errors['category'] = \pc_t(':label: ungültiger Wert.', [':label' => \pc_t('Aktivitätskategorie')]);
                 }
                 break;
             case 'source':
                 $sourceType = (string) ($_POST['source_type'] ?? '');
                 if (!SourceRepository::isValidType($sourceType)) {
-                    $errors['source_type'] = 'Quellentyp: ungültiger Wert.';
+                    $errors['source_type'] = \pc_t(':label: ungültiger Wert.', [':label' => \pc_t('Quellentyp')]);
                 }
                 break;
         }

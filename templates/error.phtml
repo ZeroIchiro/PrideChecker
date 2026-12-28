@@ -1,12 +1,12 @@
 <?php /** PrideChecker — generische Fehlerseite. Variablen: $message, $status */ ?>
 <section class="hero hero-compact">
     <div class="container">
-        <p class="eyebrow">Fehler <?= (int) $status ?></p>
-        <h1><?= pc_e($status === 404 ? 'Seite nicht gefunden' : 'Da ist etwas schiefgelaufen') ?></h1>
+        <p class="eyebrow"><?= pc_e(pc_t('Fehler :n', [':n' => (int) $status])) ?></p>
+        <h1><?= pc_t($status === 404 ? 'Seite nicht gefunden' : 'Da ist etwas schiefgelaufen') ?></h1>
         <p class="lead"><?= pc_e($message) ?></p>
         <p>
-            <a class="btn btn-primary" href="<?= pc_url('') ?>">Zur Startseite</a>
-            <a class="btn btn-ghost" href="<?= pc_url('suche') ?>">Zur Suche</a>
+            <a class="btn btn-primary" href="<?= pc_url('') ?>"><?= pc_t('Zur Startseite') ?></a>
+            <a class="btn btn-ghost" href="<?= pc_url('suche') ?>"><?= pc_t('Zur Suche') ?></a>
         </p>
     </div>
 </section>

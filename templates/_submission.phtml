@@ -8,13 +8,13 @@ $action = pc_url($kind === 'hint' ? 'hinweis-einreichen' : 'korrektur-melden');
 <section class="page-head">
     <div class="container">
         <?php if ($kind === 'hint'): ?>
-            <p class="eyebrow rainbow-line">Recherche-Tipp</p>
-            <h1>Hinweis einreichen</h1>
-            <p class="lead">Du kennens eine öffentlich dokumentierte Aussage, Aktivität oder Verbindung, die hier fehlt? Reiche einen Beleg ein. Wir prüfen jeden Hinweis redaktionell.</p>
+            <p class="eyebrow rainbow-line"><?= pc_t('Recherche-Tipp') ?></p>
+            <h1><?= pc_t('Hinweis einreichen') ?></h1>
+            <p class="lead"><?= pc_e(pc_t('submission.hint.lead')) ?></p>
         <?php else: ?>
-            <p class="eyebrow rainbow-line">Gegendarstellung &amp; Korrektur</p>
-            <h1>Korrektur melden</h1>
-            <p class="lead">Etwas ist unvollständig, veraltet oder fehlerhaft dargestellt? Melde es — Gegendarstellungen werden geprüft und dokumentiert.</p>
+            <p class="eyebrow rainbow-line"><?= pc_t('Gegendarstellung &amp; Korrektur') ?></p>
+            <h1><?= pc_t('Korrektur melden') ?></h1>
+            <p class="lead"><?= pc_e(pc_t('submission.correction.lead')) ?></p>
         <?php endif; ?>
     </div>
 </section>
@@ -23,7 +23,7 @@ $action = pc_url($kind === 'hint' ? 'hinweis-einreichen' : 'korrektur-melden');
     <div class="container form-page">
         <?php if (isset($_GET['gesendet'])): ?>
             <div class="flash flash-ok" role="status">
-                Danke! Deine Meldung ist eingegangen und wird redaktionell geprüft.
+                <?= pc_t('Danke! Deine Meldung ist eingegangen und wird redaktionell geprüft.') ?>
             </div>
         <?php endif; ?>
 
@@ -36,46 +36,42 @@ $action = pc_url($kind === 'hint' ? 'hinweis-einreichen' : 'korrektur-melden');
             <input type="hidden" name="pc_opened_at" value="<?= time() ?>">
             <!-- Honeypot: für Menschen unsichtbar, muss leer bleiben -->
             <div class="hp-field" aria-hidden="true">
-                <label for="pc_website">Website</label>
+                <label for="pc_website"><?= pc_t('Website') ?></label>
                 <input type="text" id="pc_website" name="pc_website" tabindex="-1" autocomplete="off">
             </div>
 
             <div class="field">
-                <label for="subject_label">Worum geht es? <span class="req">Pflichtfeld</span></label>
+                <label for="subject_label"><?= pc_t('Worum geht es?') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
                 <input type="text" id="subject_label" name="subject_label" required maxlength="255"
-                       placeholder="z. B. Name der Person/Organisation oder Titel der Aktivität"
+                       placeholder="<?= pc_e(pc_t('z. B. Name der Person/Organisation oder Titel der Aktivität')) ?>"
                        value="<?= pc_e($values['subject_label']) ?>">
                 <?php if (!empty($errors['subject_label'])): ?><p class="field-error"><?= pc_e($errors['subject_label']) ?></p><?php endif; ?>
             </div>
 
             <div class="field">
-                <label for="message">Mitteilung <span class="req">Pflichtfeld</span></label>
+                <label for="message"><?= pc_t('Mitteilung') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
                 <textarea id="message" name="message" rows="8" required
-                          placeholder="Was ist passiert? Bitte Quelle(n) nennen (Link, Datum, Auszug)."><?= pc_e($values['message']) ?></textarea>
+                          placeholder="<?= pc_e(pc_t('Was ist passiert? Bitte Quelle(n) nennen (Link, Datum, Auszug).')) ?>"><?= pc_e($values['message']) ?></textarea>
                 <?php if (!empty($errors['message'])): ?><p class="field-error"><?= pc_e($errors['message']) ?></p><?php endif; ?>
             </div>
 
             <div class="field-row">
                 <div class="field">
-                    <label for="sender_name">Name (optional)</label>
+                    <label for="sender_name"><?= pc_t('Name (optional)') ?></label>
                     <input type="text" id="sender_name" name="sender_name" maxlength="190" autocomplete="name"
                            value="<?= pc_e($values['sender_name']) ?>">
                 </div>
                 <div class="field">
-                    <label for="sender_email">E-Mail (optional)</label>
+                    <label for="sender_email"><?= pc_t('E-Mail (optional)') ?></label>
                     <input type="email" id="sender_email" name="sender_email" maxlength="190" autocomplete="email"
                            value="<?= pc_e($values['sender_email']) ?>">
                     <?php if (!empty($errors['sender_email'])): ?><p class="field-error"><?= pc_e($errors['sender_email']) ?></p><?php endif; ?>
                 </div>
             </div>
 
-            <p class="privacy-note">
-                Datenminimierung: Name und E-Mail sind freiwillig — ohne Angabe können wir nicht antworten.
-                Wir speichern keine IP-Adressen, sondern nur einen gesalzenen Hash zum Spamschutz.
-                Meldungen werden nur für die redaktionelle Prüfung verwendet.
-            </p>
+            <p class="privacy-note"><?= pc_e(pc_t('submission.privacy')) ?></p>
 
-            <button type="submit" class="btn btn-primary">Meldung senden</button>
+            <button type="submit" class="btn btn-primary"><?= pc_t('Meldung senden') ?></button>
         </form>
     </div>
 </section>

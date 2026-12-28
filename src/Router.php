@@ -37,7 +37,7 @@ final class Router
             if ($method === 'POST' && !Csrf::check()) {
                 // 403 (statt 419): nicht alle PHP-/Apache-Kombinationen
                 // akzeptieren inoffizielle Statuscodes als http_response_code.
-                self::fail(403, 'Sicherheitstoken ungültig oder abgelaufen. Bitte Seite neu laden.');
+                self::fail(403, \pc_t('Sicherheitstoken ungültig oder abgelaufen. Bitte Seite neu laden.'));
                 return;
             }
 
@@ -51,11 +51,11 @@ final class Router
         }
 
         if ($allowed !== []) {
-            self::fail(405, 'Methode nicht erlaubt.', ['Allow' => implode(', ', array_unique($allowed))]);
+            self::fail(405, \pc_t('Methode nicht erlaubt.'), ['Allow' => implode(', ', array_unique($allowed))]);
             return;
         }
 
-        self::fail(404, 'Diese Seite existiert nicht.');
+        self::fail(404, \pc_t('Diese Seite existiert nicht.'));
     }
 
     /** Ermittelt den pfadbezogenen Routenpfad unterhalb der Installations-URL. */

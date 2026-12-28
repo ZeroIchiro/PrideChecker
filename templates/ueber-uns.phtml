@@ -1,39 +1,25 @@
 <?php /** PrideChecker — Über uns. */ ?>
 <section class="page-head">
     <div class="container">
-        <p class="eyebrow rainbow-line">Über uns</p>
-        <h1>Wissen schafft Entscheidungsfreiheit.</h1>
-        <p class="lead">PrideChecker ist ein recherchiertes Informationsportal über öffentliche Positionierungen zu LGBTQ+-Rechten.</p>
+        <p class="eyebrow rainbow-line"><?= pc_t('Über uns') ?></p>
+        <h1><?= pc_t('Wissen schafft Entscheidungsfreiheit.') ?></h1>
+        <p class="lead"><?= pc_e(pc_t('PrideChecker ist ein recherchiertes Informationsportal über öffentliche Positionierungen zu LGBTQ+-Rechten.')) ?></p>
     </div>
 </section>
 
 <section class="section">
     <div class="container prose-section">
+        <p><?= pc_e(pc_t('ueber.p1')) ?></p>
+        <p><?= pc_e(pc_t('ueber.p2')) ?></p>
+        <h2><?= pc_t('Kontakt') ?></h2>
+        <p><?= pc_e(pc_t('ueber.contact.intro')) ?></p>
         <p>
-            PrideChecker sammelt öffentlich dokumentierte Aussagen, Aktivitäten und
-            Verbindungen von Persönlichkeiten aus Kultur und Unterhaltung sowie von
-            Organisationen. Ziel ist es, dir eine informierte Entscheidung über den
-            Konsum von Medien, Unterhaltungsangeboten und kulturellen Produkten zu
-            ermöglichen — auf Basis von Belegen, nicht von Behauptungen.
-        </p>
-        <p>
-            Wir erheben keine Einstufungen über Personen, sondern dokumentieren
-            konkrete, quellenbasierte Fakten mit Kontext. Was nicht belegbar ist,
-            wird nicht veröffentlicht. Was sich ändert, wird aktualisiert — mit
-            Datum der letzten redaktionellen Überprüfung.
-        </p>
-        <h2>Kontakt</h2>
-        <p>
-            Hinweise auf belegbare Vorfälle, Korrekturen und Gegendarstellungen
-            nehmen wir über die entsprechenden Formulare entgegen:
-        </p>
-        <p>
-            <a class="btn btn-primary" href="<?= pc_url('hinweis-einreichen') ?>">Hinweis einreichen</a>
-            <a class="btn btn-ghost" href="<?= pc_url('korrektur-melden') ?>">Korrektur melden</a>
+            <a class="btn btn-primary" href="<?= pc_url('hinweis-einreichen') ?>"><?= pc_t('Hinweis einreichen') ?></a>
+            <a class="btn btn-ghost" href="<?= pc_url('korrektur-melden') ?>"><?= pc_t('Korrektur melden') ?></a>
         </p>
         <?php $contact = pc_setting('contact_email'); ?>
         <?php if ($contact !== ''): ?>
-            <p>Redaktionelle Anfragen: <a href="mailto:<?= pc_e($contact) ?>"><?= pc_e($contact) ?></a></p>
+            <p><?= pc_t('Redaktionelle Anfragen:') ?> <a href="mailto:<?= pc_e($contact) ?>"><?= pc_e($contact) ?></a></p>
         <?php endif; ?>
     </div>
 </section>

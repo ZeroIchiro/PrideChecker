@@ -20,12 +20,12 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($organisation['n
         </div>
         <div class="detail-actions">
             <?php if (!empty($organisation['website_url'])): ?>
-                <a class="btn btn-ghost btn-small" href="<?= pc_attr_url($organisation['website_url']) ?>" rel="noopener nofollow" target="_blank">Offizielle Webseite</a>
+                <a class="btn btn-ghost btn-small" href="<?= pc_attr_url($organisation['website_url']) ?>" rel="noopener nofollow" target="_blank"><?= pc_t('Offizielle Webseite') ?></a>
             <?php endif; ?>
-            <a class="btn btn-ghost btn-small" href="<?= $correctUrl ?>">Korrektur melden</a>
+            <a class="btn btn-ghost btn-small" href="<?= $correctUrl ?>"><?= pc_t('Korrektur melden') ?></a>
             <p class="review-note">
-                Zuletzt redaktionell geprüft:
-                <?= $organisation['last_reviewed_at'] !== null ? pc_e(pc_format_date($organisation['last_reviewed_at'])) : 'Datum folgt' ?>
+                <?= pc_t('Zuletzt redaktionell geprüft:') ?>
+                <?= $organisation['last_reviewed_at'] !== null ? pc_e(pc_format_date($organisation['last_reviewed_at'])) : pc_t('Datum folgt') ?>
             </p>
         </div>
     </div>
@@ -34,18 +34,18 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($organisation['n
 <div class="container detail-columns">
     <div class="detail-main">
         <section class="detail-block">
-            <h2>Beschreibung</h2>
+            <h2><?= pc_t('Beschreibung') ?></h2>
             <?php if (!empty($organisation['description'])): ?>
                 <p class="prose"><?= nl2br(pc_e($organisation['description'])) ?></p>
             <?php else: ?>
-                <p class="muted">Keine Beschreibung hinterlegt.</p>
+                <p class="muted"><?= pc_t('Keine Beschreibung hinterlegt.') ?></p>
             <?php endif; ?>
         </section>
 
         <section class="detail-block">
-            <h2>Dokumentierte Aktivitäten</h2>
+            <h2><?= pc_t('Dokumentierte Aktivitäten') ?></h2>
             <?php if ($detail['activities'] === []): ?>
-                <p class="muted">Keine freigegebenen Aktivitäten vorhanden.</p>
+                <p class="muted"><?= pc_t('Keine freigegebenen Aktivitäten vorhanden.') ?></p>
             <?php else: ?>
                 <div class="activity-list">
                     <?php foreach ($detail['activities'] as $activity): ?>
@@ -62,7 +62,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($organisation['n
                             <?php endif; ?>
                             <?php if ($activity['sources'] !== []): ?>
                                 <details class="source-box">
-                                    <summary><?= count($activity['sources']) ?> Quelle<?= count($activity['sources']) === 1 ? '' : 'n' ?></summary>
+                                    <summary><?= pc_e(pc_t(':n Quelle(n)', [':n' => count($activity['sources'])])) ?></summary>
                                     <ul class="source-list">
                                         <?php foreach ($activity['sources'] as $source): ?>
                                             <li>
@@ -71,7 +71,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($organisation['n
                                                 <?php if (!empty($source['publisher'])): ?> · <?= pc_e($source['publisher']) ?><?php endif; ?>
                                                 <?php if (!empty($source['published_at'])): ?> · <?= pc_e(pc_format_date($source['published_at'])) ?><?php endif; ?>
                                                 <?php if (!empty($source['archive_url'])): ?>
-                                                    · <a class="archive-link" href="<?= pc_attr_url($source['archive_url']) ?>" rel="noopener nofollow" target="_blank">Archiv</a>
+                                                    · <a class="archive-link" href="<?= pc_attr_url($source['archive_url']) ?>" rel="noopener nofollow" target="_blank"><?= pc_t('Archiv') ?></a>
                                                 <?php endif; ?>
                                             </li>
                                         <?php endforeach; ?>
@@ -88,15 +88,15 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($organisation['n
     <aside class="detail-side">
         <?php if (!empty($organisation['public_note'])): ?>
             <section class="side-box note-box">
-                <h2>Redaktionelle Hinweise &amp; Korrekturen</h2>
+                <h2><?= pc_t('Redaktionelle Hinweise &amp; Korrekturen') ?></h2>
                 <p class="prose"><?= nl2br(pc_e($organisation['public_note'])) ?></p>
             </section>
         <?php endif; ?>
 
         <section class="side-box">
-            <h2>Verknüpfte Personen</h2>
+            <h2><?= pc_t('Verknüpfte Personen') ?></h2>
             <?php if ($detail['persons'] === []): ?>
-                <p class="muted">Keine dokumentierten Verbindungen.</p>
+                <p class="muted"><?= pc_t('Keine dokumentierten Verbindungen.') ?></p>
             <?php else: ?>
                 <ul class="relation-list">
                     <?php foreach ($detail['persons'] as $p): ?>
@@ -110,7 +110,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($organisation['n
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
-            <p class="rel-disclaimer">Eine Verbindung ist kein Beleg für die Unterstützung sämtlicher Positionen. Maßgeblich sind die jeweils dokumentierten Aktivitäten.</p>
+            <p class="rel-disclaimer"><?= pc_e(pc_t('person.rel.disclaimer')) ?></p>
         </section>
     </aside>
 </div>

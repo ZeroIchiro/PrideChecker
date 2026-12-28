@@ -8,13 +8,13 @@ $siteName = pc_setting('site_name', 'PrideChecker');
 $flash    = pc_flash_take();
 
 $navItems = [
-    'dashboard'    => ['Übersicht', 'admin'],
-    'person'       => ['Personen', 'admin/person'],
-    'organisation' => ['Organisationen', 'admin/organisation'],
-    'activity'     => ['Aktivitäten', 'admin/activity'],
-    'source'       => ['Quellen', 'admin/source'],
-    'submissions'  => ['Hinweise & Korrekturen', 'admin/hinweise'],
-    'settings'     => ['Einstellungen', 'admin/einstellungen'],
+    'dashboard'    => [pc_t('Übersicht'), 'admin'],
+    'person'       => [pc_t('Personen'), 'admin/person'],
+    'organisation' => [pc_t('Organisationen'), 'admin/organisation'],
+    'activity'     => [pc_t('Aktivitäten'), 'admin/activity'],
+    'source'       => [pc_t('Quellen'), 'admin/source'],
+    'submissions'  => [pc_t('Hinweise & Korrekturen'), 'admin/hinweise'],
+    'settings'     => [pc_t('Einstellungen'), 'admin/einstellungen'],
 ];
 ?>
 <!DOCTYPE html>
@@ -27,26 +27,26 @@ $navItems = [
     <link rel="icon" href="<?= pc_asset('img/logo.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= pc_asset('css/admin.css') ?>">
 </head>
-<body class="admin-body" data-pc-base="<?= pc_e(pc_base_path()) ?>">
-<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<body class="admin-body" data-pc-base="<?= pc_e(pc_base_path()) ?>" data-pc-remove-label="<?= pc_e(pc_t('Verknüpfung entfernen')) ?>">
+<a class="skip-link" href="#main"><?= pc_t('Zum Inhalt springen') ?></a>
 
 <?php if ($auth_user !== null): ?>
 <header class="admin-topbar">
     <div class="admin-topbar-inner">
-        <a class="brand" href="<?= pc_url('admin') ?>"><span class="brand-name"><?= pc_e($siteName) ?></span><span class="brand-sub">Redaktion</span></a>
+        <a class="brand" href="<?= pc_url('admin') ?>"><span class="brand-name"><?= pc_e($siteName) ?></span><span class="brand-sub"><?= pc_t('Redaktion') ?></span></a>
         <div class="admin-user">
-            <span class="role-badge role-<?= pc_e($auth_user['role']) ?>"><?= pc_e(['admin' => 'Administrator', 'editor' => 'Redakteur', 'author' => 'Autor'][$auth_user['role']] ?? $auth_user['role']) ?></span>
+            <span class="role-badge role-<?= pc_e($auth_user['role']) ?>"><?= pc_e(pc_t(['admin' => 'Administrator', 'editor' => 'Redakteur', 'author' => 'Autor'][$auth_user['role']] ?? $auth_user['role'])) ?></span>
             <span><?= pc_e($auth_user['username']) ?></span>
             <form method="post" action="<?= pc_url('admin/logout') ?>">
                 <?= pc_csrf_field() ?>
-                <button type="submit" class="btn btn-ghost btn-small">Abmelden</button>
+                <button type="submit" class="btn btn-ghost btn-small"><?= pc_t('Abmelden') ?></button>
             </form>
         </div>
     </div>
 </header>
 
 <div class="admin-shell">
-    <nav class="admin-nav" aria-label="Redaktionsnavigation">
+    <nav class="admin-nav" aria-label="<?= pc_e(pc_t('Redaktionsnavigation')) ?>">
         <ul>
             <?php foreach ($navItems as $key => [$label, $path]): ?>
                 <li>

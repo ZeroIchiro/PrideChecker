@@ -6,26 +6,26 @@
 ?>
 <section class="page-head">
     <div class="container">
-        <h1>Organisationen</h1>
-        <p class="lead">Dokumentierte Organisationen und Initiativen. Angezeigt werden ausschließlich freigegebene Einträge.</p>
+        <h1><?= pc_t('Organisationen') ?></h1>
+        <p class="lead"><?= pc_e(pc_t('organisations.lead')) ?></p>
 
         <form class="filter-bar" action="<?= pc_url('organisationen') ?>" method="get">
             <label class="visually-hidden" for="o-q">Suche</label>
-            <input type="search" id="o-q" name="q" placeholder="Organisation suchen …" value="<?= pc_e($filters['q']) ?>">
+            <input type="search" id="o-q" name="q" placeholder="<?= pc_e(pc_t('Organisation suchen …')) ?>" value="<?= pc_e($filters['q']) ?>">
             <label class="visually-hidden" for="o-field">Tätigkeitsbereich</label>
             <select id="o-field" name="feld">
-                <option value="">Alle Bereiche</option>
+                <option value=""><?= pc_t('Alle Bereiche') ?></option>
                 <?php foreach ($fields as $field): ?>
                     <option value="<?= pc_e($field['slug']) ?>"<?= $filters['field'] === $field['slug'] ? ' selected' : '' ?>><?= pc_e($field['name']) ?></option>
                 <?php endforeach; ?>
             </select>
-            <button type="submit" class="btn btn-primary">Filtern</button>
+            <button type="submit" class="btn btn-primary"><?= pc_t('Filtern') ?></button>
             <?php if ($filters['q'] !== '' || $filters['field'] !== ''): ?>
-                <a class="btn btn-ghost" href="<?= pc_url('organisationen') ?>">Zurücksetzen</a>
+                <a class="btn btn-ghost" href="<?= pc_url('organisationen') ?>"><?= pc_t('Zurücksetzen') ?></a>
             <?php endif; ?>
         </form>
 
-        <p class="result-count"><?= (int) $result['total'] ?> Organisationen</p>
+        <p class="result-count"><?= pc_e(pc_t(':n Organisationen', [':n' => (int) $result['total']])) ?></p>
     </div>
 </section>
 
@@ -33,8 +33,8 @@
     <div class="container">
         <?php if ($result['items'] === []): ?>
             <div class="empty-state">
-                <h2>Keine Einträge gefunden</h2>
-                <p>Für diese Suche gibt es bisher keine freigegebenen Einträge.</p>
+                <h2><?= pc_t('Keine Einträge gefunden') ?></h2>
+                <p><?= pc_e(pc_t('persons.empty.text')) ?></p>
             </div>
         <?php else: ?>
             <div class="org-grid">
@@ -44,7 +44,7 @@
                         <?php if (!empty($org['description'])): ?>
                             <p><?= pc_e(pc_excerpt($org['description'], 160)) ?></p>
                         <?php endif; ?>
-                        <span class="person-meta"><?= pc_e($org['field_names'] ?: 'Bereiche in Bearbeitung') ?></span>
+                        <span class="person-meta"><?= pc_e($org['field_names'] ?: pc_t('Bereiche in Bearbeitung')) ?></span>
                     </a>
                 <?php endforeach; ?>
             </div>

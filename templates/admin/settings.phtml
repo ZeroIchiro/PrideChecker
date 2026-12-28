@@ -1,43 +1,43 @@
 <?php
 /** PrideChecker — Admin-Einstellungen. Variablen: $values */
 ?>
-<h1>Einstellungen</h1>
+<h1><?= pc_t('Einstellungen') ?></h1>
 
 <form method="post" action="<?= pc_url('admin/einstellungen') ?>" class="admin-form narrow">
     <?= pc_csrf_field() ?>
 
     <div class="field">
-        <label for="set-name">Seitenname</label>
+        <label for="set-name"><?= pc_t('Seitenname') ?></label>
         <input type="text" id="set-name" name="site_name" maxlength="120" value="<?= pc_e($values['site_name']) ?>">
     </div>
 
     <div class="field">
-        <label for="set-slogan">Slogan</label>
+        <label for="set-slogan"><?= pc_t('Slogan') ?></label>
         <input type="text" id="set-slogan" name="slogan" maxlength="190" value="<?= pc_e($values['slogan']) ?>">
     </div>
 
     <div class="field">
-        <label for="set-email">Kontakt-E-Mail (optional, erscheint auf „Über uns“)</label>
+        <label for="set-email"><?= pc_t('Kontakt-E-Mail (optional, erscheint auf „Über uns“)') ?></label>
         <input type="email" id="set-email" name="contact_email" value="<?= pc_e($values['contact_email']) ?>">
     </div>
 
     <div class="field-row">
         <div class="field">
-            <label for="set-perpage">Einträge pro Seite (5–100)</label>
+            <label for="set-perpage"><?= pc_t('Einträge pro Seite (5–100)') ?></label>
             <input type="number" id="set-perpage" name="items_per_page" min="5" max="100" value="<?= (int) $values['items_per_page'] ?>">
         </div>
         <div class="field">
-            <label for="set-minchars">Mindestlänge Suchbegriff (1–10)</label>
+            <label for="set-minchars"><?= pc_t('Mindestlänge Suchbegriff (1–10)') ?></label>
             <input type="number" id="set-minchars" name="search_min_chars" min="1" max="10" value="<?= (int) $values['search_min_chars'] ?>">
         </div>
     </div>
 
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Speichern</button>
+        <button type="submit" class="btn btn-primary"><?= pc_t('Speichern') ?></button>
     </div>
 </form>
 
 <section class="admin-block">
-    <h2>Tätigkeitsbereiche</h2>
-    <p class="muted">Die Standard-Bereiche (Autor:innen, Musiker:innen, Schauspiel, Regie …) wurden bei der Installation angelegt. Ergänzungen erfolgen in Version 0.1.0 über die Datenbank-Tabelle <code>pc_fields</code>; eine Verwaltungsoberfläche ist für 0.2.0 geplant.</p>
+    <h2><?= pc_t('Tätigkeitsbereiche') ?></h2>
+    <p class="muted"><?= pc_e(pc_t('admin.fields.note')) ?></p>
 </section>

@@ -26,14 +26,14 @@ final class OrganisationController
             'result'  => $result,
             'filters' => $filters,
             'fields'  => FieldRepository::all('organisation'),
-        ], 'Organisationen', ['nav' => 'organisationen']);
+        ], pc_t('Organisationen'), ['nav' => 'organisationen']);
     }
 
     public function show(array $params = []): void
     {
         $organisation = OrganisationRepository::findBySlug((string) ($params['slug'] ?? ''), publicOnly: true);
         if ($organisation === null) {
-            \PC\Router::fail(404, 'Diese Organisation ist nicht vorhanden oder noch nicht freigegeben.');
+            \PC\Router::fail(404, pc_t('Diese Organisation ist nicht vorhanden oder noch nicht freigegeben.'));
             return;
         }
 

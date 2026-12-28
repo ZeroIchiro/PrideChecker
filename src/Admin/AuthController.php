@@ -26,7 +26,7 @@ final class AuthController
         pc_render('admin/login', [
             'error'     => Session::takeLoginError(),
             'return_to' => $returnTo,
-        ], 'Redaktion — Anmeldung', ['layout' => 'admin/layout', 'nav' => '']);
+        ], pc_t('Redaktion — Anmeldung'), ['layout' => 'admin/layout', 'nav' => '']);
     }
 
     public function login(array $params = []): void
@@ -44,10 +44,9 @@ final class AuthController
         if (!Auth::attempt($username, $password)) {
             // Einheitliche Meldung — kein Rückschluss auf existierende Konten.
             pc_render('admin/login', [
-                'error'     => 'Anmeldung fehlgeschlagen. Konto oder Passwort prüfen; '
-                    . 'bei wiederholten Fehlversuchen wird der Zugang vorübergehend gesperrt.',
+                'error'     => pc_t('Anmeldung fehlgeschlagen. Konto oder Passwort prüfen; bei wiederholten Fehlversuchen wird der Zugang vorübergehend gesperrt.'),
                 'return_to' => $returnTo,
-            ], 'Redaktion — Anmeldung', ['layout' => 'admin/layout', 'nav' => '']);
+            ], pc_t('Redaktion — Anmeldung'), ['layout' => 'admin/layout', 'nav' => '']);
             return;
         }
 

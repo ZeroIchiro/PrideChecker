@@ -3,7 +3,7 @@
  * PrideChecker — Generische Admin-Liste.
  * Variablen: $config, $type, $filters, $result, $canManage
  */
-$statuses = ['draft' => 'Entwurf', 'in_review' => 'In Prüfung', 'published' => 'Freigegeben', 'needs_revision' => 'Überarbeitung erforderlich', 'archived' => 'Archiviert'];
+$statuses = ['draft' => pc_t('Entwurf'), 'in_review' => pc_t('In Prüfung'), 'published' => pc_t('Freigegeben'), 'needs_revision' => pc_t('Überarbeitung erforderlich'), 'archived' => pc_t('Archiviert')];
 $baseQuery = array_filter([
     'q'          => $filters['q'],
     'status'     => $filters['status'],
@@ -14,7 +14,7 @@ $baseQuery = array_filter([
     'richtung'   => $filters['richtung'],
 ]);
 ?>
-<h1><?= pc_e($config['label_pl']) ?></h1>
+<h1><?= pc_e(pc_t($config['label_pl'])) ?></h1>
 
 <form class="filter-bar" action="<?= pc_url('admin/' . $type) ?>" method="get">
     <label class="visually-hidden" for="l-q">Suche</label>
@@ -22,49 +22,49 @@ $baseQuery = array_filter([
 
     <label class="visually-hidden" for="l-status">Status</label>
     <select id="l-status" name="status">
-        <option value="">Alle Stati</option>
+        <option value=""><?= pc_t('Alle Stati') ?></option>
         <?php foreach ($statuses as $key => $label): ?>
-            <option value="<?= pc_e($key) ?>"<?= $filters['status'] === $key ? ' selected' : '' ?>><?= pc_e($label) ?></option>
+            <option value="<?= pc_e($key) ?>"<?= $filters['status'] === $key ? ' selected' : '' ?>><?= pc_e(pc_t($label)) ?></option>
         <?php endforeach; ?>
     </select>
 
     <?php if ($type === 'activity'): ?>
         <label class="visually-hidden" for="l-cat">Kategorie</label>
         <select id="l-cat" name="kategorie">
-            <option value="">Alle Kategorien</option>
+            <option value=""><?= pc_t('Alle Kategorien') ?></option>
             <?php foreach ($config['fields']['category']['options'] as $key => $label): ?>
-                <option value="<?= pc_e($key) ?>"<?= ($filters['kategorie'] ?? '') === $key ? ' selected' : '' ?>><?= pc_e($label) ?></option>
+                <option value="<?= pc_e($key) ?>"<?= ($filters['kategorie'] ?? '') === $key ? ' selected' : '' ?>><?= pc_e(pc_t($label)) ?></option>
             <?php endforeach; ?>
         </select>
     <?php elseif ($type === 'source'): ?>
         <label class="visually-hidden" for="l-type">Quellentyp</label>
         <select id="l-type" name="quelltyp">
-            <option value="">Alle Typen</option>
+            <option value=""><?= pc_t('Alle Typen') ?></option>
             <?php foreach ($config['fields']['source_type']['options'] as $key => $label): ?>
-                <option value="<?= pc_e($key) ?>"<?= ($filters['quelltyp'] ?? '') === $key ? ' selected' : '' ?>><?= pc_e($label) ?></option>
+                <option value="<?= pc_e($key) ?>"<?= ($filters['quelltyp'] ?? '') === $key ? ' selected' : '' ?>><?= pc_e(pc_t($label)) ?></option>
             <?php endforeach; ?>
         </select>
     <?php endif; ?>
 
-    <button type="submit" class="btn btn-primary">Filtern</button>
-    <a class="btn btn-ghost" href="<?= pc_url('admin/' . $type) ?>">Zurücksetzen</a>
-    <a class="btn btn-primary" style="margin-left:auto" href="<?= pc_url('admin/' . $type . '/neu') ?>">+ <?= pc_e($config['label']) ?> anlegen</a>
+    <button type="submit" class="btn btn-primary"><?= pc_t('Filtern') ?></button>
+    <a class="btn btn-ghost" href="<?= pc_url('admin/' . $type) ?>"><?= pc_t('Zurücksetzen') ?></a>
+    <a class="btn btn-primary" style="margin-left:auto" href="<?= pc_url('admin/' . $type . '/neu') ?>"><?= pc_e(pc_t('+ :label anlegen', [':label' => pc_t($config['label'])])) ?></a>
 </form>
 
-<p class="result-count"><?= (int) $result['total'] ?> Einträge · Seite <?= (int) $result['page'] ?>/<?= (int) $result['pages'] ?></p>
+<p class="result-count"><?= pc_e(pc_t(':n Einträge · Seite :p/:q', [':n' => (int) $result['total'], ':p' => (int) $result['page'], ':q' => (int) $result['pages']])) ?></p>
 
 <?php if ($result['items'] === []): ?>
-    <div class="empty-state"><h2>Keine Einträge</h2><p>Lege den ersten Eintrag an.</p></div>
+    <div class="empty-state"><h2><?= pc_t('Keine Einträge') ?></h2><p><?= pc_t('Lege den ersten Eintrag an.') ?></p></div>
 <?php else: ?>
     <div class="table-wrap">
         <table class="admin-table">
             <thead>
             <tr>
-                <th><?= pc_e($type === 'person' || $type === 'organisation' ? 'Name' : 'Titel') ?></th>
-                <th>Details</th>
-                <th>Status</th>
-                <th>Letzte Änderung</th>
-                <th class="col-actions">Aktionen</th>
+                <th><?= pc_e(pc_t($type === 'person' || $type === 'organisation' ? 'Name' : 'Titel')) ?></th>
+                <th><?= pc_t('Details') ?></th>
+                <th><?= pc_t('Status') ?></th>
+                <th><?= pc_t('Letzte Änderung') ?></th>
+                <th class="col-actions"><?= pc_t('Aktionen') ?></th>
             </tr>
             </thead>
             <tbody>
@@ -91,14 +91,14 @@ $baseQuery = array_filter([
                     <td><span class="badge badge-status <?= pc_e(pc_status_class($row['review_status'])) ?>"><?= pc_e(pc_status_label($row['review_status'])) ?></span></td>
                     <td><?= pc_e(pc_format_datetime($row['updated_at'])) ?></td>
                     <td class="col-actions">
-                        <a class="btn btn-ghost btn-small" href="<?= pc_url('admin/' . $type . '/' . (int) $row['id']) ?>">Bearbeiten</a>
+                        <a class="btn btn-ghost btn-small" href="<?= pc_url('admin/' . $type . '/' . (int) $row['id']) ?>"><?= pc_t('Bearbeiten') ?></a>
                         <?php if ($row['review_status'] === 'published'): ?>
-                            <a class="btn btn-ghost btn-small" href="<?= pc_url(($type === 'person' ? 'person/' : ($type === 'organisation' ? 'organisation/' : 'aktivitaet/')) . rawurlencode($row['slug'])) ?>" target="_blank">Öffentlich</a>
+                            <a class="btn btn-ghost btn-small" href="<?= pc_url(($type === 'person' ? 'person/' : ($type === 'organisation' ? 'organisation/' : 'aktivitaet/')) . rawurlencode($row['slug'])) ?>" target="_blank"><?= pc_t('Öffentlich') ?></a>
                         <?php endif; ?>
                         <?php if ($canManage): ?>
-                            <form method="post" action="<?= pc_url('admin/' . $type . '/' . (int) $row['id'] . '/loeschen') ?>" class="inline-form" data-confirm="„<?= pc_e($row[$config['title_col']]) ?>“ wirklich löschen? Das kann nicht zurückgenommen werden.">
+                            <form method="post" action="<?= pc_url('admin/' . $type . '/' . (int) $row['id'] . '/loeschen') ?>" class="inline-form" data-confirm="<?= pc_e(pc_t('„:title“ wirklich löschen? Das kann nicht zurückgenommen werden.', [':title' => $row[$config['title_col']]])) ?>">
                                 <?= pc_csrf_field() ?>
-                                <button type="submit" class="btn btn-danger btn-small">Löschen</button>
+                                <button type="submit" class="btn btn-danger btn-small"><?= pc_t('Löschen') ?></button>
                             </form>
                         <?php endif; ?>
                     </td>

@@ -51,6 +51,7 @@ unset($pcConfig);
 require_once __DIR__ . '/Support.php';
 
 PC\Session::start();
+PC\I18n::init();
 
 if (!headers_sent()) {
     header('X-Content-Type-Options: nosniff');

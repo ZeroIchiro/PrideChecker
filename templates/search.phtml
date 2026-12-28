@@ -8,22 +8,22 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['catego
 ?>
 <section class="page-head">
     <div class="container">
-        <h1>Suche</h1>
-        <p class="lead">Durchsuche freigegebene Personen, Organisationen und Aktivitäten. Unveröffentlichte Inhalte werden niemals angezeigt.</p>
+        <h1><?= pc_t('Suche') ?></h1>
+        <p class="lead"><?= pc_e(pc_t('Durchsuche freigegebene Personen, Organisationen und Aktivitäten. Unveröffentlichte Inhalte werden niemals angezeigt.')) ?></p>
 
         <form class="filter-bar search-form" action="<?= pc_url('suche') ?>" method="get">
             <label class="visually-hidden" for="s-q">Suchbegriff</label>
-            <input type="search" id="s-q" name="q" placeholder="Suchbegriff …" value="<?= pc_e($query['q']) ?>" data-pc-suggest autocomplete="off">
+            <input type="search" id="s-q" name="q" placeholder="<?= pc_e(pc_t('Suchbegriff …')) ?>" value="<?= pc_e($query['q']) ?>" data-pc-suggest autocomplete="off">
             <label class="visually-hidden" for="s-type">Bereich</label>
             <select id="s-type" name="typ">
-                <option value="">Alles</option>
-                <option value="person"<?= $query['type'] === 'person' ? ' selected' : '' ?>>Personen</option>
-                <option value="organisation"<?= $query['type'] === 'organisation' ? ' selected' : '' ?>>Organisationen</option>
-                <option value="activity"<?= $query['type'] === 'activity' ? ' selected' : '' ?>>Aktivitäten</option>
+                <option value=""><?= pc_t('Alles') ?></option>
+                <option value="person"<?= $query['type'] === 'person' ? ' selected' : '' ?>><?= pc_t('Personen') ?></option>
+                <option value="organisation"<?= $query['type'] === 'organisation' ? ' selected' : '' ?>><?= pc_t('Organisationen') ?></option>
+                <option value="activity"<?= $query['type'] === 'activity' ? ' selected' : '' ?>><?= pc_t('Aktivitäten') ?></option>
             </select>
             <label class="visually-hidden" for="s-category">Aktivitätsart</label>
             <select id="s-category" name="kategorie">
-                <option value="">Alle Aktivitätsarten</option>
+                <option value=""><?= pc_t('Alle Aktivitätsarten') ?></option>
                 <?php foreach (['statement', 'political_engagement', 'funding', 'org_support', 'campaign', 'other'] as $cat): ?>
                     <option value="<?= pc_e($cat) ?>"<?= $query['category'] === $cat ? ' selected' : '' ?>><?= pc_e(pc_category_label($cat)) ?></option>
                 <?php endforeach; ?>
@@ -32,7 +32,7 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['catego
             <input type="date" id="s-from" name="von" value="<?= pc_e($query['from']) ?>">
             <label class="visually-hidden" for="s-to">Bis</label>
             <input type="date" id="s-to" name="bis" value="<?= pc_e($query['to']) ?>">
-            <button type="submit" class="btn btn-primary">Suchen</button>
+            <button type="submit" class="btn btn-primary"><?= pc_t('Suchen') ?></button>
         </form>
     </div>
 </section>
@@ -41,16 +41,16 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['catego
     <div class="container">
         <?php if (!$hasQuery): ?>
             <div class="empty-state">
-                <h2>Wonach suchst du?</h2>
-                <p>Gib oben einen Suchbegriff ein oder nutze die Filter. Die Suche findet Namen, Künstlernamen, Organisationen, Aktivitäten und Branchen.</p>
+                <h2><?= pc_t('Wonach suchst du?') ?></h2>
+                <p><?= pc_e(pc_t('search.noquery.text')) ?></p>
             </div>
         <?php else: ?>
             <?php $printed = false; ?>
 
             <?php if (!empty($results['person'])): $r = $results['person']; $printed = true; ?>
-                <h2 class="result-heading">Personen <span class="muted">(<?= (int) $r['total'] ?>)</span></h2>
+                <h2 class="result-heading"><?= pc_t('Personen') ?> <span class="muted">(<?= (int) $r['total'] ?>)</span></h2>
                 <?php if ($r['items'] === []): ?>
-                    <p class="muted">Keine Treffer.</p>
+                    <p class="muted"><?= pc_t('Keine Treffer.') ?></p>
                 <?php else: ?>
                     <div class="person-grid compact">
                         <?php foreach ($r['items'] as $p): ?>
@@ -66,9 +66,9 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['catego
             <?php endif; ?>
 
             <?php if (!empty($results['organisation'])): $r = $results['organisation']; $printed = true; ?>
-                <h2 class="result-heading">Organisationen <span class="muted">(<?= (int) $r['total'] ?>)</span></h2>
+                <h2 class="result-heading"><?= pc_t('Organisationen') ?> <span class="muted">(<?= (int) $r['total'] ?>)</span></h2>
                 <?php if ($r['items'] === []): ?>
-                    <p class="muted">Keine Treffer.</p>
+                    <p class="muted"><?= pc_t('Keine Treffer.') ?></p>
                 <?php else: ?>
                     <div class="org-grid compact">
                         <?php foreach ($r['items'] as $o): ?>
@@ -82,9 +82,9 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['catego
             <?php endif; ?>
 
             <?php if (!empty($results['activity'])): $r = $results['activity']; $printed = true; ?>
-                <h2 class="result-heading">Aktivitäten <span class="muted">(<?= (int) $r['total'] ?>)</span></h2>
+                <h2 class="result-heading"><?= pc_t('Aktivitäten') ?> <span class="muted">(<?= (int) $r['total'] ?>)</span></h2>
                 <?php if ($r['items'] === []): ?>
-                    <p class="muted">Keine Treffer.</p>
+                    <p class="muted"><?= pc_t('Keine Treffer.') ?></p>
                 <?php else: ?>
                     <div class="activity-list">
                         <?php foreach ($r['items'] as $a): ?>
@@ -109,8 +109,8 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['catego
                 && (empty($results['activity']) || $results['activity']['items'] === [])
             )): ?>
                 <div class="empty-state">
-                    <h2>Keine Treffer</h2>
-                    <p>Es gibt keine freigegebenen Einträge zu dieser Suche. Vorschlag: Suchbegriff kürzen oder Filter lösen.</p>
+                    <h2><?= pc_t('Keine Treffer') ?></h2>
+                    <p><?= pc_e(pc_t('search.notfound.text')) ?></p>
                 </div>
             <?php endif; ?>
         <?php endif; ?>
