@@ -44,6 +44,9 @@ $renderPicker = static function (string $lookupType, string $name, array $select
         <div class="form-main">
 
             <?php foreach ($config['fields'] as $key => $field): ?>
+                <?php if (!empty($field['manual'])): ?>
+                    <?php continue; // wird im typspezifischen Block gerendert (z. B. Titel + Sprache in einer Zeile) ?>
+                <?php endif; ?>
                 <?php if ($field['type'] === 'multi_field'): ?>
                     <?php continue; ?>
                 <?php endif; ?>
