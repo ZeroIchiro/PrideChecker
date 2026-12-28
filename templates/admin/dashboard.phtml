@@ -1,6 +1,6 @@
 <?php
 /** PrideChecker — Admin-Dashboard.
- * Variablen: $stats, $warnings, $stale, $recentSubmissions, $submissionCounts */
+ * Variablen: $stats, $stale, $recentSubmissions, $submissionCounts */
 ?>
 <h1><?= pc_t('Übersicht') ?></h1>
 
@@ -28,18 +28,6 @@
     </a>
 </div>
 
-<?php if ($warnings !== []): ?>
-    <section class="admin-block warn-block">
-        <h2><?= pc_t('Plausibilitätsprüfung') ?></h2>
-        <p class="muted"><?= pc_e(pc_t('admin.warn.text')) ?></p>
-        <ul class="admin-links">
-            <?php foreach ($warnings as $w): ?>
-                <li><a href="<?= pc_url('admin/activity/' . (int) $w['id']) ?>"><?= pc_e($w['title']) ?></a></li>
-            <?php endforeach; ?>
-        </ul>
-    </section>
-<?php endif; ?>
-
 <?php if ($stale !== []): ?>
     <section class="admin-block">
         <h2><?= pc_t('Freigegeben, aber seitdem bearbeitet') ?></h2>
@@ -49,7 +37,7 @@
             <tbody>
             <?php foreach ($stale as $row): ?>
                 <tr>
-                    <td><?= pc_e(pc_t(['person' => 'Person', 'organisation' => 'Organisation', 'activity' => 'Aktivität'][$row['kind']] ?? $row['kind'])) ?></td>
+                    <td><?= pc_e(pc_t(['person' => 'Person', 'werk' => 'Werk'][$row['kind']] ?? $row['kind'])) ?></td>
                     <td><a href="<?= pc_url('admin/' . $row['kind'] . '/' . (int) $row['id']) ?>"><?= pc_e($row['title']) ?></a></td>
                     <td><?= pc_e(pc_format_datetime($row['updated_at'])) ?></td>
                     <td><?= $row['last_reviewed_at'] !== null ? pc_e(pc_format_date($row['last_reviewed_at'])) : '—' ?></td>

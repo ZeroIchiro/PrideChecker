@@ -91,16 +91,14 @@ def main():
         "DELETE FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E%' OR sender_name='E2E Bot'",
         "DELETE FROM pridechecker.pc_login_attempts WHERE username LIKE 'e2e%'",
         "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%'",
-        "DELETE FROM pridechecker.pc_organisations WHERE name LIKE 'E2E%'",
-        "DELETE FROM pridechecker.pc_activities WHERE title LIKE 'E2E%'",
-        "DELETE FROM pridechecker.pc_sources WHERE title LIKE 'E2E%'",
+        "DELETE FROM pridechecker.pc_works WHERE title LIKE 'E2E%'",
     ]:
         sql(c)
 
     browser = Client()
 
     print("— Öffentliche Seiten —")
-    for path in ["/", "/datenbank", "/organisationen", "/methodik", "/ueber-uns",
+    for path in ["/", "/datenbank", "/werke", "/methodik", "/ueber-uns",
                  "/suche", "/hinweis-einreichen", "/korrektur-melden",
                  "/datenschutz", "/impressum", "/robots.txt"]:
         code, _, _ = browser.get(path)
@@ -136,18 +134,25 @@ def main():
     m_action = re.search(r'<form method="post" action="([^"]+)" class="admin-form">', formHtml)
     check("Anlegen-Formular postet nicht auf /neu", m_action is not None and not m_action.group(1).endswith("/neu"),
           f"(action={m_action.group(1) if m_action else '?'})")
+    check("Quellen-Editor im Personen-Formular", "Quelle hinzufügen" in formHtml and "source_class[]" in formHtml)
     xss_name = "E2E-Test <script>alert(1)</script>"
     code, url, body = browser.post(m_action.group(1) if m_action else "/admin/person", {
         "pc_csrf": token, "name": xss_name,
         "stage_name": "E2E Alias", "description": "E2E-Testbeschreibung der Person.",
         "works": "Testwerk A\nTestwerk B", "image_url": "",
         "public_note": "", "internal_note": "",
-        "field_ids[]": "1", "pc_org_picker": "", "stance": "pro",
+        "field_ids[]": "1", "stance": "pro",
+        "source_class[]": "primary", "source_title[]": "E2E-Testquelle",
+        "source_url[]": "https://example.org/e2e", "source_publisher[]": "Test Verlag",
+        "source_published_at[]": "2026-01-15", "source_archive_url[]": "",
     })
     person_url = url
     m = re.search(r"/admin/person/(\d+)$", url)
     person_id = m.group(1) if m else None
     check("Person angelegt (Redirect in Bearbeitungsansicht)", person_id is not None, f"(url {url})")
+
+    count, _ = sql(f"SELECT COUNT(*) FROM pridechecker.pc_sources WHERE person_id={person_id} AND source_class='primary'")
+    check("Quelle direkt an Person gespeichert (Primär)", count == "1", f"(got {count})")
 
     code, _, body = browser.get(f"/admin/person/{person_id}")
     check("Entwurf: Button „Zur Prüfung einreichen“ vorhanden", "Zur Prüfung einreichen" in body)
@@ -164,12 +169,37 @@ def main():
     code, url, _ = browser.post("/admin/person", {
         "pc_csrf": browser.csrf_from(browser.get("/admin/person/neu")[2]),
         "name": "E2E Müller-Lüdenscheidt", "description": "Umlaut-Slug-Test.",
-        "field_ids[]": "", "pc_org_picker": "", "stance": "pro",
+        "field_ids[]": "", "stance": "pro",
+        "source_class[]": "secondary", "source_title[]": "E2E-Sekundärquelle",
+        "source_url[]": "https://example.org/e2e-press", "source_publisher[]": "",
+        "source_published_at[]": "", "source_archive_url[]": "https://archive.example/e2e",
     })
     m = re.search(r"/admin/person/(\d+)$", url)
     umlaut_id = m.group(1)
     slug, _ = sql(f"SELECT slug FROM pridechecker.pc_persons WHERE id={umlaut_id}")
     check("Umlaut-Slug korrekt", slug == "e2e-mueller-luedenscheidt", f"(slug={slug!r})")
+
+    # javascript:-URL in Quellen-Zeile muss abgelehnt werden
+    code, _, body = browser.post("/admin/person", {
+        "pc_csrf": browser.csrf_from(browser.get("/admin/person/neu")[2]),
+        "name": "E2E Bad URL", "description": "Soll an der Quellen-URL scheitern.",
+        "field_ids[]": "", "stance": "anti",
+        "source_class[]": "primary", "source_title[]": "E2E Bad URL",
+        "source_url[]": "javascript:alert(1)", "source_publisher[]": "",
+        "source_published_at[]": "", "source_archive_url[]": "",
+    })
+    check("javascript:-URL abgelehnt", "gültige Quellen-URL" in body, "(keine Validierungsfehlermeldung)")
+
+    # Belegpflicht: Person ohne Quelle darf nicht freigegeben werden
+    code, url, _ = browser.post("/admin/person", {
+        "pc_csrf": browser.csrf_from(browser.get("/admin/person/neu")[2]),
+        "name": "E2E ohne Quelle", "description": "Ohne Beleg unfreigebbar.",
+        "field_ids[]": "", "stance": "anti",
+    })
+    orphan_id = re.search(r"/admin/person/(\d+)$", url).group(1)
+    code, _, _ = browser.post(f"/admin/person/{orphan_id}/status", {"pc_csrf": browser.csrf_from(browser.get(f"/admin/person/{orphan_id}")[2]), "ziel": "in_review", "notiz": ""})
+    code, _, body = browser.post(f"/admin/person/{orphan_id}/status", {"pc_csrf": browser.csrf_from(browser.get(f"/admin/person/{orphan_id}")[2]), "ziel": "published", "notiz": ""})
+    check("Freigabe ohne Quelle blockiert", "Freigabe blockiert" in body)
 
     # XSS-Escaping nach Freigabe
     sql(f"UPDATE pridechecker.pc_persons SET review_status='published', last_reviewed_at=NOW() WHERE id={person_id}")
@@ -177,76 +207,40 @@ def main():
     check("Freigegebene Person öffentlich sichtbar", code == 200 and "E2E-Test" in body)
     check("XSS escaped (kein rohes <script>)", "<script>alert(1)" not in body and "&lt;script&gt;" in body)
     check("Haltungs-Badge Pro (grün) sichtbar", "badge-stance-pro" in body and ">Pro</span>" in body)
+    check("Quelle am Profil (Primärquelle)", "E2E-Testquelle" in body and "Primärquelle" in body)
 
-    print("\n— CRUD: Quelle + Aktivität + Workflow —")
-    # Quelle anlegen
-    code, url, _ = browser.post("/admin/source", {
-        "pc_csrf": browser.csrf_from(browser.get("/admin/source/neu")[2]),
-        "title": "E2E-Testquelle", "url": "https://example.org/e2e",
-        "publisher": "Test Verlag", "author": "", "published_at": "2026-01-15",
-        "retrieved_at": "2026-12-28", "archive_url": "", "source_type": "press",
+    print("\n— CRUD: Werk + Verknüpfung —")
+    code, _, formHtml = browser.get("/admin/werk/neu")
+    check("Werk-Formular mit Beteiligten-Picker", "pc_werk_picker" in formHtml)
+    token = browser.csrf_from(formHtml)
+    m_action = re.search(r'<form method="post" action="([^"]+)" class="admin-form">', formHtml)
+    code, url, _ = browser.post(m_action.group(1) if m_action else "/admin/werk", {
+        "pc_csrf": token, "title": "E2E-Werk", "stance": "pro", "year": "2020",
+        "description": "E2E-Testwerk mit explizit queerer Geschichte.",
+        "public_note": "", "internal_note": "",
+        "field_ids[]": "", "person_ids[]": person_id, "werk_roles[]": "Autorin",
     })
-    source_id = re.search(r"/admin/source/(\d+)$", url).group(1)
-    check("Quelle angelegt", source_id is not None)
+    m = re.search(r"/admin/werk/(\d+)$", url)
+    werk_id = m.group(1) if m else None
+    check("Werk angelegt (Redirect in Bearbeitungsansicht)", werk_id is not None, f"(url {url})")
 
-    # URL-Validierung: javascript: muss abgelehnt werden
-    code, _, body = browser.post("/admin/source", {
-        "pc_csrf": browser.csrf_from(browser.get("/admin/source/neu")[2]),
-        "title": "E2E Bad URL", "url": "javascript:alert(1)", "source_type": "other",
-    })
-    check("javascript:-URL abgelehnt", "absolute URL" in body, "(keine Validierungsfehlermeldung)")
+    count, _ = sql(f"SELECT COUNT(*) FROM pridechecker.pc_work_persons WHERE werk_id={werk_id} AND role='Autorin'")
+    check("Werk ↔ Person mit Rolle verknüpft", count == "1", f"(got {count})")
 
-    # Aktivität funding OHNE Quelle → Freigabe muss blockiert werden
-    code, url, _ = browser.post("/admin/activity", {
-        "pc_csrf": browser.csrf_from(browser.get("/admin/activity/neu")[2]),
-        "title": "E2E-Finanzierung", "category": "funding", "event_date": "2026-03-01",
-        "description": "Unterstützung laut Beleg.", "context": "",
-        "person_ids[]": person_id, "organisation_ids[]": "", "source_ids[]": "",
-        "public_note": "", "internal_note": "", "stance": "anti",
-    })
-    activity_id = re.search(r"/admin/activity/(\d+)$", url).group(1)
-    check("Aktivität angelegt", activity_id is not None)
+    # Werk veröffentlichen und öffentlich prüfen
+    code, _, _ = browser.post(f"/admin/werk/{werk_id}/status", {"pc_csrf": browser.csrf_from(browser.get(f"/admin/werk/{werk_id}")[2]), "ziel": "in_review", "notiz": ""})
+    code, _, body = browser.post(f"/admin/werk/{werk_id}/status", {"pc_csrf": browser.csrf_from(browser.get(f"/admin/werk/{werk_id}")[2]), "ziel": "published", "notiz": ""})
+    code, _, body = browser.get(f"/admin/werk/{werk_id}")
+    check("Werk freigegeben (Workflow)", pc_status_is(body, "Freigegeben"))
+    slug, _ = sql(f"SELECT slug FROM pridechecker.pc_works WHERE id={werk_id}")
+    code, _, body = browser.get(f"/werk/{slug}")
+    check("Werk öffentlich sichtbar", code == 200 and "E2E-Werk" in body)
+    check("Haltungs-Badge Pro am Werk", "badge-stance-pro" in body)
+    check("Werk verlinkt Person mit Rolle", "/person/e2e-test-script-alert-1-script" in body and "Autorin" in body)
 
-    # Quelle freigeben (Workflow: draft → in_review → published)
-    code, _, _ = browser.post(f"/admin/source/{source_id}/status", {"pc_csrf": browser.csrf_from(browser.get(f"/admin/source/{source_id}")[2]), "ziel": "in_review", "notiz": ""})
-    code, _, _ = browser.post(f"/admin/source/{source_id}/status", {"pc_csrf": browser.csrf_from(browser.get(f"/admin/source/{source_id}")[2]), "ziel": "published", "notiz": ""})
-    check("Quelle freigegeben (Workflow)", pc_status_is(browser.get(f"/admin/source/{source_id}")[2], "Freigegeben"))
-
-    # Workflow: draft → in_review, dann Freigabe ohne Quelle → blockiert
-    code, _, body = browser.get(f"/admin/activity/{activity_id}")
-    token = browser.csrf_from(body)
-    code, _, body = browser.post(f"/admin/activity/{activity_id}/status", {"pc_csrf": token, "ziel": "in_review", "notiz": ""})
-    check("Entwurf → In Prüfung erfolgreich", pc_status_is(browser.get(f"/admin/activity/{activity_id}")[2], "In Prüfung"))
-
-    code, _, body = browser.get(f"/admin/activity/{activity_id}")
-    token = browser.csrf_from(body)
-    code, _, body = browser.post(f"/admin/activity/{activity_id}/status", {"pc_csrf": token, "ziel": "published", "notiz": ""})
-    check("Freigabe ohne Quelle blockiert", "Freigabe blockiert" in body)
-
-    # Quelle verknüpfen (Update) und erneut freigeben
-    code, _, body = browser.post(f"/admin/activity/{activity_id}", {
-        "pc_csrf": browser.csrf_from(browser.get(f"/admin/activity/{activity_id}")[2]),
-        "title": "E2E-Finanzierung", "category": "funding", "event_date": "2026-03-01",
-        "description": "Unterstützung laut Beleg.", "context": "Kontext",
-        "person_ids[]": person_id, "source_ids[]": source_id,
-        "public_note": "", "internal_note": "", "stance": "anti",
-    })
-    code, _, body = browser.get(f"/admin/activity/{activity_id}")
-    token = browser.csrf_from(body)
-    code, _, body = browser.post(f"/admin/activity/{activity_id}/status", {"pc_csrf": token, "ziel": "published", "notiz": ""})
-    code, _, body = browser.get(f"/admin/activity/{activity_id}")
-    check("Freigabe mit Quelle erfolgreich", pc_status_is(body, "Freigegeben"))
-    slug, _ = sql(f"SELECT slug FROM pridechecker.pc_activities WHERE id={activity_id}")
-    code, _, body = browser.get(f"/aktivitaet/{slug}")
-    check("Aktivität öffentlich sichtbar", code == 200 and "E2E-Finanzierung" in body)
-    check("Haltungs-Badge Anti (rot) sichtbar", "badge-stance-anti" in body)
-    check("Quelle auf Aktivitätsseite", "E2E-Testquelle" in body)
-    check("Aktivität verlinkt Person", "/person/e2e-test-script-alert-1-script" in body)
-
-    # Person verlinkt Aktivität + Quelle
+    # Person listet verknüpftes Werk
     code, _, body = browser.get("/person/e2e-test-script-alert-1-script")
-    check("Person listet Aktivität", "E2E-Finanzierung" in body)
-    check("Person listet Quelle", "E2E-Testquelle" in body)
+    check("Person listet verknüpftes Werk", "E2E-Werk" in body)
 
     print("\n— Suche —")
     code, _, body = browser.get("/api/search?q=E2E&typ=person")
@@ -265,8 +259,14 @@ def main():
     code, _, body = browser.get("/datenbank?haltung=anti")
     check("Liste Filter haltung=anti ohne Treffer", "E2E-Test" not in body)
 
-    code, _, body = browser.get("/suche?q=E2E-Finanzierung&typ=activity")
-    check("Suchseite findet Aktivität", 'aktivitaet/e2e-finanzierung' in body)
+    code, _, body = browser.get("/api/search?q=E2E-Werk&typ=werk&haltung=pro")
+    check("Such-API findet Werk (Filter haltung=pro)", json.loads(body)["total"] == 1)
+    code, _, body = browser.get("/suche?q=E2E-Werk&typ=werk")
+    check("Suchseite findet Werk", f"werk/{slug}" in body)
+    code, _, body = browser.get("/werke?haltung=pro")
+    check("Werkliste Filter haltung=pro", "E2E-Werk" in body)
+    code, _, body = browser.get("/werke?haltung=anti")
+    check("Werkliste Filter haltung=anti ohne Treffer", "E2E-Werk" not in body)
 
     print("\n— Formulare: Hinweis/Korrektur + Spamschutz —")
     code, _, body = browser.get("/hinweis-einreichen")
@@ -369,9 +369,7 @@ def main():
         "DELETE FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E%' OR sender_name='E2E Bot'",
         "DELETE FROM pridechecker.pc_login_attempts WHERE username LIKE 'e2e%' OR username='falsch'",
         "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%'",
-        "DELETE FROM pridechecker.pc_organisations WHERE name LIKE 'E2E%'",
-        "DELETE FROM pridechecker.pc_activities WHERE title LIKE 'E2E%'",
-        "DELETE FROM pridechecker.pc_sources WHERE title LIKE 'E2E%'",
+        "DELETE FROM pridechecker.pc_works WHERE title LIKE 'E2E%'",
     ]
     for c in cleanup:
         sql(c)

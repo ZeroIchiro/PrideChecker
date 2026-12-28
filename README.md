@@ -19,24 +19,23 @@ verbreitet und keine automatischen Einstufungen vorgenommen.
 - **Zweisprachig (de/en):** Umschalter im Seitenkopf, `?lang=en` setzt die Wahl
   in der Session, ohne Parameter wird `Accept-Language` ausgewertet; Deutsch
   ist Fallback. Kataloge: `languages/de.php` (Fließtexte) und `languages/en.php`.
-  Inhalte (Personen/Organisationen/Aktivitäten) bleiben in der erfassten Sprache.
+  Inhalte (Personen/Werke) bleiben in der erfassten Sprache.
 
 ## Datentypen
 
 | Datentyp | Tabelle | Zweck |
 |---|---|---|
 | Personen | `pc_persons` | Autor:innen, Musiker:innen, Schauspiel, Regie, … |
-| Organisationen | `pc_organisations` | Eigenständige Datensätze mit Webseite + Bereichen |
-| Aktivitäten | `pc_activities` | Aussagen, Engagement, Finanzierung, Kampagnen |
-| Quellen | `pc_sources` | Belege mit Primär-/Sekundär-Kennzeichnung und Archiv-URL |
+| Werke | `pc_works` | Serien, Filme, Bücher, Musik u. a. — mit Medienart, Jahr und Beteiligten (Rolle) |
+| Quellen | `pc_sources` | Direkt dem Personen-Profil zugeordnet: Primär-/Sekundär-Belege mit Archiv-URL |
 
 Jeder Eintrag trägt eine **Haltung** (Pro/Anti, grün/rot markiert): „Anti"
 dokumentiert Aussagen und Handlungen gegen LGBTQ+-Rechte, „Pro" dokumentiert
 öffentlich bekundete Unterstützung — so werden langfristig beide Richtungen
 erfasst, filterbar in Listen, Suche und API.
 
-Alle Beziehungen (Person↔Aktivität, Organisation↔Aktivität, Aktivität↔Quelle,
-Person↔Organisation) laufen über Pivot-Tabellen mit Fremdschlüsseln —
+Alle Beziehungen (Person↔Bereiche, Werk↔Bereiche, Werk↔Person mit Rolle)
+laufen über Pivot-Tabellen mit Fremdschlüsseln —
 doppelte oder ungültige Zuordnungen sind technisch ausgeschlossen.
 
 ## Redaktioneller Workflow
@@ -79,7 +78,7 @@ Details: [`docs/INSTALL.md`](docs/INSTALL.md).
 python3 tests/e2e_test.py http://localhost/pridechecker
 ```
 
-Die Suite deckt 65 Prüfpunkte ab (öffentliche Seiten, Login/CSRF, CRUD,
+Die Suite deckt 68 Prüfpunkte ab (öffentliche Seiten, Login/CSRF, CRUD,
 Workflow-Regeln, Suche, Spamschutz, XSS-Escaping, Sprachumschalter) und räumt
 ihre Testdaten selbst wieder auf. Manuelle Prüfschritte: [`docs/TESTANLEITUNG.md`](docs/TESTANLEITUNG.md).
 

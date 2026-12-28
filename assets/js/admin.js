@@ -1,5 +1,6 @@
 /* PrideChecker — Admin: Verknüpfungsfelder (AJAX-Token-Picker),
-   Organisations-Verbindungen (Art + Anmerkung), Lösch-Bestätigungen. */
+   Werk-Beteiligte (Person + Rolle), Quellen-Zeilen (Personen-Formular),
+   Lösch-Bestätigungen. */
 (function () {
     'use strict';
 
@@ -37,30 +38,23 @@
         return chip;
     }
 
-    function kindOptionsHtml() {
-        var tpl = document.getElementById('pc-org-kind-options');
-        if (tpl) { return tpl.innerHTML; }
-        return '<option value="other" selected>Sonstige Verbindung</option>';
-    }
-
-    function buildOrgRow(id, label) {
+    /* Zeile für eine Werk-Beteiligung: Person + freie Rollenangabe. */
+    function buildWerkPersonRow(id, label) {
         var row = document.createElement('div');
         row.className = 'org-link-row';
         row.innerHTML =
             '<span class="org-link-name">' + escapeHtml(label) +
-            '<input type="hidden" name="org_ids[]" value="' + id + '">' +
-            '<button type="button" class="chip-x" aria-label="Verbindung entfernen">×</button></span>' +
-            '<select name="org_kind[]" aria-label="Art der Verbindung">' +
-            kindOptionsHtml() +
-            '</select>' +
-            '<input type="text" name="org_note[]" maxlength="255" placeholder="Anmerkung (optional)">';
+            '<input type="hidden" name="person_ids[]" value="' + id + '">' +
+            '<button type="button" class="chip-x" aria-label="' + escapeHtml(removeLabel) + '">×</button></span>' +
+            '<input type="text" name="werk_roles[]" maxlength="120" placeholder="' +
+            escapeHtml(document.body.getAttribute('data-pc-role-label') || 'Rolle (z. B. Autorin)') + '">';
         return row;
     }
 
     Array.prototype.forEach.call(document.querySelectorAll('.pc-picker'), function (picker) {
         var type = picker.getAttribute('data-pc-picker');
         var name = picker.getAttribute('data-name') || '';
-        var isOrgPicker = name === 'pc_org_picker';
+        var isWerkPersonPicker = name === 'pc_werk_picker';
         var chips = picker.querySelector('.pc-picker-chips');
         var input = picker.querySelector('.pc-picker-input');
         var results = picker.querySelector('.pc-picker-results');
@@ -71,15 +65,15 @@
         function close() { results.hidden = true; results.innerHTML = ''; }
 
         function addItem(id, label) {
-            if (isOrgPicker) {
-                var rows = document.querySelector('[data-org-rows]');
+            if (isWerkPersonPicker) {
+                var rows = document.querySelector('[data-wp-rows]');
                 if (rows) {
                     // Doppelte Zuordnung verhindern (UI-Ebene).
-                    var exists = rows.querySelector('input[name="org_ids[]"][value="' + id + '"]');
+                    var exists = rows.querySelector('input[name="person_ids[]"][value="' + id + '"]');
                     if (exists) { close(); return; }
-                    rows.appendChild(buildOrgRow(id, label));
-                    var sel = rows.querySelector('.org-link-row:last-child select');
-                    if (sel) { sel.value = 'other'; }
+                    rows.appendChild(buildWerkPersonRow(id, label));
+                    var role = rows.querySelector('.org-link-row:last-child input[type="text"]');
+                    if (role) { role.focus(); }
                 }
             } else if (chips) {
                 var existsChip = chips.querySelector('input[value="' + id + '"]');
@@ -142,13 +136,25 @@
         });
     });
 
-    // Entfernen von Organisations-Zeilen außerhalb des Pickers.
-    var orgRows = document.querySelector('[data-org-rows]');
-    if (orgRows) {
-        orgRows.addEventListener('click', function (event) {
+    // Entfernen von Beteiligten-/Quellen-Zeilen außerhalb der Picker.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wp-rows], [data-source-rows]'), function (container) {
+        container.addEventListener('click', function (event) {
             if (!event.target.classList.contains('chip-x')) { return; }
             var row = event.target.closest('.org-link-row');
             if (row) { row.remove(); }
+        });
+    });
+
+    // Quellen-Editor: neue leere Zeile aus dem Template klonen.
+    var addSource = document.querySelector('[data-add-source]');
+    if (addSource) {
+        addSource.addEventListener('click', function () {
+            var tpl = document.getElementById('pc-source-template');
+            var rows = document.querySelector('[data-source-rows]');
+            if (!tpl || !rows) { return; }
+            rows.appendChild(tpl.content.cloneNode(true));
+            var first = rows.querySelector('.org-link-row:last-child input[type="url"]');
+            if (first) { first.focus(); }
         });
     }
 })();

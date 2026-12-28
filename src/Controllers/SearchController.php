@@ -9,9 +9,10 @@ declare(strict_types=1);
 
 namespace PC\Controllers;
 
-use PC\Repositories\ActivityRepository;
 use PC\Repositories\FieldRepository;
+use PC\Repositories\PersonRepository;
 use PC\Repositories\SettingRepository;
+use PC\Repositories\WorkRepository;
 
 final class SearchController
 {
@@ -28,13 +29,10 @@ final class SearchController
             $type = $query['type'];
 
             $results['person'] = $type === null || $type === 'person'
-                ? \PC\Repositories\PersonRepository::publishedPage($query, $page, $perPage)
+                ? PersonRepository::publishedPage($query, $page, $perPage)
                 : null;
-            $results['organisation'] = $type === null || $type === 'organisation'
-                ? \PC\Repositories\OrganisationRepository::publishedPage($query, $page, $perPage)
-                : null;
-            $results['activity'] = $type === null || $type === 'activity'
-                ? ActivityRepository::searchPublished($query, $page, $perPage)
+            $results['werk'] = $type === null || $type === 'werk'
+                ? WorkRepository::publishedPage($query, $page, $perPage)
                 : null;
         }
 
@@ -60,18 +58,13 @@ final class SearchController
 
         switch ($type) {
             case 'person':
-                $response = \PC\Repositories\PersonRepository::publishedPage($query, $page, $perPage);
+                $response = PersonRepository::publishedPage($query, $page, $perPage);
                 $response['items'] = array_map(fn (array $p): array => $this->personItem($p), $response['items']);
                 break;
 
-            case 'organisation':
-                $response = \PC\Repositories\OrganisationRepository::publishedPage($query, $page, $perPage);
-                $response['items'] = array_map(fn (array $o): array => $this->orgItem($o), $response['items']);
-                break;
-
-            case 'activity':
-                $response = ActivityRepository::searchPublished($query, $page, $perPage);
-                $response['items'] = array_map(fn (array $a): array => $this->activityItem($a), $response['items']);
+            case 'werk':
+                $response = WorkRepository::publishedPage($query, $page, $perPage);
+                $response['items'] = array_map(fn (array $w): array => $this->werkItem($w), $response['items']);
                 break;
 
             default:
@@ -93,52 +86,33 @@ final class SearchController
             'subtitle' => $p['stage_name'] !== '' ? $p['stage_name'] : null,
             'text'     => pc_excerpt((string) ($p['description'] ?? ''), 140),
             'meta'     => $p['field_names'] ?? '',
-            'count'    => (int) ($p['activity_count'] ?? 0),
+            'count'    => (int) ($p['werk_count'] ?? 0),
         ];
     }
 
-    private function orgItem(array $o): array
+    private function werkItem(array $w): array
     {
         return [
-            'type'     => 'organisation',
-            'slug'     => $o['slug'],
-            'url'      => pc_url('organisation/' . rawurlencode($o['slug'])),
-            'title'    => $o['name'],
-            'stance'   => $o['stance'],
-            'subtitle' => null,
-            'text'     => pc_excerpt((string) ($o['description'] ?? ''), 140),
-            'meta'     => $o['field_names'] ?? '',
-        ];
-    }
-
-    private function activityItem(array $a): array
-    {
-        $names = array_filter([(string) ($a['person_names'] ?? ''), (string) ($a['org_names'] ?? '')]);
-        return [
-            'type'     => 'activity',
-            'slug'     => $a['slug'],
-            'url'      => pc_url('aktivitaet/' . rawurlencode($a['slug'])),
-            'title'    => $a['title'],
-            'stance'   => $a['stance'],
-            'subtitle' => \pc_category_label($a['category']),
-            'text'     => pc_excerpt((string) ($a['description'] ?? ''), 140),
-            'meta'     => implode(', ', $names),
-            'date'     => $a['event_date'],
-            'sources'  => (int) ($a['source_count'] ?? 0),
+            'type'     => 'werk',
+            'slug'     => $w['slug'],
+            'url'      => pc_url('werk/' . rawurlencode($w['slug'])),
+            'title'    => $w['title'],
+            'stance'   => $w['stance'],
+            'subtitle' => $w['year'] !== null ? (string) $w['year'] : null,
+            'text'     => pc_excerpt((string) ($w['description'] ?? ''), 140),
+            'meta'     => implode(', ', array_filter([
+                (string) ($w['field_names'] ?? ''),
+                (string) ($w['person_names'] ?? ''),
+            ])),
         ];
     }
 
     private function queryFromRequest(): array
     {
-        $allowedTypes = ['person', 'organisation', 'activity'];
+        $allowedTypes = ['person', 'werk'];
         $type = trim((string) ($_GET['typ'] ?? ($_GET['type'] ?? '')));
         if (!in_array($type, $allowedTypes, true)) {
             $type = '';
-        }
-
-        $category = trim((string) ($_GET['kategorie'] ?? ''));
-        if (!\PC\Repositories\ActivityRepository::isValidCategory($category)) {
-            $category = '';
         }
 
         $stance = trim((string) ($_GET['haltung'] ?? ''));
@@ -147,15 +121,10 @@ final class SearchController
         }
 
         return [
-            'q'        => trim((string) ($_GET['q'] ?? '')),
-            'type'     => $type !== '' ? $type : null,
-            'field'    => trim((string) ($_GET['feld'] ?? '')),
-            'stance'   => $stance,
-            'category' => $category,
-            'from'     => trim((string) ($_GET['von'] ?? '')),
-            'to'       => trim((string) ($_GET['bis'] ?? '')),
-            'org'      => trim((string) ($_GET['organisation'] ?? '')),
-            'person'   => trim((string) ($_GET['person'] ?? '')),
+            'q'      => trim((string) ($_GET['q'] ?? '')),
+            'type'   => $type !== '' ? $type : null,
+            'field'  => trim((string) ($_GET['feld'] ?? '')),
+            'stance' => $stance,
         ];
     }
 
@@ -166,7 +135,7 @@ final class SearchController
         if (mb_strlen($query['q']) >= $min) {
             return true;
         }
-        foreach (['field', 'stance', 'category', 'from', 'to', 'org', 'person'] as $key) {
+        foreach (['field', 'stance'] as $key) {
             if ($query[$key] !== '') {
                 return true;
             }

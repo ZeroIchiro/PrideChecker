@@ -117,11 +117,11 @@ def main():
         check("Config zeigt auf Test-DB", TEST_DB in newcfg)
         r = sql(f"SELECT COUNT(*) FROM {TEST_DB}.pc_users; "
                 f"SELECT COUNT(*) FROM {TEST_DB}.pc_fields; "
-                f"SELECT COUNT(*) FROM {TEST_DB}.pc_activities;")
+                f"SELECT COUNT(*) FROM {TEST_DB}.pc_works;")
         counts = [line for line in r.stdout.strip().splitlines()]
         check("Admin-Konto in Test-DB (1 Benutzer)", counts[:1] == ["1"], str(r.stdout))
-        check("Standard-Bereiche gesät (10)", counts[1:2] == ["10"], str(r.stdout))
-        check("Aktivitäten leer (0)", counts[2:3] == ["0"], str(r.stdout))
+        check("Standard-Bereiche gesät (12)", counts[1:2] == ["12"], str(r.stdout))
+        check("Werke leer (0)", counts[2:3] == ["0"], str(r.stdout))
         r = sql(f"SELECT COUNT(*) FROM {TEST_DB}.pc_settings WHERE name='site_name'")
         check("Einstellungen gesät", r.stdout.strip() == "1")
 

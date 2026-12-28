@@ -15,13 +15,12 @@ use PC\Admin\DashboardController;
 use PC\Admin\LookupController;
 use PC\Admin\SettingsController;
 use PC\Admin\SubmissionAdminController;
-use PC\Controllers\ActivityController;
 use PC\Controllers\HomeController;
-use PC\Controllers\OrganisationController;
 use PC\Controllers\PersonController;
 use PC\Controllers\SearchController;
 use PC\Controllers\StaticPageController;
 use PC\Controllers\SubmissionController;
+use PC\Controllers\WorkController;
 
 final class Routes
 {
@@ -30,14 +29,13 @@ final class Routes
     {
         return [
             // --- Öffentliche Seite ------------------------------------------------
-            ['GET',  '/',                     [HomeController::class, 'index'],       null],
-            ['GET',  '/datenbank',            [PersonController::class, 'index'],     null],
-            ['GET',  '/person/{slug}',        [PersonController::class, 'show'],      null],
-            ['GET',  '/organisationen',       [OrganisationController::class, 'index'], null],
-            ['GET',  '/organisation/{slug}',  [OrganisationController::class, 'show'], null],
-            ['GET',  '/aktivitaet/{slug}',    [ActivityController::class, 'show'],    null],
-            ['GET',  '/suche',                [SearchController::class, 'page'],      null],
-            ['GET',  '/api/search',           [SearchController::class, 'api'],       null],
+            ['GET',  '/',                     [HomeController::class, 'index'],   null],
+            ['GET',  '/datenbank',            [PersonController::class, 'index'], null],
+            ['GET',  '/person/{slug}',        [PersonController::class, 'show'],  null],
+            ['GET',  '/werke',                [WorkController::class, 'index'],   null],
+            ['GET',  '/werk/{slug}',          [WorkController::class, 'show'],    null],
+            ['GET',  '/suche',                [SearchController::class, 'page'],  null],
+            ['GET',  '/api/search',           [SearchController::class, 'api'],   null],
             ['GET',  '/methodik',             [StaticPageController::class, 'methodik'], null],
             ['GET',  '/ueber-uns',            [StaticPageController::class, 'about'], null],
             ['GET',  '/datenschutz',          [StaticPageController::class, 'privacy'], null],
@@ -61,11 +59,11 @@ final class Routes
             ['POST', '/admin/updates/check',      [SettingsController::class, 'runCheck'], 'auth'],
             ['GET',  '/admin/api/lookup',         [LookupController::class, 'search'], 'auth'],
 
-            ['GET',  '/admin/{type}',             [CrudController::class, 'index'],  'auth'],
-            ['GET',  '/admin/{type}/neu',         [CrudController::class, 'form'],   'auth'],
-            ['POST', '/admin/{type}',             [Admin\CrudController::class, 'save'], 'auth'],
-            ['GET',  '/admin/{type}/{id}',        [Admin\CrudController::class, 'form'],  'auth'],
-            ['POST', '/admin/{type}/{id}',        [Admin\CrudController::class, 'save'],  'auth'],
+            ['GET',  '/admin/{type}',             [Admin\CrudController::class, 'index'],  'auth'],
+            ['GET',  '/admin/{type}/neu',         [Admin\CrudController::class, 'form'],   'auth'],
+            ['POST', '/admin/{type}',             [Admin\CrudController::class, 'save'],   'auth'],
+            ['GET',  '/admin/{type}/{id}',        [Admin\CrudController::class, 'form'],   'auth'],
+            ['POST', '/admin/{type}/{id}',        [Admin\CrudController::class, 'save'],   'auth'],
             ['POST', '/admin/{type}/{id}/status', [Admin\CrudController::class, 'status'], 'auth'],
             ['POST', '/admin/{type}/{id}/loeschen', [Admin\CrudController::class, 'delete'], 'auth'],
         ];

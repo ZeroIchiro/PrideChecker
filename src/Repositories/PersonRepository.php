@@ -4,7 +4,8 @@ declare(strict_types=1);
  * PrideChecker — Personen-Repository.
  *
  * Alle öffentlichen Abfragen filtern auf review_status = 'published'.
- * Interne Notizen erscheinen nie in öffentlichen Ausgaben.
+ * Interne Notizen erscheinen nie in öffentlichen Ausgaben. Quellen sind
+ * Direktkinder der Person (pc_sources.person_id).
  */
 
 namespace PC\Repositories;
@@ -31,7 +32,7 @@ final class PersonRepository
     }
 
     /**
-     * Öffentliche Liste mit Filtern (q, feld) und Pagination.
+     * Öffentliche Liste mit Filtern (q, feld, haltung) und Pagination.
      * @return array{items: list<array>, total: int, pages: int, page: int}
      */
     public static function publishedPage(array $filters, int $page, int $perPage): array
@@ -74,9 +75,9 @@ final class PersonRepository
 
         $items = Database::all(
             "SELECT p.id, p.slug, p.name, p.stage_name, p.description, p.image_url,
-                    (SELECT COUNT(*) FROM pc_activity_persons ap
-                       JOIN pc_activities a ON a.id = ap.activity_id
-                      WHERE ap.person_id = p.id AND a.review_status = 'published') AS activity_count,
+                    (SELECT COUNT(*) FROM pc_work_persons wp
+                       JOIN pc_works w ON w.id = wp.werk_id
+                      WHERE wp.person_id = p.id AND w.review_status = 'published') AS werk_count,
                     (SELECT GROUP_CONCAT(f.name ORDER BY f.sort, f.name SEPARATOR ', ')
                        FROM pc_person_fields pf JOIN pc_fields f ON f.id = pf.field_id
                       WHERE pf.person_id = p.id) AS field_names
@@ -90,7 +91,10 @@ final class PersonRepository
         return ['items' => $items, 'total' => $total, 'pages' => $pages, 'page' => $page];
     }
 
-    /** Detail: Bereiche, Werke, Verbindungen (alles öffentlich gefiltert). */
+    /**
+     * Detail: Bereiche, verknüpfte Werke (öffentlich, mit Rolle) und
+     * Quellen (Primärquellen zuerst).
+     */
     public static function detail(array $person): array
     {
         $id = (int) $person['id'];
@@ -107,29 +111,27 @@ final class PersonRepository
             explode("\n", (string) ($person['works'] ?? ''))
         ), static fn (string $line): bool => $line !== ''));
 
-        $organisations = Database::all(
-            "SELECT o.id, o.slug, o.name, po.relation_kind, po.note
-             FROM pc_person_organisations po
-             JOIN pc_organisations o ON o.id = po.organisation_id
-             WHERE po.person_id = ? AND o.review_status = 'published'
-             ORDER BY o.name COLLATE utf8mb4_unicode_ci ASC",
+        $linkedWorks = Database::all(
+            "SELECT w.id, w.slug, w.title, w.stance, w.year, w.description, wp.role
+             FROM pc_work_persons wp
+             JOIN pc_works w ON w.id = wp.werk_id
+             WHERE wp.person_id = ? AND w.review_status = 'published'
+             ORDER BY w.title COLLATE utf8mb4_unicode_ci ASC",
             [$id]
         );
 
-        $activities = Database::all(
-            "SELECT a.id, a.slug, a.title, a.description, a.context, a.category, a.event_date
-             FROM pc_activity_persons ap
-             JOIN pc_activities a ON a.id = ap.activity_id
-             WHERE ap.person_id = ? AND a.review_status = 'published'
-             ORDER BY a.event_date DESC, a.id DESC",
+        $sources = Database::all(
+            'SELECT id, source_class, title, url, publisher, published_at, archive_url
+             FROM pc_sources WHERE person_id = ?
+             ORDER BY source_class ASC, id ASC',
             [$id]
         );
 
         return [
-            'fields'        => $fields,
-            'works'         => $works,
-            'organisations' => $organisations,
-            'activities'    => ActivityRepository::attachSources($activities),
+            'fields'      => $fields,
+            'works'       => $works,
+            'linkedWorks' => $linkedWorks,
+            'sources'     => $sources,
         ];
     }
 

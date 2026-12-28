@@ -1,0 +1,75 @@
+<?php
+/**
+ * PrideChecker — Werk-Detail.
+ * Variablen: $werk, $detail (fields, persons)
+ */
+$correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($werk['title']));
+?>
+<section class="detail-head">
+    <div class="container detail-head-grid">
+        <div class="detail-id">
+            <div>
+                <h1><?= pc_e($werk['title']) ?>
+                    <span class="badge badge-stance badge-stance-<?= pc_e($werk['stance']) ?>"><?= pc_t($werk['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span></h1>
+                <?php if (!empty($werk['year'])): ?>
+                    <p class="stage-name"><?= pc_t('Jahr') ?>: <?= (int) $werk['year'] ?></p>
+                <?php endif; ?>
+                <ul class="chip-list">
+                    <?php foreach ($detail['fields'] as $field): ?>
+                        <li class="chip"><?= pc_e($field['name']) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        </div>
+        <div class="detail-actions">
+            <a class="btn btn-ghost btn-small" href="<?= $correctUrl ?>"><?= pc_t('Korrektur melden') ?></a>
+            <p class="review-note">
+                <?= pc_t('Zuletzt redaktionell geprüft:') ?>
+                <?= $werk['last_reviewed_at'] !== null ? pc_e(pc_format_date($werk['last_reviewed_at'])) : pc_t('Datum folgt') ?>
+            </p>
+        </div>
+    </div>
+</section>
+
+<div class="container detail-columns">
+    <div class="detail-main">
+        <section class="detail-block">
+            <h2><?= pc_t('Beschreibung') ?></h2>
+            <?php if (!empty($werk['description'])): ?>
+                <p class="prose"><?= nl2br(pc_e($werk['description'])) ?></p>
+            <?php else: ?>
+                <p class="muted"><?= pc_t('Keine Beschreibung hinterlegt.') ?></p>
+            <?php endif; ?>
+        </section>
+
+        <section class="detail-block">
+            <h2><?= pc_t('Beteiligte Personen') ?></h2>
+            <?php if ($detail['persons'] === []): ?>
+                <p class="muted"><?= pc_t('Keine verknüpften Personen.') ?></p>
+            <?php else: ?>
+                <ul class="relation-list">
+                    <?php foreach ($detail['persons'] as $p): ?>
+                        <li>
+                            <a href="<?= pc_url('person/' . rawurlencode($p['slug'])) ?>">
+                                <?= pc_e($p['name']) ?>
+                                <span class="badge badge-stance badge-stance-<?= pc_e($p['stance']) ?>"><?= pc_t($p['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span>
+                            </a>
+                            <?php if (!empty($p['role'])): ?>
+                                <span class="rel-kind"><?= pc_e($p['role']) ?></span>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </section>
+    </div>
+
+    <aside class="detail-side">
+        <?php if (!empty($werk['public_note'])): ?>
+            <section class="side-box note-box">
+                <h2><?= pc_t('Redaktionelle Hinweise &amp; Korrekturen') ?></h2>
+                <p class="prose"><?= nl2br(pc_e($werk['public_note'])) ?></p>
+            </section>
+        <?php endif; ?>
+    </aside>
+</div>

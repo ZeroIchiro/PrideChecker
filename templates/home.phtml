@@ -21,8 +21,7 @@
 
         <dl class="hero-stats">
             <div><dt><?= pc_t('Personen') ?></dt><dd><?= (int) $stats['persons'] ?></dd></div>
-            <div><dt><?= pc_t('Organisationen') ?></dt><dd><?= (int) $stats['organisations'] ?></dd></div>
-            <div><dt><?= pc_t('Dokumentierte Aktivitäten') ?></dt><dd><?= (int) $stats['activities'] ?></dd></div>
+            <div><dt><?= pc_t('Werke') ?></dt><dd><?= (int) $stats['works'] ?></dd></div>
             <div><dt><?= pc_t('Quellen') ?></dt><dd><?= (int) $stats['sources'] ?></dd></div>
         </dl>
     </div>
@@ -38,8 +37,8 @@
                     <span class="tile-arrow" aria-hidden="true">→</span>
                 </a>
             <?php endforeach; ?>
-            <a class="tile tile-accent" href="<?= pc_url('organisationen') ?>">
-                <span class="tile-name"><?= pc_t('Organisationen') ?></span>
+            <a class="tile tile-accent" href="<?= pc_url('werke') ?>">
+                <span class="tile-name"><?= pc_t('Werke') ?></span>
                 <span class="tile-arrow" aria-hidden="true">→</span>
             </a>
         </div>
@@ -55,11 +54,11 @@
                 <p><?= pc_e(pc_t('home.doc1.text')) ?></p>
             </article>
             <article class="card">
-                <h3><?= pc_t('Verbindungen') ?></h3>
+                <h3><?= pc_t('Werke & Beteiligungen') ?></h3>
                 <p><?= pc_e(pc_t('home.doc2.text')) ?></p>
             </article>
             <article class="card">
-                <h3><?= pc_t('Politische Aktivitäten') ?></h3>
+                <h3><?= pc_t('Quellen & Kontext') ?></h3>
                 <p><?= pc_e(pc_t('home.doc3.text')) ?></p>
             </article>
         </div>
@@ -104,21 +103,18 @@
     <div class="container">
         <h2><?= pc_t('Aktuell dokumentiert') ?></h2>
         <div class="activity-list">
-            <?php foreach ($recent as $activity): ?>
+            <?php foreach ($recent as $werk): ?>
                 <article class="activity-item">
                     <div class="activity-meta">
-                        <span class="badge badge-category"><?= pc_e(pc_category_label($activity['category'])) ?></span>
-                        <?php if (!empty($activity['event_date'])): ?>
-                            <time datetime="<?= pc_e($activity['event_date']) ?>"><?= pc_e(pc_format_date($activity['event_date'])) ?></time>
+                        <span class="badge badge-stance badge-stance-<?= pc_e($werk['stance']) ?>"><?= pc_t($werk['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span>
+                        <?php if (!empty($werk['year'])): ?>
+                            <span><?= (int) $werk['year'] ?></span>
                         <?php endif; ?>
                     </div>
-                    <h3><a href="<?= pc_url('aktivitaet/' . rawurlencode($activity['slug'])) ?>"><?= pc_e($activity['title']) ?></a></h3>
-                    <p class="activity-who">
-                        <?= pc_e(trim(implode(', ', array_filter([
-                            (string) ($activity['person_names'] ?? ''),
-                            (string) ($activity['org_names'] ?? ''),
-                        ])))) ?>
-                    </p>
+                    <h3><a href="<?= pc_url('werk/' . rawurlencode($werk['slug'])) ?>"><?= pc_e($werk['title']) ?></a></h3>
+                    <?php if (!empty($werk['person_names'])): ?>
+                        <p class="activity-who"><?= pc_e($werk['person_names']) ?></p>
+                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         </div>

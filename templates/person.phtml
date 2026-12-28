@@ -1,7 +1,7 @@
 <?php
 /**
  * PrideChecker — Personendetail.
- * Variablen: $person, $detail (fields, works, organisations, activities)
+ * Variablen: $person, $detail (fields, works, linkedWorks, sources)
  */
 $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name']));
 ?>
@@ -57,41 +57,25 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
         </section>
 
         <section class="detail-block">
-            <h2><?= pc_t('Dokumentierte Aktivitäten') ?></h2>
-            <?php if ($detail['activities'] === []): ?>
-                <p class="muted"><?= pc_t('Keine freigegebenen Aktivitäten vorhanden.') ?></p>
+            <h2><?= pc_t('Verknüpfte Werke') ?></h2>
+            <?php if ($detail['linkedWorks'] === []): ?>
+                <p class="muted"><?= pc_t('Keine freigegebenen Werke vorhanden.') ?></p>
             <?php else: ?>
                 <div class="activity-list">
-                    <?php foreach ($detail['activities'] as $activity): ?>
+                    <?php foreach ($detail['linkedWorks'] as $werk): ?>
                         <article class="activity-item">
                             <div class="activity-meta">
-                                <span class="badge badge-category"><?= pc_e(pc_category_label($activity['category'])) ?></span>
-                                <?php if (!empty($activity['event_date'])): ?>
-                                    <time datetime="<?= pc_e($activity['event_date']) ?>"><?= pc_e(pc_format_date($activity['event_date'])) ?></time>
+                                <span class="badge badge-stance badge-stance-<?= pc_e($werk['stance']) ?>"><?= pc_t($werk['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span>
+                                <?php if (!empty($werk['year'])): ?>
+                                    <span><?= (int) $werk['year'] ?></span>
+                                <?php endif; ?>
+                                <?php if (!empty($werk['role'])): ?>
+                                    <span class="rel-kind"><?= pc_e($werk['role']) ?></span>
                                 <?php endif; ?>
                             </div>
-                            <h3><a href="<?= pc_url('aktivitaet/' . rawurlencode($activity['slug'])) ?>"><?= pc_e($activity['title']) ?></a></h3>
-                            <?php if (!empty($activity['description'])): ?>
-                                <p><?= pc_e(pc_excerpt($activity['description'], 260)) ?></p>
-                            <?php endif; ?>
-
-                            <?php if ($activity['sources'] !== []): ?>
-                                <details class="source-box">
-                                    <summary><?= pc_e(pc_t(':n Quelle(n)', [':n' => count($activity['sources'])])) ?></summary>
-                                    <ul class="source-list">
-                                        <?php foreach ($activity['sources'] as $source): ?>
-                                            <li>
-                                                <span class="badge badge-type"><?= pc_e(pc_source_class_label($source['source_type'])) ?></span>
-                                                <a href="<?= pc_attr_url($source['url']) ?>" rel="noopener nofollow" target="_blank"><?= pc_e($source['title']) ?></a>
-                                                <?php if (!empty($source['publisher'])): ?> · <?= pc_e($source['publisher']) ?><?php endif; ?>
-                                                <?php if (!empty($source['published_at'])): ?> · <?= pc_e(pc_format_date($source['published_at'])) ?><?php endif; ?>
-                                                <?php if (!empty($source['archive_url'])): ?>
-                                                    · <a class="archive-link" href="<?= pc_attr_url($source['archive_url']) ?>" rel="noopener nofollow" target="_blank"><?= pc_t('Archiv') ?></a>
-                                                <?php endif; ?>
-                                            </li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                </details>
+                            <h3><a href="<?= pc_url('werk/' . rawurlencode($werk['slug'])) ?>"><?= pc_e($werk['title']) ?></a></h3>
+                            <?php if (!empty($werk['description'])): ?>
+                                <p><?= pc_e(pc_excerpt($werk['description'], 260)) ?></p>
                             <?php endif; ?>
                         </article>
                     <?php endforeach; ?>
@@ -109,23 +93,28 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
         <?php endif; ?>
 
         <section class="side-box">
-            <h2><?= pc_t('Verbindungen zu Organisationen') ?></h2>
-            <?php if ($detail['organisations'] === []): ?>
-                <p class="muted"><?= pc_t('Keine dokumentierten Verbindungen.') ?></p>
+            <h2><?= pc_t('Quellen') ?></h2>
+            <?php if ($detail['sources'] === []): ?>
+                <p class="muted"><?= pc_t('Keine Quellen hinterlegt.') ?></p>
             <?php else: ?>
-                <ul class="relation-list">
-                    <?php foreach ($detail['organisations'] as $org): ?>
+                <ul class="source-list">
+                    <?php foreach ($detail['sources'] as $source): ?>
                         <li>
-                            <a href="<?= pc_url('organisation/' . rawurlencode($org['slug'])) ?>"><?= pc_e($org['name']) ?></a>
-                            <span class="rel-kind"><?= pc_e(pc_rel_kind_label($org['relation_kind'])) ?></span>
-                            <?php if (!empty($org['note'])): ?>
-                                <span class="rel-note"><?= pc_e($org['note']) ?></span>
+                            <span class="badge badge-type"><?= pc_e(pc_source_class_label($source['source_class'])) ?></span>
+                            <?php if (!empty($source['url'])): ?>
+                                <a href="<?= pc_attr_url($source['url']) ?>" rel="noopener nofollow" target="_blank"><?= pc_e($source['title'] !== '' ? $source['title'] : $source['url']) ?></a>
+                            <?php elseif (!empty($source['title'])): ?>
+                                <span><?= pc_e($source['title']) ?></span>
+                            <?php endif; ?>
+                            <?php if (!empty($source['publisher'])): ?> · <?= pc_e($source['publisher']) ?><?php endif; ?>
+                            <?php if (!empty($source['published_at'])): ?> · <?= pc_e(pc_format_date($source['published_at'])) ?><?php endif; ?>
+                            <?php if (!empty($source['archive_url'])): ?>
+                                · <a class="archive-link" href="<?= pc_attr_url($source['archive_url']) ?>" rel="noopener nofollow" target="_blank"><?= pc_t('Archiv') ?></a>
                             <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
-            <p class="rel-disclaimer"><?= pc_e(pc_t('person.rel.disclaimer')) ?></p>
         </section>
     </aside>
 </div>

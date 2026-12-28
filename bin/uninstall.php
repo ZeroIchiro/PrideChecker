@@ -25,21 +25,11 @@ require dirname(__DIR__) . '/src/bootstrap.php';
 use PC\Database;
 
 $tables = [
-    'pc_person_fields',
-    'pc_organisation_fields',
-    'pc_activity_persons',
-    'pc_activity_organisations',
-    'pc_activity_sources',
-    'pc_person_organisations',
-    'pc_submissions',
-    'pc_login_attempts',
-    'pc_settings',
-    'pc_sources',
-    'pc_activities',
-    'pc_organisations',
-    'pc_persons',
-    'pc_fields',
-    'pc_users',
+    'pc_activity_persons', 'pc_activity_organisations', 'pc_activity_sources',
+    'pc_person_organisations', 'pc_organisation_fields', 'pc_work_persons',
+    'pc_work_fields', 'pc_person_fields', 'pc_sources', 'pc_works',
+    'pc_activities', 'pc_organisations', 'pc_persons', 'pc_submissions',
+    'pc_fields', 'pc_settings', 'pc_login_attempts', 'pc_users',
 ];
 
 foreach ($tables as $table) {

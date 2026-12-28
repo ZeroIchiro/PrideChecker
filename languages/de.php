@@ -11,8 +11,8 @@ declare(strict_types=1);
 return [
     'home.lead' => 'Entdecke dokumentierte öffentliche Aussagen, politische Aktivitäten und Verbindungen von Persönlichkeiten aus Kultur und Unterhaltung zu LGBTQ+-Rechten.',
     'home.doc1.text' => 'Wortlaut, Datum und Kontext öffentlich getroffener Aussagen — nicht sinnentstellend gekürzt, mit Quellenbeleg.',
-    'home.doc2.text' => 'Nachweisbare organisatorische Verbindungen zu Initiativen und Organisationen — mit Kennzeichnung der Art der Verbindung.',
-    'home.doc3.text' => 'Kampagnenbeteiligung, finanzielle Unterstützung und öffentliches Engagement — zeitlich eingeordnet.',
+    'home.doc2.text' => 'Verknüpfte Werke mit Beteiligten und Rollen — Pro- wie Anti-Werke, filterbar nach Medienart.',
+    'home.doc3.text' => 'Primär- und Sekundärquellen hängen direkt am Autoren-Profil — mit Datum, Herausgeber und Archiv-Link.',
     'home.step1.text' => 'Primärquellen zuerst: Interviews, Erklärungen, Dokumente. Sekundärquellen werden gekennzeichnet.',
     'home.step2.text' => 'Zeitlicher Rahmen, voller Wortlaut und Umstände gehören zur Dokumentation. Gegendarstellungen gehören dazu.',
     'home.step3.text' => 'Positionierungen können sich ändern. Jeder Eintrag trägt das Datum der letzten redaktionellen Überprüfung.',

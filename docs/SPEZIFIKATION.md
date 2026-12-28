@@ -1,3 +1,13 @@
+<!--
+  ÄNDERUNGSNOTIZ Stand v0.3.0 (Implementierung weicht bewusst ab):
+  - Organisationen und Aktivitäten sind KEINE eigenständigen Datentypen mehr.
+  - Neu: „Werk" (Serien, Filme, Bücher, Musik …) mit Medienart, Jahr, Haltung
+    (Pro/Anti) und verknüpften Personen inkl. freier Rollenangabe.
+  - Quellen sind kein eigener Menüpunkt mehr: Sie hängen direkt am
+    Personen-Profil (Inline-Editor) mit Primär-/Sekundär-Kennzeichnung.
+  - Freigaberegel: Beschreibung + mindestens eine Quelle erforderlich.
+  Es gilt die Implementierung in diesem Repository (PrideChecker Core).
+-->
 # PROJEKT: PRIDECHECKER
 # Rolle: Senior PHP Developer, PHP Architect, UX/UI Designer
 # Projektsprache: Deutsch

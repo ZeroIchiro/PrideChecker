@@ -6,34 +6,35 @@
 python3 tests/e2e_test.py http://localhost/pridechecker
 ```
 
-Erwartetes Ergebnis: **65 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
+Erwartetes Ergebnis: **68 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
 getestet gegen PHP 8.5.4 / MariaDB 11.8.6 / Apache 2.4). Die Suite räumt ihre
 Testdatensätze (Präfix `E2E-`) selbst auf.
 
 Abgedeckt: öffentliche Seiten (200/404), Admin-Schutz, Login (+Fehlermeldung),
-CRUD für Person/Quelle/Aktivität, Workflow-Übergänge inkl. Blockierung
+CRUD für Person/Werk, Quellen inline am Profil, Workflow-Übergänge inkl. Blockierung (Belegpflicht)
 finanzieller Unterstützungen ohne freigegebene Quelle, Umlaut-Slugs,
 XSS-Escaping, öffentliche Suche (Seite + JSON-API, keine Entwürfe),
 Hinweis-/Korrekturformular (Zeitfalle, Honeypot, Rate-Limit 3/h),
 CSRF-Ablehnung, Login-Sperrschutz, Sprachumschalter DE/EN (inkl. Session-Halt
 und `lang`-Attribut), Haltungs-Schalter Pro/Anti (Badges, Listen- und API-Filter,
-Meldeformular, Auto-Updater (Einstellungs-Sektion, Live-Prüfung).
+Meldeformular, Auto-Updater (Einstellungs-Sektion, Live-Prüfung), Werk↔Person-Verknüpfung, Quellen am Profil.
 
 ## Manuelle Prüfungen
 
 ### 1. Öffentliche Seite
 1. `Startseite` — Hero, Suche, Kategorien, Dokumentationskarten, Methodik-Schritte, Mission.
 2. `Datenbank` — leere Liste zeigt Hinweistext; mit Daten: Karten, Filter nach Bereich, Suche, Pagination.
-3. `Person` — Profil, Bereiche, Werke, Aktivitäten mit ausklappbaren Quellen, Verbindungen mit Art + Disclaimer, „Zuletzt geprüft“, Korrektur-Link.
-4. `Organisationen`/`Organisation` — analog mit verknüpften Personen.
-5. `Aktivität` — Kategorie-Badge, Datum, Beschreibung, Kontext, Beteiligte, Quellen mit Primär-/Sekundär-Kennzeichnung und Archiv-Link.
-6. `Suche` — ohne JavaScript funktioniert das Formular (Server-Rendering); mit JavaScript erscheinen Vorschläge unter dem Suchfeld (Pfeiltasten, Enter, Escape).
+3. `Person` — Profil, Bereiche, Bekannte Werke, **verknüpfte Werke mit Rolle**, Quellen-Liste mit Primär-/Sekundär-Badge und Archiv-Link, „Zuletzt geprüft“, Korrektur-Link.
+4. `Werke`/`Werk` — Liste mit Medienart/Haltungs-Filter; Detailseite mit Beschreibung, Jahr, beteiligten Personen (mit Haltungs-Badge und Rolle).
+5. `Suche` — ohne JavaScript funktioniert das Formular (Server-Rendering); mit JavaScript erscheinen Vorschläge unter dem Suchfeld (Pfeiltasten, Enter, Escape).
 
 ### 2. Redaktion
 1. Anmeldung unter `/admin/`.
 2. **Quelle anlegen** (Titel, URL, Herausgeber, Datum, Typ) → „Zur Prüfung einreichen“ → „Freigeben“.
-3. **Person anlegen** → Bereich via Suchfeld wählen (AJAX) → Organisation verknüpfen (Art + Anmerkung) → speichern.
-4. **Aktivität anlegen** (Kategorie „Finanzielle Unterstützung“) → Person und Quelle verknüpfen.
+3. **Person anlegen** → Bereich via Suchfeld wählen (AJAX) → Quelle inline hinzufügen
+   (Primär/Sekundär) → „Zur Prüfung einreichen“ → „Freigeben“.
+4. **Werk anlegen** → Person verknüpfen (Rolle „Autorin“) → freigeben → öffentliche
+   Werkseite zeigt Person + Rolle; Personenprofil zeigt das Werk.
 5. Versuch „Freigeben“ **ohne** freigegebene Quelle → muss mit Blockierung abgelehnt werden.
 6. Nach Freigabe der Quelle → „Freigeben“ → Datensatz erscheint öffentlich.
 7. „Überarbeitung erforderlich“ ohne Notiz → Fehler; mit Notiz → Statuswechsel, Notiz landet in der internen Historie.

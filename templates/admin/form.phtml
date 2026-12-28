@@ -44,7 +44,7 @@ $renderPicker = static function (string $lookupType, string $name, array $select
         <div class="form-main">
 
             <?php foreach ($config['fields'] as $key => $field): ?>
-                <?php if ($field['type'] === 'multi_field' || $field['type'] === 'multi_relation'): ?>
+                <?php if ($field['type'] === 'multi_field'): ?>
                     <?php continue; ?>
                 <?php endif; ?>
                 <div class="field">
@@ -86,29 +86,62 @@ $renderPicker = static function (string $lookupType, string $name, array $select
 
             <?php if ($type === 'person'): ?>
                 <div class="field">
-                    <span class="field-label"><?= pc_t('Verknüpfte Organisationen') ?></span>
-                    <p class="field-help"><?= pc_e(pc_t('admin.orgs.help')) ?></p>
+                    <span class="field-label"><?= pc_t('Quellen (Primär-/Sekundär-Belege)') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></span>
+                    <p class="field-help"><?= pc_e(pc_t('admin.sources.inline.help')) ?></p>
 
-                    <template id="pc-org-kind-options"><?php foreach (['member' => 'Mitgliedschaft', 'founder' => 'Gründung', 'donor' => 'Finanzielle Unterstützung', 'supporter' => 'Öffentliche Unterstützung', 'employee' => 'Anstellung/Mandat', 'other' => 'Sonstige Verbindung'] as $k => $l): ?><option value="<?= pc_e($k) ?>"><?= pc_e(pc_t($l)) ?></option><?php endforeach; ?></template>
-<div class="org-link-list" data-org-rows>
-                        <?php foreach ($relations['org_links'] ?? [] as $link): ?>
+                    <template id="pc-source-template">
+                        <div class="org-link-row">
+                            <select name="source_class[]" aria-label="<?= pc_e(pc_t('Quellenklasse')) ?>">
+                                <option value="primary"><?= pc_t('Primärquelle') ?></option>
+                                <option value="secondary"><?= pc_t('Sekundärquelle') ?></option>
+                            </select>
+                            <input type="text" name="source_title[]" maxlength="190" placeholder="<?= pc_e(pc_t('Titel')) ?>">
+                            <input type="url" name="source_url[]" inputmode="url" placeholder="https:// …">
+                            <input type="text" name="source_publisher[]" maxlength="190" placeholder="<?= pc_e(pc_t('Herausgeber')) ?>">
+                            <input type="date" name="source_published_at[]" aria-label="<?= pc_e(pc_t('Veröffentlichungsdatum')) ?>">
+                            <input type="url" name="source_archive_url[]" inputmode="url" placeholder="<?= pc_e(pc_t('Archiv-URL')) ?>">
+                            <button type="button" class="chip-x" aria-label="<?= pc_e(pc_t('Quelle entfernen')) ?>">×</button>
+                        </div>
+                    </template>
+
+                    <div class="org-link-list" data-source-rows>
+                        <?php foreach ($relations['sources'] ?? [] as $src): ?>
                             <div class="org-link-row">
-                                <span class="org-link-name"><?= pc_e($labels['org_links'][$link['organisation_id']] ?? ('#' . $link['organisation_id'])) ?>
-                                    <input type="hidden" name="org_ids[]" value="<?= (int) $link['organisation_id'] ?>">
-                                    <button type="button" class="chip-x" aria-label="Verbindung entfernen">×</button>
-                                </span>
-                                <select name="org_kind[]" aria-label="<?= pc_e(pc_t('Art der Verbindung')) ?>">
-                                    <?php foreach (['member' => 'Mitgliedschaft', 'founder' => 'Gründung', 'donor' => 'Finanzielle Unterstützung', 'supporter' => 'Öffentliche Unterstützung', 'employee' => 'Anstellung/Mandat', 'other' => 'Sonstige Verbindung'] as $k => $l): ?>
-                                        <option value="<?= pc_e($k) ?>"<?= $link['relation_kind'] === $k ? ' selected' : '' ?>><?= pc_e(pc_t($l)) ?></option>
-                                    <?php endforeach; ?>
+                                <select name="source_class[]" aria-label="<?= pc_e(pc_t('Quellenklasse')) ?>">
+                                    <option value="primary"<?= $src['source_class'] === 'primary' ? ' selected' : '' ?>><?= pc_t('Primärquelle') ?></option>
+                                    <option value="secondary"<?= $src['source_class'] === 'secondary' ? ' selected' : '' ?>><?= pc_t('Sekundärquelle') ?></option>
                                 </select>
-                                <input type="text" name="org_note[]" maxlength="255" placeholder="<?= pc_e(pc_t('Anmerkung (optional)')) ?>" value="<?= pc_e($link['note']) ?>">
+                                <input type="text" name="source_title[]" maxlength="190" placeholder="<?= pc_e(pc_t('Titel')) ?>" value="<?= pc_e($src['title']) ?>">
+                                <input type="url" name="source_url[]" inputmode="url" placeholder="https:// …" value="<?= pc_e($src['url']) ?>">
+                                <input type="text" name="source_publisher[]" maxlength="190" placeholder="<?= pc_e(pc_t('Herausgeber')) ?>" value="<?= pc_e($src['publisher']) ?>">
+                                <input type="date" name="source_published_at[]" aria-label="<?= pc_e(pc_t('Veröffentlichungsdatum')) ?>" value="<?= pc_e($src['published_at']) ?>">
+                                <input type="url" name="source_archive_url[]" inputmode="url" placeholder="<?= pc_e(pc_t('Archiv-URL')) ?>" value="<?= pc_e($src['archive_url']) ?>">
+                                <button type="button" class="chip-x" aria-label="<?= pc_e(pc_t('Quelle entfernen')) ?>">×</button>
                             </div>
                         <?php endforeach; ?>
                     </div>
 
-                    <?php $renderPicker('organisation', 'pc_org_picker', [], 'Organisation suchen und hinzufügen …'); ?>
-                    <?php if (!empty($errors['org_links'])): ?><p class="field-error"><?= pc_e($errors['org_links']) ?></p><?php endif; ?>
+                    <button type="button" class="btn btn-ghost btn-small" data-add-source><?= pc_t('Quelle hinzufügen') ?></button>
+                    <?php foreach ($errors as $ekey => $emsg): if (str_starts_with((string) $ekey, 'source_')): ?><p class="field-error"><?= pc_e($emsg) ?></p><?php endif; endforeach; ?>
+                </div>
+            <?php elseif ($type === 'werk'): ?>
+                <div class="field">
+                    <span class="field-label"><?= pc_t('Beteiligte Personen') ?></span>
+                    <p class="field-help"><?= pc_e(pc_t('admin.werk.persons.help')) ?></p>
+
+                    <div class="org-link-list" data-wp-rows>
+                        <?php foreach ($relations['werk_links'] ?? [] as $link): ?>
+                            <div class="org-link-row">
+                                <span class="org-link-name"><?= pc_e($labels['person'][$link['person_id']] ?? ('#' . $link['person_id'])) ?>
+                                    <input type="hidden" name="person_ids[]" value="<?= (int) $link['person_id'] ?>">
+                                    <button type="button" class="chip-x" aria-label="<?= pc_e(pc_t('Verknüpfung entfernen')) ?>">×</button>
+                                </span>
+                                <input type="text" name="werk_roles[]" maxlength="120" placeholder="<?= pc_e(pc_t('Rolle (z. B. Autorin)')) ?>" value="<?= pc_e($link['role']) ?>">
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <?php $renderPicker('person', 'pc_werk_picker', [], 'Person suchen und hinzufügen …'); ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -154,24 +187,10 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                     <h2><?= pc_t('Tätigkeitsbereiche') ?></h2>
                     <?php $renderPicker('field_person', 'field_ids[]', $labels['field'] ?? [], 'Bereich suchen (z. B. Autor:innen) …'); ?>
                 </section>
-            <?php elseif ($type === 'organisation'): ?>
+            <?php elseif ($type === 'werk'): ?>
                 <section class="side-box">
-                    <h2><?= pc_t('Tätigkeitsbereiche') ?></h2>
-                    <?php $renderPicker('field_organisation', 'field_ids[]', $labels['field'] ?? [], 'Bereich suchen …'); ?>
-                </section>
-            <?php elseif ($type === 'activity'): ?>
-                <section class="side-box">
-                    <h2><?= pc_t('Beteiligte Personen') ?></h2>
-                    <?php $renderPicker('person', 'person_ids[]', $labels['person'] ?? [], 'Person suchen …'); ?>
-                </section>
-                <section class="side-box">
-                    <h2><?= pc_t('Beteiligte Organisationen') ?></h2>
-                    <?php $renderPicker('organisation', 'organisation_ids[]', $labels['organisation'] ?? [], 'Organisation suchen …'); ?>
-                </section>
-                <section class="side-box">
-                    <h2><?= pc_t('Zugeordnete Quellen') ?></h2>
-                    <?php $renderPicker('source', 'source_ids[]', $labels['source'] ?? [], 'Quelle suchen …'); ?>
-                    <p class="field-help"><?= pc_e(pc_t('admin.sources.help')) ?></p>
+                    <h2><?= pc_t('Medienart') ?></h2>
+                    <?php $renderPicker('field_werk', 'field_ids[]', $labels['field'] ?? [], 'Medienart suchen (z. B. Serie) …'); ?>
                 </section>
             <?php endif; ?>
         </aside>
@@ -181,7 +200,7 @@ $renderPicker = static function (string $lookupType, string $name, array $select
         <button type="submit" class="btn btn-primary"><?= pc_t('Speichern') ?></button>
         <a class="btn btn-ghost" href="<?= pc_url('admin/' . $type) ?>"><?= pc_t('Abbrechen') ?></a>
         <?php if ($record !== null && $record['review_status'] === 'published'): ?>
-            <a class="btn btn-ghost" target="_blank" href="<?= pc_url(($type === 'person' ? 'person/' : ($type === 'organisation' ? 'organisation/' : 'aktivitaet/')) . rawurlencode($record['slug'])) ?>"><?= pc_t('Öffentliche Ansicht') ?></a>
+            <a class="btn btn-ghost" target="_blank" href="<?= pc_url(($type === 'person' ? 'person/' : 'werk/') . rawurlencode($record['slug'])) ?>"><?= pc_t('Öffentliche Ansicht') ?></a>
         <?php endif; ?>
         <?php if ($record !== null && $canManage): ?>
             <button type="submit" class="btn btn-danger" form="pc-delete-form"

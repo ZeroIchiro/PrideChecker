@@ -4,7 +4,7 @@ declare(strict_types=1);
  * PrideChecker — AJAX-Auswahlfelder (Backend).
  *
  * Nur für angemeldete Redaktion. Liefert Kandidaten für Verknüpfungs-
- * felder; nie interne Notizen, nie Freigabestati sensibler Art.
+ * felder; nie interne Notizen.
  */
 
 namespace PC\Admin;
@@ -28,11 +28,9 @@ final class LookupController
 
         $items = match ($type) {
             'person' => $this->personResults($like),
-            'organisation' => $this->organisationResults($like),
-            'activity' => $this->activityResults($like),
-            'source' => $this->sourceResults($like),
+            'werk'   => $this->werkResults($like),
             'field_person' => $this->fieldResults('person', $like),
-            'field_organisation' => $this->fieldResults('organisation', $like),
+            'field_werk'   => $this->fieldResults('werk', $like),
             default => [],
         };
 
@@ -53,45 +51,17 @@ final class LookupController
         ));
     }
 
-    private function organisationResults(string $like): array
+    private function werkResults(string $like): array
     {
         return array_map(static fn (array $r): array => [
             'id'    => (int) $r['id'],
-            'label' => $r['name'],
+            'label' => $r['title'],
             'meta'  => $r['review_status'] === 'published' ? \pc_t('freigegeben') : \pc_status_label($r['review_status']),
         ], Database::all(
-            'SELECT id, name, review_status FROM pc_organisations
-             WHERE name LIKE ?
-             ORDER BY name COLLATE utf8mb4_unicode_ci ASC LIMIT 10',
-            [$like]
-        ));
-    }
-
-    private function activityResults(string $like): array
-    {
-        return array_map(static fn (array $r): array => [
-            'id'    => (int) $r['id'],
-            'label' => $r['title'],
-            'meta'  => \pc_category_label($r['category']) . ' · ' . \pc_status_label($r['review_status']),
-        ], Database::all(
-            'SELECT id, title, category, review_status FROM pc_activities
+            'SELECT id, title, review_status FROM pc_works
              WHERE title LIKE ?
-             ORDER BY id DESC LIMIT 10',
+             ORDER BY title COLLATE utf8mb4_unicode_ci ASC LIMIT 10',
             [$like]
-        ));
-    }
-
-    private function sourceResults(string $like): array
-    {
-        return array_map(static fn (array $r): array => [
-            'id'    => (int) $r['id'],
-            'label' => $r['title'],
-            'meta'  => \pc_source_type_label($r['source_type']) . ' · ' . \pc_status_label($r['review_status']),
-        ], Database::all(
-            'SELECT id, title, source_type, review_status FROM pc_sources
-             WHERE title LIKE ? OR publisher LIKE ?
-             ORDER BY id DESC LIMIT 10',
-            [$like, $like]
         ));
     }
 

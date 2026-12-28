@@ -1,0 +1,70 @@
+<?php
+/**
+ * PrideChecker — Werke-Liste (öffentlich).
+ * Variablen: $result, $filters, $fields
+ */
+?>
+<section class="page-head">
+    <div class="container">
+        <h1><?= pc_t('Werke') ?></h1>
+        <p class="lead"><?= pc_t('werke.lead') ?></p>
+    </div>
+</section>
+
+<div class="container">
+    <form class="filter-bar" method="get" action="<?= pc_url('werke') ?>">
+        <label class="visually-hidden" for="f-q"><?= pc_t('Suchen') ?></label>
+        <input type="search" id="f-q" name="q" placeholder="<?= pc_e(pc_t('Titel suchen …')) ?>" value="<?= pc_e($filters['q']) ?>">
+
+        <label class="visually-hidden" for="f-field">Medienart</label>
+        <select id="f-field" name="feld">
+            <option value=""><?= pc_t('Alle Medienarten') ?></option>
+            <?php foreach ($fields as $field): ?>
+                <option value="<?= pc_e($field['slug']) ?>"<?= $filters['field'] === $field['slug'] ? ' selected' : '' ?>><?= pc_e($field['name']) ?></option>
+            <?php endforeach; ?>
+        </select>
+
+        <label class="visually-hidden" for="f-stance">Haltung</label>
+        <select id="f-stance" name="haltung">
+            <option value=""><?= pc_t('Alle Haltungen') ?></option>
+            <option value="pro"<?= $filters['stance'] === 'pro' ? ' selected' : '' ?>><?= pc_t('Pro') ?></option>
+            <option value="anti"<?= $filters['stance'] === 'anti' ? ' selected' : '' ?>><?= pc_t('Anti') ?></option>
+        </select>
+
+        <button type="submit" class="btn btn-primary"><?= pc_t('Filtern') ?></button>
+        <a class="btn btn-ghost" href="<?= pc_url('werke') ?>"><?= pc_t('Zurücksetzen') ?></a>
+    </form>
+
+    <p class="result-count"><?= pc_e(pc_t(':n Einträge · Seite :p/:q', [':n' => (int) $result['total'], ':p' => (int) $result['page'], ':q' => (int) $result['pages']])) ?></p>
+
+    <?php if ($result['items'] === []): ?>
+        <div class="empty-state">
+            <h2><?= pc_t('Keine Treffer') ?></h2>
+            <p><?= pc_t('Für diese Filter ist noch kein Werk freigegeben.') ?></p>
+        </div>
+    <?php else: ?>
+        <div class="card-grid">
+            <?php foreach ($result['items'] as $werk): ?>
+                <article class="card">
+                    <h2><a href="<?= pc_url('werk/' . rawurlencode($werk['slug'])) ?>"><?= pc_e($werk['title']) ?></a>
+                        <span class="badge badge-stance badge-stance-<?= pc_e($werk['stance']) ?>"><?= pc_t($werk['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span></h2>
+                    <p class="card-meta">
+                        <?php if (!empty($werk['year'])): ?><span><?= (int) $werk['year'] ?></span><?php endif; ?>
+                        <?php if (!empty($werk['field_names'])): ?><span><?= pc_e($werk['field_names']) ?></span><?php endif; ?>
+                    </p>
+                    <?php if (!empty($werk['description'])): ?>
+                        <p class="card-excerpt"><?= pc_e(pc_excerpt($werk['description'], 180)) ?></p>
+                    <?php endif; ?>
+                    <?php if (!empty($werk['person_names'])): ?>
+                        <p class="muted"><?= pc_t('Beteiligte Personen') ?>: <?= pc_e($werk['person_names']) ?></p>
+                    <?php endif; ?>
+                </article>
+            <?php endforeach; ?>
+        </div>
+
+        <?php
+        $baseUrl = pc_url('werke');
+        require PC_ROOT . '/templates/_pagination.phtml';
+        ?>
+    <?php endif; ?>
+</div>

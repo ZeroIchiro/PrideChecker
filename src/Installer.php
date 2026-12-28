@@ -73,33 +73,48 @@ final class Installer
     }
 
     /**
-     * Migrationen für Bestandsinstallationen (idempotent): fehlende Spalten
-     * werden ergänzt; frische Installationen bekommen sie über schema.sql.
+     * Migrationen (idempotent). Ab 0.3.0: Organisationen/Aktivitäten entfallen,
+     * dafür kommt „Werk"; Quellen hängen direkt an Personen. Bestehende
+     * Legacy-Tabellen werden entfernt, dann legt applySchema() die neue Welt an.
      */
     public static function migrate(PDO $pdo): void
     {
-        $migrations = [
-            ['pc_persons', 'stance',
-             "ALTER TABLE pc_persons ADD COLUMN stance ENUM('anti','pro') NOT NULL DEFAULT 'anti' AFTER stage_name"],
-            ['pc_organisations', 'stance',
-             "ALTER TABLE pc_organisations ADD COLUMN stance ENUM('anti','pro') NOT NULL DEFAULT 'anti' AFTER name"],
-            ['pc_activities', 'stance',
-             "ALTER TABLE pc_activities ADD COLUMN stance ENUM('anti','pro') NOT NULL DEFAULT 'anti' AFTER category"],
-            ['pc_submissions', 'stance',
-             "ALTER TABLE pc_submissions ADD COLUMN stance ENUM('anti','pro') NULL AFTER kind"],
-        ];
-
-        foreach ($migrations as [$table, $column, $sql]) {
-            // SHOW COLUMNS akzeptiert keine Prepared-Statement-Platzhalter;
-            // die Bezeichner stammen aus der obigen festen Liste.
-            $check = $pdo->query("SHOW COLUMNS FROM `{$table}` LIKE '{$column}'");
-            if ($check->fetch() === false) {
-                $pdo->exec($sql);
+        // Legacy-Struktur (< 0.3.0) entfernen — Inhalte mussten ohnehin neu
+        // aufgearbeitet werden; die Tabellen wurden in 0.2.x leer gehalten.
+        $legacy = $pdo->query("SHOW TABLES LIKE 'pc_activities'")->fetch();
+        if ($legacy !== false) {
+            foreach ([
+                'pc_activity_persons', 'pc_activity_organisations', 'pc_activity_sources',
+                'pc_person_organisations', 'pc_organisation_fields', 'pc_sources',
+                'pc_activities', 'pc_organisations',
+            ] as $table) {
+                $pdo->exec("DROP TABLE IF EXISTS `{$table}`");
             }
+        }
+
+        // pc_fields: Art „organisation“ → „werk“. Erst die alten
+        // Organisations-Bereiche entfernen, dann das ENUM umstellen
+        // (sonst schlägt die Umwandlung an den Alt-Daten fehl).
+        $pdo->exec("DELETE FROM pc_fields WHERE kind = 'organisation'");
+        $kind = $pdo->query("SHOW COLUMNS FROM pc_fields LIKE 'kind'")->fetch();
+        if ($kind !== false && is_string($kind['Type']) && !str_contains($kind['Type'], "'werk'")) {
+            $pdo->exec("ALTER TABLE pc_fields MODIFY kind ENUM('person','werk') NOT NULL");
+        }
+
+        // pc_submissions: subject_type um „werk“ erweitern.
+        $subject = $pdo->query("SHOW COLUMNS FROM pc_submissions LIKE 'subject_type'")->fetch();
+        if ($subject !== false && is_string($subject['Type']) && !str_contains($subject['Type'], "'werk'")) {
+            $pdo->exec("ALTER TABLE pc_submissions MODIFY subject_type ENUM('person','werk','general') NOT NULL DEFAULT 'general'");
+        }
+
+        // Personen: Haltungs-Spalte (Bestandsinstallationen 0.1.x).
+        $stance = $pdo->query("SHOW COLUMNS FROM pc_persons LIKE 'stance'")->fetch();
+        if ($stance === false) {
+            $pdo->exec("ALTER TABLE pc_persons ADD COLUMN stance ENUM('anti','pro') NOT NULL DEFAULT 'anti' AFTER stage_name");
         }
     }
 
-    /** Standard-Tätigkeitsbereiche + Einstellungen (idempotent). */
+    /** Standard-Tätigkeitsbereiche + Medienarten + Einstellungen (idempotent). */
     public static function seedDefaults(PDO $pdo): void
     {
         $defaultFields = [
@@ -107,9 +122,9 @@ final class Installer
                 ['Autor:innen', 10], ['Musiker:innen', 20], ['Schauspiel', 30],
                 ['Regie', 40], ['Kultur & Unterhaltung (sonstige)', 90],
             ],
-            'organisation' => [
-                ['Interessengruppe / Lobbyorganisation', 10], ['Stiftung / Denkfabrik', 20],
-                ['Religiöse Organisation', 30], ['Unternehmen', 40], ['Sonstige Organisation', 90],
+            'werk' => [
+                ['Serie', 10], ['Film', 20], ['Buch', 30],
+                ['Musik', 40], ['Comic', 50], ['Spiel', 60], ['Sonstiges Werk', 90],
             ],
         ];
 

@@ -10,10 +10,9 @@ declare(strict_types=1);
  *   admin   → zusätzlich: Löschen
  *
  * Plausibilitätsregeln (Spezifikation §9):
- *   - finanzielle Unterstützung / Organisationsunterstützung nur mit
- *     mindestens einer freigegebenen Quelle veröffentlichbar
- *   - Personen/Organisationen brauchen eine Beschreibung zur Freigabe
- *   - Quellen brauchen URL oder Archiv-URL zur Freigabe
+ *   - Personen/Werke brauchen eine Beschreibung zur Freigabe
+ *   - Personen brauchen mindestens eine Quelle (Belegpflicht)
+ *   - Quellen-Zeilen brauchen Quellen-URL oder Archiv-URL
  */
 
 namespace PC\Admin;
@@ -22,12 +21,10 @@ use PC\Auth;
 use PC\Csrf;
 use PC\Database;
 use PC\Flash;
-use PC\Repositories\ActivityRepository;
 use PC\Repositories\FieldRepository;
 use PC\Repositories\PersonRepository;
 use PC\Repositories\RelationRepository;
 use PC\Repositories\SettingRepository;
-use PC\Repositories\SourceRepository;
 use PC\Slugger;
 use PC\Validator;
 
@@ -304,6 +301,18 @@ final class CrudController
                     $data[$key] = Validator::longText($raw, 5000);
                     break;
 
+                case 'year':
+                    if (trim($raw) === '') {
+                        $data[$key] = null;
+                    } else {
+                        $value = Validator::int($raw);
+                        if ($value === null || $value < 1900 || $value > 2100) {
+                            $errors[$key] = \pc_t(':label muss eine Jahreszahl zwischen 1900 und 2100 sein.', [':label' => \pc_t($field['label'] ?? $key)]);
+                        }
+                        $data[$key] = $value;
+                    }
+                    break;
+
                 case 'url':
                     if (trim($raw) === '') {
                         $data[$key] = null;
@@ -357,164 +366,162 @@ final class CrudController
         return [$data, $errors];
     }
 
-    /** Beziehungen validieren (Existenz, keine Duplikate durch PK). */
+    /** Beziehungen + Quellen-Zeilen validieren. */
     private function validateRelations(string $type): array
     {
+        FieldRepository::validIds((array) ($_POST['field_ids'] ?? []));
+
         $errors = [];
-        switch ($type) {
-            case 'person':
-                FieldRepository::validIds((array) ($_POST['field_ids'] ?? []));
-                break;
-            case 'organisation':
-                FieldRepository::validIds((array) ($_POST['field_ids'] ?? []));
-                break;
-            case 'activity':
-                $category = (string) ($_POST['category'] ?? '');
-                if (!ActivityRepository::isValidCategory($category)) {
-                    $errors['category'] = \pc_t(':label: ungültiger Wert.', [':label' => \pc_t('Aktivitätskategorie')]);
+        if ($type === 'person') {
+            $n = 0;
+            foreach (self::sourcesFromPost() as $row) {
+                $n++;
+                if ($row['url'] === null && $row['archive_url'] === null) {
+                    $errors['source_' . $n] = \pc_t('Quelle :n braucht eine gültige Quellen-URL oder Archiv-URL.', [':n' => (string) $n]);
                 }
-                break;
-            case 'source':
-                $sourceType = (string) ($_POST['source_type'] ?? '');
-                if (!SourceRepository::isValidType($sourceType)) {
-                    $errors['source_type'] = \pc_t(':label: ungültiger Wert.', [':label' => \pc_t('Quellentyp')]);
-                }
-                break;
+            }
         }
         return $errors;
     }
 
-    /** Beziehungen innerhalb der Umgebungs-Transaktion speichern. */
-    private function saveRelations(string $type, int $id): void
+    /** Quellen-Zeilen aus dem POST normalisieren (leere Zeilen entfallen). */
+    private static function sourcesFromPost(): array
     {
-        switch ($type) {
-            case 'person':
-                RelationRepository::setPersonFields($id, (array) ($_POST['field_ids'] ?? []));
-                RelationRepository::setPersonOrganisations($id, $this->personOrgLinksFromPost());
-                break;
+        $classes = array_values((array) ($_POST['source_class'] ?? []));
+        $titles = array_values((array) ($_POST['source_title'] ?? []));
+        $urls = array_values((array) ($_POST['source_url'] ?? []));
+        $publishers = array_values((array) ($_POST['source_publisher'] ?? []));
+        $dates = array_values((array) ($_POST['source_published_at'] ?? []));
+        $archives = array_values((array) ($_POST['source_archive_url'] ?? []));
 
-            case 'organisation':
-                RelationRepository::setOrganisationFields($id, (array) ($_POST['field_ids'] ?? []));
-                break;
+        $rows = [];
+        $count = max(count($classes), count($titles), count($urls), count($publishers), count($dates), count($archives));
+        for ($i = 0; $i < $count; $i++) {
+            $url = trim((string) ($urls[$i] ?? ''));
+            $archive = trim((string) ($archives[$i] ?? ''));
+            $hasContent = $url !== '' || $archive !== ''
+                || trim((string) ($titles[$i] ?? '')) !== ''
+                || trim((string) ($publishers[$i] ?? '')) !== '';
+            if (!$hasContent) {
+                continue; // Leere Zeilen ignorieren
+            }
 
-            case 'activity':
-                RelationRepository::setActivityPersons($id, (array) ($_POST['person_ids'] ?? []));
-                RelationRepository::setActivityOrganisations($id, (array) ($_POST['organisation_ids'] ?? []));
-                RelationRepository::setActivitySources($id, (array) ($_POST['source_ids'] ?? []));
-                break;
-        }
-    }
-
-    private function personOrgLinksFromPost(): array
-    {
-        $ids = array_values((array) ($_POST['org_ids'] ?? []));
-        $kinds = array_values((array) ($_POST['org_kind'] ?? []));
-        $notes = array_values((array) ($_POST['org_note'] ?? []));
-
-        $links = [];
-        foreach ($ids as $i => $orgId) {
-            $links[] = [
-                'organisation_id' => Validator::int($orgId) ?? 0,
-                'relation_kind'   => (string) ($kinds[$i] ?? 'other'),
-                'note'            => (string) ($notes[$i] ?? ''),
+            $rows[] = [
+                'source_class' => in_array($classes[$i] ?? '', ['primary', 'secondary'], true)
+                    ? (string) $classes[$i] : 'primary',
+                'title'        => Validator::text((string) ($titles[$i] ?? ''), 190),
+                'url'          => Validator::url($url),
+                'publisher'    => Validator::text((string) ($publishers[$i] ?? ''), 190),
+                'published_at' => Validator::date((string) ($dates[$i] ?? '')),
+                'archive_url'  => Validator::url($archive),
             ];
         }
-        return $links;
+        return $rows;
+    }
+
+    /** Beziehungen + Quellen innerhalb der Umgebungs-Transaktion speichern. */
+    private function saveRelations(string $type, int $id): void
+    {
+        if ($type === 'person') {
+            RelationRepository::setPersonFields($id, (array) ($_POST['field_ids'] ?? []));
+            Database::run('DELETE FROM pc_sources WHERE person_id = ?', [$id]);
+            foreach (self::sourcesFromPost() as $row) {
+                Database::run(
+                    'INSERT INTO pc_sources (person_id, source_class, title, url, publisher, published_at, archive_url)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)',
+                    [$id, $row['source_class'], $row['title'] ?: null, $row['url'], $row['publisher'] ?: null,
+                     $row['published_at'], $row['archive_url']]
+                );
+            }
+            return;
+        }
+
+        if ($type === 'werk') {
+            RelationRepository::setWorkFields($id, (array) ($_POST['field_ids'] ?? []));
+
+            $ids = array_values((array) ($_POST['person_ids'] ?? []));
+            $roles = array_values((array) ($_POST['werk_roles'] ?? []));
+            $links = [];
+            foreach ($ids as $i => $personId) {
+                $links[] = [
+                    'person_id' => Validator::int($personId) ?? 0,
+                    'role'      => (string) ($roles[$i] ?? ''),
+                ];
+            }
+            RelationRepository::setWorkPersons($id, $links);
+        }
     }
 
     private function relationData(string $type, int $id): array
     {
         if ($id === 0) {
-            return $this->emptyRelationData();
+            return $type === 'person'
+                ? ['field_ids' => [], 'sources' => []]
+                : ['field_ids' => [], 'person_ids' => [], 'werk_links' => []];
         }
 
-        $data = match ($type) {
-            'person' => [
+        if ($type === 'person') {
+            return [
                 'field_ids' => RelationRepository::personFieldIds($id),
-                'org_links' => RelationRepository::personOrganisationLinks($id),
-            ],
-            'organisation' => [
-                'field_ids' => RelationRepository::organisationFieldIds($id),
-            ],
-            'activity' => [
-                'person_ids'       => RelationRepository::activityPersonIds($id),
-                'organisation_ids' => RelationRepository::activityOrganisationIds($id),
-                'source_ids'       => RelationRepository::activitySourceIds($id),
-            ],
-            default => [],
-        };
+                'sources'   => Database::all(
+                    'SELECT source_class, title, url, publisher, published_at, archive_url
+                     FROM pc_sources WHERE person_id = ? ORDER BY source_class ASC, id ASC',
+                    [$id]
+                ),
+                'labels'    => $this->fieldLabels(RelationRepository::personFieldIds($id)),
+            ];
+        }
 
-        $data['labels'] = $this->selectedLabels($type, $data);
-        return $data;
+        $fieldIds = RelationRepository::workFieldIds($id);
+        return [
+            'field_ids'  => $fieldIds,
+            'person_ids' => array_map(
+                static fn (array $l): int => $l['person_id'],
+                RelationRepository::workPersonLinks($id)
+            ),
+            'werk_links' => RelationRepository::workPersonLinks($id),
+            'labels'     => array_merge(
+                $this->fieldLabels($fieldIds),
+                $this->idLabels('pc_persons', 'name', array_map(
+                    static fn (array $l): int => $l['person_id'],
+                    RelationRepository::workPersonLinks($id)
+                ))
+            ),
+        ];
+    }
+
+    private function fieldLabels(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $rows = Database::all(
+            'SELECT id, name FROM pc_fields WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')',
+            array_map('intval', $ids)
+        );
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(int) $row['id']] = (string) $row['name'];
+        }
+        return ['field' => $map];
     }
 
     /** id → Anzeige-Label für bereits verknüpfte Datensätze. */
-    private function selectedLabels(string $type, array $data): array
+    private function idLabels(string $table, string $col, array $ids): array
     {
-        $labels = [];
-
-        $labelize = static function (array $rows, string $labelCol): array {
-            $map = [];
-            foreach ($rows as $row) {
-                $map[(int) $row['id']] = (string) $row[$labelCol];
-            }
-            return $map;
-        };
-
-        if (!empty($data['field_ids'])) {
-            $ids = array_map('intval', $data['field_ids']);
-            $labels['field'] = $labelize(
-                \PC\Database::all(
-                    'SELECT id, name FROM pc_fields WHERE id IN ('
-                    . implode(',', array_fill(0, count($ids), '?')) . ')',
-                    $ids
-                ),
-                'name'
-            );
+        if ($ids === []) {
+            return [];
         }
-
-        foreach ([
-            'person_ids'       => ['pc_persons', 'name'],
-            'organisation_ids' => ['pc_organisations', 'name'],
-            'source_ids'       => ['pc_sources', 'title'],
-        ] as $key => [$table, $col]) {
-            if (!empty($data[$key])) {
-                $ids = array_map('intval', $data[$key]);
-                $labels[str_replace('_ids', '', $key)] = $labelize(
-                    \PC\Database::all(
-                        "SELECT id, {$col} AS label FROM {$table} WHERE id IN ("
-                        . implode(',', array_fill(0, count($ids), '?')) . ')',
-                        $ids
-                    ),
-                    'label'
-                );
-            }
+        $rows = Database::all(
+            "SELECT id, {$col} AS label FROM {$table} WHERE id IN ("
+            . implode(',', array_fill(0, count($ids), '?')) . ')',
+            array_map('intval', $ids)
+        );
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(int) $row['id']] = (string) $row['label'];
         }
-
-        if (!empty($data['org_links'])) {
-            $orgIds = array_map(static fn (array $l): int => (int) $l['organisation_id'], $data['org_links']);
-            $labels['org_links'] = $labelize(
-                \PC\Database::all(
-                    'SELECT id, name AS label FROM pc_organisations WHERE id IN ('
-                    . implode(',', array_fill(0, count($orgIds), '?')) . ')',
-                    $orgIds
-                ),
-                'label'
-            );
-        }
-
-        return $labels;
-    }
-
-    private function emptyRelationData(): array
-    {
-        return [
-            'field_ids' => [],
-            'org_links' => [],
-            'person_ids' => [],
-            'organisation_ids' => [],
-            'source_ids' => [],
-        ];
+        return ['person' => $map];
     }
 
     private function valuesFromRecord(array $config, ?array $record): array
@@ -533,29 +540,19 @@ final class CrudController
             'status' => in_array($_GET['status'] ?? '', self::ALL_STATUSES, true) ? (string) $_GET['status'] : '',
         ];
 
-        if ($type === 'activity') {
-            $cat = (string) ($_GET['kategorie'] ?? '');
-            $filters['kategorie'] = ActivityRepository::isValidCategory($cat) ? $cat : '';
-        }
-        if ($type === 'source') {
-            $t = (string) ($_GET['quelltyp'] ?? '');
-            $filters['quelltyp'] = SourceRepository::isValidType($t) ? $t : '';
-        }
-        if ($type === 'person' || $type === 'organisation') {
+        if ($type === 'person' || $type === 'werk') {
             $filters['feld'] = Validator::text((string) ($_GET['feld'] ?? ''), 120);
-        }
-        if ($type === 'person' || $type === 'organisation' || $type === 'activity') {
             $filters['haltung'] = in_array($_GET['haltung'] ?? '', ['pro', 'anti'], true) ? (string) $_GET['haltung'] : '';
         }
 
         $sortWhitelist = [
             'person' => ['name', 'updated_at'],
-            'organisation' => ['name', 'updated_at'],
-            'activity' => ['title', 'updated_at', 'event_date'],
-            'source' => ['title', 'updated_at', 'published_at'],
+            'werk'   => ['title', 'year', 'updated_at'],
         ];
         $sort = (string) ($_GET['sortierung'] ?? '');
-        $filters['sortierung'] = in_array($sort, $sortWhitelist[$type], true) ? $sort : ($type === 'person' || $type === 'organisation' ? 'name' : 'updated_at');
+        $filters['sortierung'] = in_array($sort, $sortWhitelist[$type] ?? [], true)
+            ? $sort
+            : ($type === 'person' ? 'name' : ($type === 'werk' ? 'title' : 'updated_at'));
         $filters['richtung'] = ($_GET['richtung'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         return $filters;
@@ -598,9 +595,7 @@ final class CrudController
 
         if ($filters['q'] !== '') {
             $like = '%' . PersonRepository::escapeLike($filters['q']) . '%';
-            $cols = $type === 'person' ? ['name', 'stage_name', 'slug']
-                : ($type === 'organisation' ? ['name', 'slug']
-                : ($type === 'activity' ? ['title', 'slug', 'description'] : ['title', 'slug', 'publisher']));
+            $cols = $type === 'person' ? ['name', 'stage_name', 'slug'] : ['title', 'slug', 'description'];
             $parts = [];
             foreach ($cols as $col) {
                 $parts[] = "t.{$col} LIKE ?";
@@ -614,25 +609,17 @@ final class CrudController
             $params[] = $filters['status'];
         }
 
-        if (!empty($filters['kategorie'])) {
-            $where[] = 't.category = ?';
-            $params[] = $filters['kategorie'];
-        }
-        if (!empty($filters['quelltyp'])) {
-            $where[] = 't.source_type = ?';
-            $params[] = $filters['quelltyp'];
-        }
         if (!empty($filters['haltung'])) {
             $where[] = 't.stance = ?';
             $params[] = $filters['haltung'];
         }
         if (!empty($filters['feld'])) {
-            $pivot = $type === 'person' ? 'pc_person_fields' : 'pc_organisation_fields';
-            $fk = $type === 'person' ? 'person_id' : 'organisation_id';
+            $pivot = $type === 'person' ? 'pc_person_fields' : 'pc_work_fields';
+            $fk = $type === 'person' ? 'person_id' : 'werk_id';
             $where[] = "EXISTS (SELECT 1 FROM {$pivot} pf WHERE pf.{$fk} = t.id AND pf.field_id = "
                 . '(SELECT id FROM pc_fields WHERE slug = ? AND kind = ?))';
             $params[] = $filters['feld'];
-            $params[] = $type === 'person' ? 'person' : 'organisation';
+            $params[] = $type === 'person' ? 'person' : 'werk';
         }
 
         return [$where, $params];
@@ -640,43 +627,36 @@ final class CrudController
 
     private function listSelect(string $type): string
     {
-        return match ($type) {
-            'person' => "SELECT t.*, t.name AS sort_title,
+        if ($type === 'person') {
+            return "SELECT t.*, t.name AS sort_title,
                     (SELECT GROUP_CONCAT(f.name ORDER BY f.sort, f.name SEPARATOR ', ')
                        FROM pc_person_fields pf JOIN pc_fields f ON f.id = pf.field_id
                       WHERE pf.person_id = t.id) AS field_names,
-                    (SELECT COUNT(*) FROM pc_activity_persons ap WHERE ap.person_id = t.id) AS link_count",
-            'organisation' => "SELECT t.*, t.name AS sort_title,
-                    (SELECT GROUP_CONCAT(f.name ORDER BY f.sort, f.name SEPARATOR ', ')
-                       FROM pc_organisation_fields ofx JOIN pc_fields f ON f.id = ofx.field_id
-                      WHERE ofx.organisation_id = t.id) AS field_names",
-            'activity' => "SELECT t.*, t.title AS sort_title,
-                    (SELECT COUNT(*) FROM pc_activity_sources asrc WHERE asrc.activity_id = t.id) AS link_count",
-            default => "SELECT t.*, t.title AS sort_title,
-                    (SELECT COUNT(*) FROM pc_activity_sources asrc WHERE asrc.source_id = t.id) AS link_count",
-        };
+                    (SELECT COUNT(*) FROM pc_work_persons wp WHERE wp.person_id = t.id) AS link_count";
+        }
+
+        return "SELECT t.*, t.title AS sort_title,
+                (SELECT GROUP_CONCAT(f.name ORDER BY f.sort, f.name SEPARATOR ', ')
+                   FROM pc_work_fields wf JOIN pc_fields f ON f.id = wf.field_id
+                  WHERE wf.werk_id = t.id) AS field_names,
+                (SELECT COUNT(*) FROM pc_work_persons wp WHERE wp.werk_id = t.id) AS link_count";
     }
 
     /** Grund für eine blockierte Freigabe oder null. */
     private function publishBlockReason(string $type, array $record): ?string
     {
-        if ($type === 'person' || $type === 'organisation') {
-            if (trim((string) ($record['description'] ?? '')) === '') {
-                return 'Für die Freigabe wird eine Beschreibung benötigt (Kontextpflicht, Spezifikation §9).';
-            }
+        if (trim((string) ($record['description'] ?? '')) === '') {
+            return 'Für die Freigabe wird eine Beschreibung benötigt (Kontextpflicht, Spezifikation §9).';
         }
 
-        if ($type === 'source') {
-            if (trim((string) ($record['url'] ?? '')) === '' && trim((string) ($record['archive_url'] ?? '')) === '') {
-                return 'Eine Quelle braucht eine Quellen-URL oder eine Archiv-URL.';
+        if ($type === 'person') {
+            $count = (int) Database::value(
+                'SELECT COUNT(*) FROM pc_sources WHERE person_id = ?',
+                [(int) $record['id']]
+            );
+            if ($count === 0) {
+                return 'Für die Freigabe wird mindestens eine Quelle benötigt (Belegpflicht, Spezifikation §9).';
             }
-        }
-
-        if ($type === 'activity'
-            && in_array($record['category'], ['funding', 'org_support'], true)
-            && !ActivityRepository::hasPublishedSource((int) $record['id'])) {
-            return 'Finanzielle Unterstützung / Unterstützung einer Organisation darf nur '
-                . 'mit mindestens einer freigegebenen Quelle veröffentlicht werden.';
         }
 
         return null;

@@ -81,7 +81,7 @@ und `dist/`.
 ## 5. Erste Anmeldung
 
 `https://<host>/<pfad>/admin/` mit den Zugangsdaten aus config.php aufrufen.
-Erste Schritte: Quellen anlegen → Personen/Organisationen → Aktivitäten
+Erste Schritte: Personen anlegen (Quellen direkt am Profil) → Werke anlegen → Personen verknüpfen
 verknüpfen → über „Zur Prüfung einreichen“ in den Freigabeprozess geben →
 als Redakteur freigeben.
 

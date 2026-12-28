@@ -7,28 +7,25 @@ declare(strict_types=1);
 namespace PC\Controllers;
 
 use PC\Database;
-use PC\Repositories\ActivityRepository;
 use PC\Repositories\FieldRepository;
+use PC\Repositories\WorkRepository;
 
 final class HomeController
 {
     public function index(array $params = []): void
     {
         $stats = [
-            'persons'       => (int) Database::value(
+            'persons' => (int) Database::value(
                 "SELECT COUNT(*) FROM pc_persons WHERE review_status = 'published'"),
-            'organisations' => (int) Database::value(
-                "SELECT COUNT(*) FROM pc_organisations WHERE review_status = 'published'"),
-            'activities'    => (int) Database::value(
-                "SELECT COUNT(*) FROM pc_activities WHERE review_status = 'published'"),
-            'sources'       => (int) Database::value(
-                "SELECT COUNT(*) FROM pc_sources WHERE review_status = 'published'"),
+            'works'   => (int) Database::value(
+                "SELECT COUNT(*) FROM pc_works WHERE review_status = 'published'"),
+            'sources' => (int) Database::value('SELECT COUNT(*) FROM pc_sources'),
         ];
 
         pc_render('home', [
             'stats'    => $stats,
             'fields'   => FieldRepository::all('person'),
-            'recent'   => ActivityRepository::recentPublished(5),
+            'recent'   => WorkRepository::recentPublished(5),
         ], pc_setting('slogan', 'Their words. Their actions. The facts.'), [
             'nav' => 'home',
         ]);

@@ -3,8 +3,10 @@ declare(strict_types=1);
 /**
  * PrideChecker — Entitätskonfiguration für die generische Verwaltung.
  *
- * Table-driven: Ein CrudController bedient alle vier Datentypen über
- * diese Spezifikation (Felder, Validierung, Verknüpfungen, Listen).
+ * Table-driven: Ein CrudController bedient alle Datentypen über diese
+ * Spezifikation (Felder, Validierung, Verknüpfungen, Listen). Ab 0.3.0:
+ * Personen und Werke; Quellen sind ein Inline-Editor im Personen-Formular
+ * (kein eigener Datentyp mit Verwaltungsmenü mehr).
  */
 
 namespace PC\Admin;
@@ -12,9 +14,10 @@ namespace PC\Admin;
 final class EntityConfig
 {
     /**
-     * Feldtypen: text, textarea, works (Liste je Zeile), url, date, enum,
-     * multi_field (Tätigkeitsbereiche), multi_relation (Token-Auswahl),
-     * person_orgs (Verbindungen mit Art/Anmerkung).
+     * Feldtypen: text, textarea, works (Liste je Zeile), url, date, year,
+     * stance, multi_field (Tätigkeitsbereiche/Medienart), werk_persons
+     * (Beteiligte mit Rolle). Datentyp 'person' erhält zusätzlich den
+     * Quellen-Inline-Editor.
      *
      * @return array<string, array>
      */
@@ -27,6 +30,7 @@ final class EntityConfig
                 'label'     => 'Person',
                 'label_pl'  => 'Personen',
                 'title_col' => 'name',
+                'sources'   => true,
                 'fields'    => [
                     'name'        => ['type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 190],
                     'stance'      => ['type' => 'stance', 'label' => 'Haltung', 'required' => true],
@@ -38,86 +42,23 @@ final class EntityConfig
                     'public_note' => ['type' => 'textarea', 'label' => 'Redaktionelle Hinweise & Korrekturen (öffentlich)', 'max' => 4000],
                     'internal_note' => ['type' => 'textarea', 'label' => 'Interne Notiz (erscheint nie öffentlich)', 'max' => 4000],
                 ],
-                'list_cols' => ['name', 'field_names', 'activity_count'],
             ],
 
-            'organisation' => [
-                'table'     => 'pc_organisations',
-                'repo'      => \PC\Repositories\OrganisationRepository::class,
-                'label'     => 'Organisation',
-                'label_pl'  => 'Organisationen',
-                'title_col' => 'name',
+            'werk' => [
+                'table'     => 'pc_works',
+                'repo'      => \PC\Repositories\WorkRepository::class,
+                'label'     => 'Werk',
+                'label_pl'  => 'Werke',
+                'title_col' => 'title',
                 'fields'    => [
-                    'name'        => ['type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 190],
+                    'title'       => ['type' => 'text', 'label' => 'Titel', 'required' => true, 'max' => 190],
                     'stance'      => ['type' => 'stance', 'label' => 'Haltung', 'required' => true],
+                    'year'        => ['type' => 'year', 'label' => 'Jahr (Erscheinungsjahr)'],
                     'description' => ['type' => 'textarea', 'label' => 'Beschreibung', 'max' => 8000],
-                    'website_url' => ['type' => 'url', 'label' => 'Offizielle Webseite'],
-                    'fields'      => ['type' => 'multi_field', 'label' => 'Tätigkeitsbereiche', 'kind' => 'organisation'],
+                    'fields'      => ['type' => 'multi_field', 'label' => 'Medienart', 'kind' => 'werk'],
                     'public_note' => ['type' => 'textarea', 'label' => 'Redaktionelle Hinweise & Korrekturen (öffentlich)', 'max' => 4000],
                     'internal_note' => ['type' => 'textarea', 'label' => 'Interne Notiz (erscheint nie öffentlich)', 'max' => 4000],
                 ],
-                'list_cols' => ['name', 'field_names'],
-            ],
-
-            'activity' => [
-                'table'     => 'pc_activities',
-                'repo'      => \PC\Repositories\ActivityRepository::class,
-                'label'     => 'Aktivität',
-                'label_pl'  => 'Aktivitäten',
-                'title_col' => 'title',
-                'fields'    => [
-                    'title'      => ['type' => 'text', 'label' => 'Titel', 'required' => true, 'max' => 190],
-                    'category'   => [
-                        'type' => 'enum', 'label' => 'Aktivitätskategorie', 'required' => true,
-                        'options' => [
-                            'statement'            => 'Öffentliche Aussage',
-                            'political_engagement' => 'Politisches Engagement',
-                            'funding'              => 'Finanzielle Unterstützung',
-                            'org_support'          => 'Unterstützung einer Organisation',
-                            'campaign'             => 'Teilnahme an Kampagnen',
-                            'other'                => 'Sonstige dokumentierte Aktivität',
-                        ],
-                    ],
-                    'event_date'  => ['type' => 'date', 'label' => 'Ereignisdatum'],
-                    'stance'      => ['type' => 'stance', 'label' => 'Haltung', 'required' => true],
-                    'description' => ['type' => 'textarea', 'label' => 'Beschreibung', 'max' => 12000],
-                    'context'     => ['type' => 'textarea', 'label' => 'Redaktioneller Kontext (öffentlich)', 'max' => 8000],
-                    'persons'     => ['type' => 'multi_relation', 'label' => 'Beteiligte Personen', 'target' => 'person'],
-                    'organisations' => ['type' => 'multi_relation', 'label' => 'Beteiligte Organisationen', 'target' => 'organisation'],
-                    'sources'     => ['type' => 'multi_relation', 'label' => 'Zugeordnete Quellen', 'target' => 'source'],
-                    'public_note' => ['type' => 'textarea', 'label' => 'Redaktionelle Hinweise & Korrekturen (öffentlich)', 'max' => 4000],
-                    'internal_note' => ['type' => 'textarea', 'label' => 'Interne Notiz (erscheint nie öffentlich)', 'max' => 4000],
-                ],
-                'list_cols' => ['title', 'category', 'event_date'],
-            ],
-
-            'source' => [
-                'table'     => 'pc_sources',
-                'repo'      => \PC\Repositories\SourceRepository::class,
-                'label'     => 'Quelle',
-                'label_pl'  => 'Quellen',
-                'title_col' => 'title',
-                'fields'    => [
-                    'title'        => ['type' => 'text', 'label' => 'Titel', 'required' => true, 'max' => 190],
-                    'url'          => ['type' => 'url', 'label' => 'Quellen-URL'],
-                    'publisher'    => ['type' => 'text', 'label' => 'Herausgeber', 'max' => 190],
-                    'author'       => ['type' => 'text', 'label' => 'Autor', 'max' => 190],
-                    'published_at' => ['type' => 'date', 'label' => 'Veröffentlichungsdatum'],
-                    'retrieved_at' => ['type' => 'date', 'label' => 'Abrufdatum'],
-                    'archive_url'  => ['type' => 'url', 'label' => 'Archiv-URL'],
-                    'source_type'  => [
-                        'type' => 'enum', 'label' => 'Quellentyp', 'required' => true,
-                        'options' => [
-                            'interview' => 'Originalinterview',
-                            'statement' => 'Öffentliche Erklärung',
-                            'social'    => 'Social-Media-Beitrag',
-                            'press'     => 'Pressebericht',
-                            'official'  => 'Offizielles Dokument',
-                            'other'     => 'Sonstige Quelle',
-                        ],
-                    ],
-                ],
-                'list_cols' => ['title', 'publisher', 'source_type', 'published_at'],
             ],
         ];
     }
@@ -127,14 +68,12 @@ final class EntityConfig
         return self::all()[$type] ?? null;
     }
 
-    /** Zieltabelle für Beziehungs-Auswahl (Lookup). */
+    /** Zieltabellen für Beziehungs-Auswahl (Lookup). */
     public static function relationTargets(): array
     {
         return [
-            'person'       => ['table' => 'pc_persons',       'label_col' => 'name'],
-            'organisation' => ['table' => 'pc_organisations', 'label_col' => 'name'],
-            'source'       => ['table' => 'pc_sources',       'label_col' => 'title'],
-            'activity'     => ['table' => 'pc_activities',    'label_col' => 'title'],
+            'person' => ['table' => 'pc_persons', 'label_col' => 'name'],
+            'werk'   => ['table' => 'pc_works',   'label_col' => 'title'],
         ];
     }
 }

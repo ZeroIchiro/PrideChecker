@@ -27,7 +27,7 @@ $navItems = [
     <link rel="icon" href="<?= pc_asset('img/logo.svg') ?>" type="image/svg+xml">
     <link rel="stylesheet" href="<?= pc_asset('css/admin.css') ?>">
 </head>
-<body class="admin-body" data-pc-base="<?= pc_e(pc_base_path()) ?>" data-pc-remove-label="<?= pc_e(pc_t('Verknüpfung entfernen')) ?>">
+<body class="admin-body" data-pc-base="<?= pc_e(pc_base_path()) ?>" data-pc-remove-label="<?= pc_e(pc_t('Verknüpfung entfernen')) ?>" data-pc-role-label="<?= pc_t('Rolle (z. B. Autorin)') ?>">
 <a class="skip-link" href="#main"><?= pc_t('Zum Inhalt springen') ?></a>
 
 <?php if ($auth_user !== null): ?>

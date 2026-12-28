@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /**
- * PrideChecker — Redaktions-Dashboard: Kennzahlen, Plausibilitätsprüfungen,
+ * PrideChecker — Redaktions-Dashboard: Kennzahlen, aktualisierte Einträge,
  * aktuelle Hinweise.
  */
 
@@ -14,7 +14,7 @@ final class DashboardController
 {
     public function index(array $params = []): void
     {
-        $types = ['person', 'organisation', 'activity', 'source'];
+        $types = ['person', 'werk'];
         $stats = [];
         foreach ($types as $type) {
             $config = EntityConfig::get($type);
@@ -28,29 +28,14 @@ final class DashboardController
             ];
         }
 
-        // Plausibilität: publizierte finanzielle Unterstützungen ohne freigegebene Quelle.
-        $warnings = Database::all(
-            "SELECT a.id, a.slug, a.title FROM pc_activities a
-             WHERE a.review_status = 'published'
-               AND a.category IN ('funding', 'org_support')
-               AND NOT EXISTS (
-                   SELECT 1 FROM pc_activity_sources asrc
-                   JOIN pc_sources s ON s.id = asrc.source_id
-                   WHERE asrc.activity_id = a.id AND s.review_status = 'published')"
-        );
-
         // Datensätze, die seit der letzten Überprüfung verändert wurden.
         $stale = Database::all(
             "SELECT 'person' AS kind, id, slug, name AS title, updated_at, last_reviewed_at
              FROM pc_persons WHERE review_status = 'published'
                AND updated_at > COALESCE(last_reviewed_at, '1970-01-01')
              UNION ALL
-             SELECT 'organisation', id, slug, name, updated_at, last_reviewed_at
-             FROM pc_organisations WHERE review_status = 'published'
-               AND updated_at > COALESCE(last_reviewed_at, '1970-01-01')
-             UNION ALL
-             SELECT 'activity', id, slug, title, updated_at, last_reviewed_at
-             FROM pc_activities WHERE review_status = 'published'
+             SELECT 'werk', id, slug, title, updated_at, last_reviewed_at
+             FROM pc_works WHERE review_status = 'published'
                AND updated_at > COALESCE(last_reviewed_at, '1970-01-01')
              ORDER BY updated_at DESC
              LIMIT 10"
@@ -63,7 +48,6 @@ final class DashboardController
 
         pc_render('admin/dashboard', [
             'stats'            => $stats,
-            'warnings'         => $warnings,
             'stale'            => $stale,
             'recentSubmissions' => $recentSubmissions,
             'submissionCounts' => SubmissionRepository::countByStatus(),
