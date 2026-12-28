@@ -204,9 +204,18 @@ final class SettingsController
         }
 
         pc_render('admin/legal', [
-            'imprint' => SettingRepository::get('legal_imprint'),
-            'privacy' => SettingRepository::get('legal_privacy'),
+            'imprint_de' => self::legalValue('legal_imprint_de', 'legal_imprint'),
+            'imprint_en' => SettingRepository::get('legal_imprint_en'),
+            'privacy_de' => self::legalValue('legal_privacy_de', 'legal_privacy'),
+            'privacy_en' => SettingRepository::get('legal_privacy_en'),
         ], pc_t('Rechtliches'), ['layout' => 'admin/layout', 'nav' => 'legal']);
+    }
+
+    /** Sprach-Variante; bei leerer Deutsch-Variante der 0.3.6-Einsprachig-Stand. */
+    private static function legalValue(string $keyDe, string $keyLegacy): string
+    {
+        $value = SettingRepository::get($keyDe);
+        return $value !== '' ? $value : SettingRepository::get($keyLegacy);
     }
 
     public function legalSave(array $params = []): void
@@ -216,8 +225,14 @@ final class SettingsController
             pc_redirect('admin');
         }
 
-        SettingRepository::set('legal_imprint', Validator::longText((string) ($_POST['imprint'] ?? ''), 100000));
-        SettingRepository::set('legal_privacy', Validator::longText((string) ($_POST['privacy'] ?? ''), 100000));
+        foreach (['imprint', 'privacy'] as $page) {
+            foreach (['de', 'en'] as $locale) {
+                SettingRepository::set(
+                    'legal_' . $page . '_' . $locale,
+                    Validator::longText((string) ($_POST[$page . '_' . $locale] ?? ''), 100000)
+                );
+            }
+        }
 
         Flash::set('ok', pc_t('Rechtstexte gespeichert.'));
         pc_redirect('admin/rechtliches');

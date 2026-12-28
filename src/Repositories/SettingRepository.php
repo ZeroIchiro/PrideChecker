@@ -14,7 +14,7 @@ final class SettingRepository
         'update_channel', 'update_auto', 'update_auto_dev', 'update_github_repo',
         'update_gitea_url', 'update_gitea_repo', 'dev_last_sha', 'release_last_version',
         'update_last_check', 'update_last_result',
-        'legal_imprint', 'legal_privacy'];
+        'legal_imprint_de', 'legal_imprint_en', 'legal_privacy_de', 'legal_privacy_en'];
 
     public static function get(string $name, string $default = ''): string
     {

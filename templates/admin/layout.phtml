@@ -33,6 +33,10 @@ $navItems = [
 <header class="admin-topbar">
     <div class="admin-topbar-inner">
         <a class="brand" href="<?= pc_url('admin') ?>"><span class="brand-name"><?= pc_e($siteName) ?></span><span class="brand-sub"><?= pc_t('Redaktion') ?></span></a>
+        <nav class="lang-nav" aria-label="<?= pc_e(pc_t('Sprache')) ?>">
+            <a href="<?= pc_e(pc_lang_switch_url('de')) ?>"<?= PC\I18n::locale() === 'de' ? ' aria-current="true"' : '' ?>>DE</a>
+            <a href="<?= pc_e(pc_lang_switch_url('en')) ?>"<?= PC\I18n::locale() === 'en' ? ' aria-current="true"' : '' ?>>EN</a>
+        </nav>
         <div class="admin-user">
             <span class="role-badge role-<?= pc_e($auth_user['role']) ?>"><?= pc_e(pc_t(['admin' => 'Administrator', 'editor' => 'Redakteur', 'author' => 'Autor'][$auth_user['role']] ?? $auth_user['role'])) ?></span>
             <span><?= pc_e($auth_user['username']) ?></span>

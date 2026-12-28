@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace PC\Controllers;
 
 use PC\Repositories\SettingRepository;
+use PC\I18n;
 
 final class StaticPageController
 {
@@ -36,7 +37,19 @@ final class StaticPageController
 
     private function legal(string $headline, string $noticeKey, string $settingKey): void
     {
-        $content = trim(SettingRepository::get($settingKey));
+        // Inhalte liegen pro Sprache; die öffentliche Seite serviert die
+        // Sprache des Besuchers und fällt andernfalls auf die jeweils
+        // andere zurück. Beide leer → Platzhalter-Hinweis.
+        $locale = I18n::locale();
+        $other = $locale === 'de' ? 'en' : 'de';
+        $content = trim(SettingRepository::get($settingKey . '_' . $locale));
+        if ($content === '') {
+            $content = trim(SettingRepository::get($settingKey . '_' . $other));
+        }
+        if ($content === '') {
+            // Übernahme aus 0.3.6 (einsprachige Pflege) als letzter Fallback.
+            $content = trim(SettingRepository::get($settingKey));
+        }
         pc_render('rechtliches', [
             'headline' => pc_t($headline),
             'notice'   => pc_t($noticeKey),

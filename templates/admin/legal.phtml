@@ -1,6 +1,8 @@
 <?php
-/** PrideChecker — Admin: Rechtstexte (Impressum/Datenschutz).
- * Variablen: $imprint, $privacy — freies HTML, wird öffentlich ungefiltert gerendert. */
+/** PrideChecker — Admin: Rechtstexte (Impressum/Datenschutz), pro Sprache.
+ * Variablen: $imprint_de, $imprint_en, $privacy_de, $privacy_en — freies HTML,
+ * wird öffentlich in der Besuchersprache gerendert (Fallback: andere Sprache). */
+$langNames = \PC\Languages::all();
 ?>
 <h1><?= pc_t('Rechtliches') ?></h1>
 <p class="muted"><?= pc_e(pc_t('admin.legal.help')) ?></p>
@@ -11,19 +13,27 @@
     <section class="admin-block">
         <h2><?= pc_t('Impressum') ?></h2>
         <div class="field">
-            <label for="f-legal-imprint"><?= pc_t('Inhalt (HTML)') ?></label>
-            <textarea id="f-legal-imprint" name="imprint" rows="16" spellcheck="true"><?= pc_e($imprint) ?></textarea>
-            <p class="field-help"><?= pc_e(pc_t('admin.legal.fallback')) ?></p>
+            <label for="f-legal-imprint-de"><?= pc_e($langNames['de'] ?? 'Deutsch') ?></label>
+            <textarea id="f-legal-imprint-de" name="imprint_de" rows="14" spellcheck="true"><?= pc_e($imprint_de) ?></textarea>
         </div>
+        <div class="field">
+            <label for="f-legal-imprint-en"><?= pc_e($langNames['en'] ?? 'English') ?></label>
+            <textarea id="f-legal-imprint-en" name="imprint_en" rows="14" spellcheck="true"><?= pc_e($imprint_en) ?></textarea>
+        </div>
+        <p class="field-help"><?= pc_e(pc_t('admin.legal.fallback')) ?></p>
     </section>
 
     <section class="admin-block">
         <h2><?= pc_t('Datenschutz') ?></h2>
         <div class="field">
-            <label for="f-legal-privacy"><?= pc_t('Inhalt (HTML)') ?></label>
-            <textarea id="f-legal-privacy" name="privacy" rows="24" spellcheck="true"><?= pc_e($privacy) ?></textarea>
-            <p class="field-help"><?= pc_e(pc_t('admin.legal.fallback')) ?></p>
+            <label for="f-legal-privacy-de"><?= pc_e($langNames['de'] ?? 'Deutsch') ?></label>
+            <textarea id="f-legal-privacy-de" name="privacy_de" rows="20" spellcheck="true"><?= pc_e($privacy_de) ?></textarea>
         </div>
+        <div class="field">
+            <label for="f-legal-privacy-en"><?= pc_e($langNames['en'] ?? 'English') ?></label>
+            <textarea id="f-legal-privacy-en" name="privacy_en" rows="20" spellcheck="true"><?= pc_e($privacy_en) ?></textarea>
+        </div>
+        <p class="field-help"><?= pc_e(pc_t('admin.legal.fallback')) ?></p>
     </section>
 
     <div class="form-actions">

@@ -504,8 +504,8 @@ return [
     'Mindestlänge Suchbegriff (1–10)' => 'Minimum search term length (1–10)',
     'admin.fields.note' => 'The default fields (authors, musicians, screen, directing …) were created during installation. In version 0.1.0 additions are made via the pc_fields database table; a management UI is planned for 0.2.0.',
 
-    'admin.legal.help' => 'Free HTML is allowed (links, lists, address blocks). Pages left empty show the placeholder notice. Content is rendered unfiltered — please review carefully.',
-    'admin.legal.fallback' => 'Without content, the public page shows the placeholder notice.',
+    'admin.legal.help' => 'Free HTML is allowed (links, lists, address blocks). One field per language: the public page serves the visitor\'s language and falls back to the other one. Content is rendered unfiltered — please review carefully.',
+    'admin.legal.fallback' => 'Without content in either language, the public page shows the placeholder notice.',
     'Rechtliches' => 'Legal',
     'Inhalt (HTML)' => 'Content (HTML)',
     'Rechtstexte gespeichert.' => 'Legal texts saved.',
