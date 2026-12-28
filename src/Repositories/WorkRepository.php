@@ -39,15 +39,9 @@ final class WorkRepository
 
         $q = trim((string) ($filters['q'] ?? ''));
         if ($q !== '') {
-            $where[] = '(w.title LIKE ? OR w.description LIKE ?)';
+            $where[] = '(w.title LIKE ? OR w.alt_titles LIKE ? OR w.description LIKE ?)';
             $like = '%' . PersonRepository::escapeLike($q) . '%';
-            array_push($params, $like, $like);
-        }
-
-        $stance = (string) ($filters['stance'] ?? '');
-        if (in_array($stance, ['pro', 'anti'], true)) {
-            $where[] = 'w.stance = ?';
-            $params[] = $stance;
+            array_push($params, $like, $like, $like);
         }
 
         $fieldSlug = trim((string) ($filters['field'] ?? ''));
@@ -71,7 +65,7 @@ final class WorkRepository
         $offset = ($page - 1) * $perPage;
 
         $items = Database::all(
-            "SELECT w.id, w.slug, w.title, w.stance, w.year, w.description,
+            "SELECT w.id, w.slug, w.title, w.year, w.description,
                     (SELECT GROUP_CONCAT(f.name ORDER BY f.sort, f.name SEPARATOR ', ')
                        FROM pc_work_fields wf JOIN pc_fields f ON f.id = wf.field_id
                       WHERE wf.werk_id = w.id) AS field_names,
@@ -116,7 +110,7 @@ final class WorkRepository
     public static function recentPublished(int $limit = 5): array
     {
         return Database::all(
-            "SELECT w.id, w.slug, w.title, w.stance, w.year,
+            "SELECT w.id, w.slug, w.title, w.year,
                     (SELECT GROUP_CONCAT(p.name ORDER BY p.name SEPARATOR ', ')
                        FROM pc_work_persons wp JOIN pc_persons p ON p.id = wp.person_id
                       WHERE wp.werk_id = w.id AND p.review_status = 'published') AS person_names

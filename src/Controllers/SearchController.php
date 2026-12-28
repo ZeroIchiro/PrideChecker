@@ -97,7 +97,6 @@ final class SearchController
             'slug'     => $w['slug'],
             'url'      => pc_url('werk/' . rawurlencode($w['slug'])),
             'title'    => $w['title'],
-            'stance'   => $w['stance'],
             'subtitle' => $w['year'] !== null ? (string) $w['year'] : null,
             'text'     => pc_excerpt((string) ($w['description'] ?? ''), 140),
             'meta'     => implode(', ', array_filter([

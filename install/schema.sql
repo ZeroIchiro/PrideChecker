@@ -55,8 +55,8 @@ CREATE TABLE IF NOT EXISTS pc_works (
     id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     slug             VARCHAR(190) NOT NULL,
     title            VARCHAR(190) NOT NULL,
-    stance           ENUM('anti','pro') NOT NULL DEFAULT 'anti',
     year             SMALLINT UNSIGNED NULL,
+    alt_titles       TEXT NULL,
     description      TEXT NULL,
     public_note      TEXT NULL,
     internal_note    TEXT NULL,
@@ -68,7 +68,6 @@ CREATE TABLE IF NOT EXISTS pc_works (
     UNIQUE KEY uq_slug (slug),
     KEY idx_status (review_status),
     KEY idx_title (title),
-    KEY idx_stance (stance),
     KEY idx_year (year)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 

@@ -24,13 +24,6 @@
             <?php endforeach; ?>
         </select>
 
-        <label class="visually-hidden" for="f-stance">Haltung</label>
-        <select id="f-stance" name="haltung">
-            <option value=""><?= pc_t('Alle Haltungen') ?></option>
-            <option value="pro"<?= $filters['stance'] === 'pro' ? ' selected' : '' ?>><?= pc_t('Pro') ?></option>
-            <option value="anti"<?= $filters['stance'] === 'anti' ? ' selected' : '' ?>><?= pc_t('Anti') ?></option>
-        </select>
-
         <button type="submit" class="btn btn-primary"><?= pc_t('Filtern') ?></button>
         <a class="btn btn-ghost" href="<?= pc_url('werke') ?>"><?= pc_t('Zurücksetzen') ?></a>
     </form>
@@ -46,8 +39,7 @@
         <div class="card-grid">
             <?php foreach ($result['items'] as $werk): ?>
                 <article class="card">
-                    <h2><a href="<?= pc_url('werk/' . rawurlencode($werk['slug'])) ?>"><?= pc_e($werk['title']) ?></a>
-                        <span class="badge badge-stance badge-stance-<?= pc_e($werk['stance']) ?>"><?= pc_t($werk['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span></h2>
+                    <h2><a href="<?= pc_url('werk/' . rawurlencode($werk['slug'])) ?>"><?= pc_e($werk['title']) ?></a></h2>
                     <p class="card-meta">
                         <?php if (!empty($werk['year'])): ?><span><?= (int) $werk['year'] ?></span><?php endif; ?>
                         <?php if (!empty($werk['field_names'])): ?><span><?= pc_e($werk['field_names']) ?></span><?php endif; ?>

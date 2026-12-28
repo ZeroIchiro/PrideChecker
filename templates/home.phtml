@@ -12,7 +12,7 @@
 
         <form class="hero-search" action="<?= pc_url('suche') ?>" method="get" role="search">
             <label class="visually-hidden" for="hero-q">Person oder Organisation suchen</label>
-            <input type="search" id="hero-q" name="q" placeholder="<?= pc_e(pc_t('Person oder Organisation suchen …')) ?>"
+            <input type="search" id="hero-q" name="q" placeholder="<?= pc_e(pc_t('Person oder Werk suchen …')) ?>"
                    autocomplete="off" data-pc-suggest
                    value="<?= pc_e((string) ($_GET['q'] ?? '')) ?>">
             <button type="submit" class="btn btn-primary"><?= pc_t('Suchen') ?></button>
@@ -106,7 +106,6 @@
             <?php foreach ($recent as $werk): ?>
                 <article class="activity-item">
                     <div class="activity-meta">
-                        <span class="badge badge-stance badge-stance-<?= pc_e($werk['stance']) ?>"><?= pc_t($werk['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span>
                         <?php if (!empty($werk['year'])): ?>
                             <span><?= (int) $werk['year'] ?></span>
                         <?php endif; ?>

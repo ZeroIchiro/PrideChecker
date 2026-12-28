@@ -52,8 +52,8 @@ final class EntityConfig
                 'title_col' => 'title',
                 'fields'    => [
                     'title'       => ['type' => 'text', 'label' => 'Titel', 'required' => true, 'max' => 190],
-                    'stance'      => ['type' => 'stance', 'label' => 'Haltung', 'required' => true],
                     'year'        => ['type' => 'year', 'label' => 'Jahr (Erscheinungsjahr)'],
+                    'alt_titles'  => ['type' => 'works', 'label' => 'Weitere Titel (eines pro Zeile)'],
                     'description' => ['type' => 'textarea', 'label' => 'Beschreibung', 'max' => 8000],
                     'fields'      => ['type' => 'multi_field', 'label' => 'Medienart', 'kind' => 'werk'],
                     'public_note' => ['type' => 'textarea', 'label' => 'Redaktionelle Hinweise & Korrekturen (öffentlich)', 'max' => 4000],

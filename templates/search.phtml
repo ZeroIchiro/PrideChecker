@@ -66,8 +66,7 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['stance
                     <div class="org-grid compact">
                         <?php foreach ($r['items'] as $w): ?>
                             <a class="card" href="<?= pc_url('werk/' . rawurlencode($w['slug'])) ?>">
-                                <h2><?= pc_e($w['title']) ?>
-                                    <span class="badge badge-stance badge-stance-<?= pc_e($w['stance']) ?>"><?= pc_t($w['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span></h2>
+                                <h2><?= pc_e($w['title']) ?></h2>
                                 <span class="person-meta"><?= pc_e(trim(($w['field_names'] ?? '') . ' · ' . ($w['person_names'] ?? ''), ' ·') ?: '') ?></span>
                             </a>
                         <?php endforeach; ?>

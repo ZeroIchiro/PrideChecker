@@ -26,10 +26,10 @@ verbreitet und keine automatischen Einstufungen vorgenommen.
 | Datentyp | Tabelle | Zweck |
 |---|---|---|
 | Personen | `pc_persons` | Autor:innen, Musiker:innen, Schauspiel, Regie, … |
-| Werke | `pc_works` | Serien, Filme, Bücher, Musik u. a. — mit Medienart, Jahr und Beteiligten (Rolle) |
+| Werke | `pc_works` | Serien, Filme, Bücher, Musik u. a. — mit Medienart, Jahr, weiteren Titeln und Beteiligten (Rolle) |
 | Quellen | `pc_sources` | Direkt dem Personen-Profil zugeordnet: Primär-/Sekundär-Belege mit Archiv-URL |
 
-Jeder Eintrag trägt eine **Haltung** (Pro/Anti, grün/rot markiert): „Anti"
+Jeder Creator-Eintrag trägt eine **Haltung** (Pro/Anti, grün/rot markiert): „Anti"
 dokumentiert Aussagen und Handlungen gegen LGBTQ+-Rechte, „Pro" dokumentiert
 öffentlich bekundete Unterstützung — so werden langfristig beide Richtungen
 erfasst, filterbar in Listen, Suche und API.

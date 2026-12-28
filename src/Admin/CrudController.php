@@ -542,6 +542,9 @@ final class CrudController
 
         if ($type === 'person' || $type === 'werk') {
             $filters['feld'] = Validator::text((string) ($_GET['feld'] ?? ''), 120);
+        }
+
+        if ($type === 'person') {
             $filters['haltung'] = in_array($_GET['haltung'] ?? '', ['pro', 'anti'], true) ? (string) $_GET['haltung'] : '';
         }
 

@@ -107,6 +107,17 @@ final class Installer
             $pdo->exec("ALTER TABLE pc_submissions MODIFY subject_type ENUM('person','werk','general') NOT NULL DEFAULT 'general'");
         }
 
+        // pc_works: Haltung entfällt (kommt über die Beteiligten), dafür
+        // „Weitere Titel" für fremdsprachige Titel.
+        $ws = $pdo->query("SHOW COLUMNS FROM pc_works LIKE 'stance'")->fetch();
+        if ($ws !== false) {
+            $pdo->exec("ALTER TABLE pc_works DROP COLUMN stance");
+        }
+        $at = $pdo->query("SHOW COLUMNS FROM pc_works LIKE 'alt_titles'")->fetch();
+        if ($at === false) {
+            $pdo->exec("ALTER TABLE pc_works ADD COLUMN alt_titles TEXT NULL AFTER year");
+        }
+
         // Personen: Haltungs-Spalte (Bestandsinstallationen 0.1.x).
         $stance = $pdo->query("SHOW COLUMNS FROM pc_persons LIKE 'stance'")->fetch();
         if ($stance === false) {

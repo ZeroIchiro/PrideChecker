@@ -26,7 +26,7 @@ $baseQuery = array_filter([
         <?php endforeach; ?>
     </select>
 
-    <?php if ($type === 'person' || $type === 'werk'): ?>
+    <?php if ($type === 'person'): ?>
         <label class="visually-hidden" for="l-stance">Haltung</label>
         <select id="l-stance" name="haltung">
             <option value=""><?= pc_t('Alle Haltungen') ?></option>
@@ -75,7 +75,7 @@ $baseQuery = array_filter([
                             <?php if (!empty($row['year'])): ?> · <?= (int) $row['year'] ?><?php endif; ?>
                         <?php endif; ?>
                     </td>
-                    <td><?php if (isset($row['stance'])): ?><span class="badge badge-stance badge-stance-<?= pc_e($row['stance']) ?>"><?= pc_t($row['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span><?php else: ?>—<?php endif; ?></td>
+                    <td><?php if ($type === 'person'): ?><span class="badge badge-stance badge-stance-<?= pc_e($row['stance']) ?>"><?= pc_t($row['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span><?php else: ?>—<?php endif; ?></td>
                     <td><span class="badge badge-status <?= pc_e(pc_status_class($row['review_status'])) ?>"><?= pc_e(pc_status_label($row['review_status'])) ?></span></td>
                     <td><?= pc_e(pc_format_datetime($row['updated_at'])) ?></td>
                     <td class="col-actions">

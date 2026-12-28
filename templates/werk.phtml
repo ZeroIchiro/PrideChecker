@@ -9,8 +9,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($werk['title']))
     <div class="container detail-head-grid">
         <div class="detail-id">
             <div>
-                <h1><?= pc_e($werk['title']) ?>
-                    <span class="badge badge-stance badge-stance-<?= pc_e($werk['stance']) ?>"><?= pc_t($werk['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span></h1>
+                <h1><?= pc_e($werk['title']) ?></h1>
                 <?php if (!empty($werk['year'])): ?>
                     <p class="stage-name"><?= pc_t('Jahr') ?>: <?= (int) $werk['year'] ?></p>
                 <?php endif; ?>
@@ -39,6 +38,21 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($werk['title']))
                 <p class="prose"><?= nl2br(pc_e($werk['description'])) ?></p>
             <?php else: ?>
                 <p class="muted"><?= pc_t('Keine Beschreibung hinterlegt.') ?></p>
+            <?php endif; ?>
+
+            <?php
+            $altTitles = array_values(array_filter(array_map(
+                static fn (string $line): string => trim($line),
+                explode("\n", (string) ($werk['alt_titles'] ?? ''))
+            ), static fn (string $line): bool => $line !== ''));
+            ?>
+            <?php if ($altTitles !== []): ?>
+                <h2><?= pc_t('Weitere Titel') ?></h2>
+                <ul class="works-list">
+                    <?php foreach ($altTitles as $altTitle): ?>
+                        <li><?= pc_e($altTitle) ?></li>
+                    <?php endforeach; ?>
+                </ul>
             <?php endif; ?>
         </section>
 

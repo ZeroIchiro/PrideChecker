@@ -67,7 +67,7 @@ Meldeformular, Auto-Updater (Einstellungs-Sektion, Live-Prüfung), Werk↔Person
 
 ### 6. Haltung (Pro/Anti)
 1. Redaktion: Anlegen/Bearbeiten zeigt den rot/grünen Schalter; Listen haben den Filter „Alle Haltungen/Pro/Anti" mit farbigen Badges.
-2. Öffentlich: Detailseiten und Karten zeigen das Badge; `/datenbank?haltung=pro` listet nur Pro-Einträge (dito `anti`), Such-API über `haltung=`.
+2. Öffentlich: Detailseiten und Karten zeigen das Badge; `/datenbank?haltung=pro` listet nur Pro-Einträge (dito `anti`), Such-API über `haltung=`. Werke tragen keine eigene Haltung — sie zeigen die Haltung ihrer Beteiligten.
 3. Meldeformular: Pflichtfeld „Ausrichtung" (Pro/Anti) — die Meldung zeigt die Haltung in der Redaktionsverwaltung.
 
 ### 6. Installer

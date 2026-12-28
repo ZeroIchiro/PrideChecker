@@ -112,7 +112,7 @@ final class PersonRepository
         ), static fn (string $line): bool => $line !== ''));
 
         $linkedWorks = Database::all(
-            "SELECT w.id, w.slug, w.title, w.stance, w.year, w.description, wp.role
+            "SELECT w.id, w.slug, w.title, w.year, w.description, wp.role
              FROM pc_work_persons wp
              JOIN pc_works w ON w.id = wp.werk_id
              WHERE wp.person_id = ? AND w.review_status = 'published'

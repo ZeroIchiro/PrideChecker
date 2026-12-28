@@ -65,7 +65,6 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
                     <?php foreach ($detail['linkedWorks'] as $werk): ?>
                         <article class="activity-item">
                             <div class="activity-meta">
-                                <span class="badge badge-stance badge-stance-<?= pc_e($werk['stance']) ?>"><?= pc_t($werk['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span>
                                 <?php if (!empty($werk['year'])): ?>
                                     <span><?= (int) $werk['year'] ?></span>
                                 <?php endif; ?>

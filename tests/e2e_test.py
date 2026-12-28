@@ -215,8 +215,8 @@ def main():
     token = browser.csrf_from(formHtml)
     m_action = re.search(r'<form method="post" action="([^"]+)" class="admin-form">', formHtml)
     code, url, _ = browser.post(m_action.group(1) if m_action else "/admin/werk", {
-        "pc_csrf": token, "title": "E2E-Werk", "stance": "pro", "year": "2020",
-        "description": "E2E-Testwerk mit explizit queerer Geschichte.",
+        "pc_csrf": token, "title": "E2E-Werk", "year": "2020",
+        "alt_titles": "E2E-Werk (Originaltitel)", "description": "E2E-Testwerk mit explizit queerer Geschichte.",
         "public_note": "", "internal_note": "",
         "field_ids[]": "", "person_ids[]": person_id, "werk_roles[]": "Autorin",
     })
@@ -235,7 +235,7 @@ def main():
     slug, _ = sql(f"SELECT slug FROM pridechecker.pc_works WHERE id={werk_id}")
     code, _, body = browser.get(f"/werk/{slug}")
     check("Werk öffentlich sichtbar", code == 200 and "E2E-Werk" in body)
-    check("Haltungs-Badge Pro am Werk", "badge-stance-pro" in body)
+    check("Weitere Titel am Werk sichtbar", "E2E-Werk (Originaltitel)" in body and "Weitere Titel" in body)
     check("Werk verlinkt Person mit Rolle", "/person/e2e-test-script-alert-1-script" in body and "Autorin" in body)
 
     # Person listet verknüpftes Werk
@@ -262,14 +262,14 @@ def main():
     code, _, body = browser.get("/datenbank?haltung=anti")
     check("Liste Filter haltung=anti ohne Treffer", "E2E-Test" not in body)
 
-    code, _, body = browser.get("/api/search?q=E2E-Werk&typ=werk&haltung=pro")
-    check("Such-API findet Werk (Filter haltung=pro)", json.loads(body)["total"] == 1)
+    code, _, body = browser.get("/api/search?q=E2E-Werk&typ=werk")
+    check("Such-API findet Werk", json.loads(body)["total"] == 1)
+    code, _, body = browser.get("/api/search?q=Originaltitel&typ=werk")
+    check("Suche findet weiteren Titel", json.loads(body)["total"] == 1)
     code, _, body = browser.get("/suche?q=E2E-Werk&typ=werk")
     check("Suchseite findet Werk", f"werk/{slug}" in body)
-    code, _, body = browser.get("/werke?haltung=pro")
-    check("Werkliste Filter haltung=pro", "E2E-Werk" in body)
-    code, _, body = browser.get("/werke?haltung=anti")
-    check("Werkliste Filter haltung=anti ohne Treffer", "E2E-Werk" not in body)
+    code, _, body = browser.get("/werke?q=Originaltitel")
+    check("Werkliste durchsucht weitere Titel", "E2E-Werk" in body)
 
     print("\n— Formulare: Hinweis/Korrektur + Spamschutz —")
     code, _, body = browser.get("/hinweis-einreichen")
