@@ -66,7 +66,7 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                 <?php if (!empty($field['manual'])): ?>
                     <?php continue; // wird im typspezifischen Block gerendert (z. B. Titel + Sprache in einer Zeile) ?>
                 <?php endif; ?>
-                <?php if ($field['type'] === 'multi_field'): ?>
+                <?php if ($field['type'] === 'multi_field' && empty($field['single'])): ?>
                     <?php continue; ?>
                 <?php endif; ?>
                 <div class="field">
@@ -103,6 +103,14 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                             <label class="stance-opt stance-pro"><input type="radio" name="<?= pc_e($key) ?>" value="pro"<?= ($values[$key] ?? '') === 'pro' ? ' checked' : '' ?>><span><?= pc_t('Pro') ?></span></label>
                             <label class="stance-opt stance-anti"><input type="radio" name="<?= pc_e($key) ?>" value="anti"<?= ($values[$key] ?? '') === 'anti' ? ' checked' : '' ?>><span><?= pc_t('Anti') ?></span></label>
                         </div>
+                    <?php elseif ($field['type'] === 'multi_field'): ?>
+                        <?php $werkFieldSelected = (array) ($values['field_ids'] ?? ($relations['field_ids'] ?? [])); ?>
+                        <select id="f-field-ids" name="field_ids[]" required>
+                            <option value=""><?= pc_t('Bitte wählen') ?></option>
+                            <?php foreach (($werk_fields ?? []) as $werkField): ?>
+                                <option value="<?= pc_e($werkField['id']) ?>"<?= in_array($werkField['id'], $werkFieldSelected) ? ' selected' : '' ?>><?= pc_e($werkField['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     <?php endif; ?>
 
                     <?php if (!empty($errors[$key])): ?><p class="field-error"><?= pc_e($errors[$key]) ?></p><?php endif; ?>
@@ -247,18 +255,6 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                 <section class="side-box">
                     <h2><?= pc_t('Tätigkeitsbereiche') ?></h2>
                     <?php $renderPicker('field_person', 'field_ids[]', $labels['field'] ?? [], 'Bereich suchen (z. B. Autor:innen) …'); ?>
-                </section>
-            <?php elseif ($type === 'werk'): ?>
-                <section class="side-box">
-                    <h2><?= pc_t('Art des Werks') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></h2>
-                    <div class="field">
-                        <select id="f-field-ids" name="field_ids[]" required>
-                            <option value=""><?= pc_t('Bitte wählen') ?></option>
-                            <?php foreach (($werk_fields ?? []) as $werkField): ?>
-                                <option value="<?= pc_e($werkField['id']) ?>"<?= in_array($werkField['id'], (array) ($relations['field_ids'] ?? [])) ? ' selected' : '' ?>><?= pc_e($werkField['name']) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
                 </section>
             <?php endif; ?>
         </aside>

@@ -396,9 +396,9 @@ final class CrudController
             // siehe EntityConfig: single + required.
             $fieldIds = array_values(array_filter((array) ($_POST['field_ids'] ?? [])));
             if (count($fieldIds) > 1) {
-                $errors['field_ids'] = \pc_t('Bitte genau eine Art des Werks auswählen.');
+                $errors['fields'] = \pc_t('Bitte genau eine Art des Werks auswählen.');
             } elseif (count($fieldIds) === 0) {
-                $errors['field_ids'] = \pc_t('Art des Werks ist erforderlich.');
+                $errors['fields'] = \pc_t('Art des Werks ist erforderlich.');
             }
 
             $n = 0;

@@ -62,7 +62,7 @@
                         <span class="person-meta">
                             <?= pc_e($person['field_names'] ?: pc_t('Tätigkeitsbereiche in Bearbeitung')) ?>
                         </span>
-                        <span class="person-count"><?= pc_e(pc_t(':n dokumentierte Aktivitäten', [':n' => (int) $person['activity_count']])) ?></span>
+                        <span class="person-count"><?= pc_e(pc_t(':n verknüpfte Werke', [':n' => (int) $person['werk_count']])) ?></span>
                     </a>
                 <?php endforeach; ?>
             </div>

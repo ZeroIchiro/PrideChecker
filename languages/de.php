@@ -20,9 +20,9 @@ return [
 
     'persons.empty.text' => 'Für diese Suche gibt es bisher keine freigegebenen Einträge. Neue Dokumentationen erscheinen erst nach redaktioneller Prüfung.',
 
-    'person.rel.disclaimer' => 'Eine Verbindung ist kein Beleg für die Unterstützung sämtlicher Positionen einer Organisation. Maßgeblich sind die jeweils dokumentierten Aktivitäten.',
+    'person.rel.disclaimer' => 'Eine Verbindung ist kein Beleg für die Unterstützung sämtlicher Aussagen oder Positionen der verknüpften Werke und Personen. Maßgeblich sind die jeweils dokumentierten Belege.',
 
-    'search.noquery.text' => 'Gib oben einen Suchbegriff ein oder nutze die Filter. Die Suche findet Namen, Künstlernamen, Organisationen, Aktivitäten und Branchen.',
+    'search.noquery.text' => 'Gib oben einen Suchbegriff ein oder nutze die Filter. Die Suche findet Personen (Namen, Künstlernamen, Beschreibung) und Werke (Titel, weitere Titel, Beschreibung).',
     'search.notfound.text' => 'Es gibt keine freigegebenen Einträge zu dieser Suche. Vorschlag: Suchbegriff kürzen oder Filter lösen.',
 
     'methodik.standard1.strong' => 'Keine unbelegten Anschuldigungen.',
