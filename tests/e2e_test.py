@@ -397,6 +397,8 @@ def main():
         check("Hinweis nach Übernahme resolved", status == "resolved", f"(got {status})")
         note, _ = sql(f"SELECT admin_note FROM pridechecker.pc_submissions WHERE id={hint_id}")
         check("Übernahmeverweis in Notiz", "Übernommen als Werk" in note, f"(got {note})")
+    code, _, formHtml = browser.get(f"/admin/person/neu?hinweis={hint_id}")
+    check("Person-Formular aus Hinweis vorbefüllt (Name + Haltung)", "E2E-Hinweis 1" in formHtml and 'value="pro" checked' in formHtml)
     code, _, _ = browser.post("/admin/logout", {"pc_csrf": browser.csrf_from(browser.get("/admin")[2])})
 
     print("\n— i18n (Sprachumschalter) —")

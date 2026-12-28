@@ -91,6 +91,11 @@ final class CrudController
             } else {
                 $values[$config['title_col']] = $sourceHint['subject_label'];
                 $values['description'] = $sourceHint['message'];
+                // Haltung der Meldung übernehmen — nur Personen haben eine
+                // eigene Haltung; Werke beziehen sie aus den Beteiligten.
+                if ($params['type'] === 'person' && !empty($sourceHint['stance'])) {
+                    $values['stance'] = $sourceHint['stance'];
+                }
             }
         }
 
