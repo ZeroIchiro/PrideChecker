@@ -246,6 +246,9 @@ def main():
     code, _, body = browser.get("/api/search?q=E2E&typ=person")
     data = json.loads(body)
     check("Such-API findet freigegebene Person", data["total"] >= 1)
+    check("Such-API liefert korrekte Haltung (pro)",
+          all(item["stance"] == "pro" for item in data["items"]),
+          str([item.get("stance") for item in data["items"]]))
     check("Such-API liefert nur Felder ohne interne Notizen",
           all("internal_note" not in json.dumps(item) for item in data["items"]))
 

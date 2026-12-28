@@ -74,7 +74,7 @@ final class PersonRepository
         $offset = ($page - 1) * $perPage;
 
         $items = Database::all(
-            "SELECT p.id, p.slug, p.name, p.stage_name, p.description, p.image_url,
+            "SELECT p.id, p.slug, p.name, p.stage_name, p.stance, p.description, p.image_url,
                     (SELECT COUNT(*) FROM pc_work_persons wp
                        JOIN pc_works w ON w.id = wp.werk_id
                       WHERE wp.person_id = p.id AND w.review_status = 'published') AS werk_count,
