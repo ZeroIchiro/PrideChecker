@@ -21,7 +21,7 @@
             .catch(function () { return { items: [] }; });
     }
 
-    var typeLabels = { person: 'Person', organisation: 'Organisation', activity: 'Aktivität' };
+    var typeLabels = { person: 'Person', werk: 'Werk' };
 
     function render(box, groups) {
         box.innerHTML = '';
@@ -76,13 +76,11 @@
             timer = setTimeout(function () {
                 Promise.all([
                     fetchJson(apiUrl(q, 'person')),
-                    fetchJson(apiUrl(q, 'organisation')),
-                    fetchJson(apiUrl(q, 'activity'))
+                    fetchJson(apiUrl(q, 'werk'))
                 ]).then(function (results) {
                     render(box, [
                         { type: 'person', items: results[0].items },
-                        { type: 'organisation', items: results[1].items },
-                        { type: 'activity', items: results[2].items }
+                        { type: 'werk', items: results[1].items }
                     ]);
                 });
             }, DEBOUNCE_MS);
