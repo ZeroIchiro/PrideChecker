@@ -9,7 +9,10 @@
 
 ## 1. Datenbank anlegen
 
-Als DB-Administrator ausführen (Passwort ersetzen):
+Als DB-Administrator ausführen (Passwort ersetzen). **Optional:** Der
+Web-Installer (Variante A, Schritt 3) kann die Datenbank selbst anlegen,
+wenn der Datenbank-Benutzer das Recht `CREATE` hat — dann entfällt dieser
+Schritt.
 
 ```sql
 CREATE DATABASE pridechecker CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -22,27 +25,7 @@ FLUSH PRIVILEGES;
 Der Anwendungsbenutzer braucht die DDL-Rechte nur für `bin/install.php` und
 `bin/uninstall.php`; für den laufenden Betrieb reichen SELECT/INSERT/UPDATE/DELETE.
 
-## 2. Konfiguration
-
-```bash
-cd /pfad/zu/pridechecker
-cp config/config.example.php config/config.php   # Werte eintragen
-chmod 640 config/config.php                       # Besitzer: Betreiber, Gruppe: Webserver
-```
-
-- `db.*` — Zugangsdaten aus Schritt 1
-- `install.admin_user` / `install.admin_pass` — Erstzugang (mindestens 8 Zeichen);
-  wird nur beim ersten `bin/install.php`-Lauf verwendet, danach kann der Eintrag
-  aus config.php entfernt werden
-- `app.ip_salt` — zufällige Zeichenkette für den IP-Hash im Spamschutz
-  (z. B. `openssl rand -hex 16`)
-- `app.https` — `true` erzwingt Secure-Cookies, wenn die Seite hinter HTTPS läuft
-
-`config/config.php` enthält Zugangsdaten und darf nicht in Repositories
-gelangen. `.htaccess` blockiert den Direktzugriff auf `config/`, `src/`,
-`templates/`, `install/`, `bin/`, `docs/` und `dist/`.
-
-## 3. Apache
+## 2. Apache
 
 `mod_rewrite` aktivieren und dem Projektverzeichnis `AllowOverride All` geben,
 z. B. `/etc/apache2/conf-available/pridechecker.conf`:
@@ -59,15 +42,41 @@ Dann `a2enmod rewrite && a2enconf pridechecker && systemctl reload apache2`.
 Die Installation funktioniert sowohl im Docroot (`/`) als auch in Unterordnern
 (z. B. `https://host/pridechecker/`) — die Basis-URL wird automatisch erkannt.
 
-## 4. Schema und Seeds
+## 3. Installation — Variante A: Web-Installer (empfohlen)
+
+Im Browser `https://<host>/<pfad>/install.php` öffnen. Der Installer:
+
+- prüft die Voraussetzungen (PHP-Version, Erweiterungen, Schreibrechte),
+- nimmt Datenbank-Zugang und das Admin-Konto entgegen,
+- legt auf Wunsch die Datenbank an (dafür braucht der DB-Benutzer das Recht
+  `CREATE`; sonst Datenbank vorher wie in Schritt 1 anlegen),
+- schreibt `config/config.php` und erstellt Schema + Standarddaten — und
+  **sperrt sich danach selbst** (bei vorhandener Konfiguration zeigt er nur
+  noch einen Hinweis).
+
+Während der Installation braucht der Webserver-Benutzer Schreibrecht auf `config/`:
 
 ```bash
+chgrp www-data config && chmod 775 config
+```
+
+Danach wieder entziehen (`chmod 755 config`); die Datei selbst setzt der
+Installer auf 640. Der Schritt „Datenbank anlegen“ aus Schritt 1 entfällt,
+wenn der Installer die Datenbank selbst erstellen darf.
+
+## 4. Installation — Variante B: Kommandozeile
+
+```bash
+cp config/config.example.php config/config.php   # Werte eintragen
+chmod 640 config/config.php                      # Besitzer: Betreiber, Gruppe: Webserver
 php bin/install.php
 ```
 
-Legt alle Tabellen (`install/schema.sql`), Standard-Tätigkeitsbereiche,
-Einstellungen und — falls keine Benutzer existieren — das Admin-Konto an.
-Wiederholtes Ausführen ist ungefährlich.
+Hinweise zu den Schlüsseln (`db.*`, `install.admin_user`/`admin_pass`,
+`app.ip_salt`, `app.https`) stehen in der Vorlage. `config/config.php` enthält
+Zugangsdaten und darf niemals in ein Repository. `.htaccess` blockiert den
+Direktzugriff auf `config/`, `src/`, `templates/`, `install/`, `bin/`, `docs/`
+und `dist/`.
 
 ## 5. Erste Anmeldung
 

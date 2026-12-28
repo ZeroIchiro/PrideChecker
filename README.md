@@ -44,12 +44,16 @@ Quelle veröffentlicht werden. Rollen: `author` (Entwürfe, Einreichen),
 
 ## Installation
 
-Siehe [`docs/INSTALL.md`](docs/INSTALL.md). Kurzform:
+Web-Installer (empfohlen): `install.php` im Browser aufrufen — prüft die
+Voraussetzungen, legt Datenbank (optional), Schema, Standarddaten und das
+Admin-Konto an und sperrt sich danach selbst. Alternativ per CLI:
 
 ```bash
 cp config/config.example.php config/config.php   # Werte eintragen
 php bin/install.php                              # Schema + Seeds + Admin-Konto
 ```
+
+Details: [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ## Tests
 

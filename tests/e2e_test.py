@@ -308,6 +308,10 @@ def main():
     count, _ = sql("SELECT COUNT(*) FROM pridechecker.pc_login_attempts WHERE username='e2e-sperr-test'")
     check("5 Fehlversuche protokolliert", count == "5", f"(got {count})")
 
+    print("\n— Web-Installer (Sperrzustand) —")
+    code, _, body = browser.get("/install.php")
+    check("Installer gesperrt (bereits installiert)", code == 200 and "Bereits installiert" in body)
+
     print("\n— i18n (Sprachumschalter) —")
     code, _, body = browser.get("/?lang=en")
     check("EN: Startseite übersetzt + lang-Attribut",

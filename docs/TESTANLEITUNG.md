@@ -6,7 +6,7 @@
 python3 tests/e2e_test.py http://localhost/pridechecker
 ```
 
-Erwartetes Ergebnis: **54 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
+Erwartetes Ergebnis: **55 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
 getestet gegen PHP 8.5.4 / MariaDB 11.8.6 / Apache 2.4). Die Suite räumt ihre
 Testdatensätze (Präfix `E2E-`) selbst auf.
 
@@ -62,3 +62,13 @@ und `lang`-Attribut).
 3. Ohne Parameter entscheidet `Accept-Language` des Browsers (Standard: Deutsch).
 4. `<html lang="…">` folgt der aktiven Sprache; Admin-Oberfläche ist ebenfalls übersetzt.
 5. Inhalte (Personen etc.) werden in ihrer Erfassungssprache angezeigt — die Übersetzung betrifft die Oberfläche.
+
+### 6. Installer
+1. **Gesperrter Zustand:** `/install.php` zeigt bei vorhandener Konfiguration nur den
+   Hinweis „Bereits installiert“ — kein Formular, keine Aktionen.
+2. **Volltest mit Selbstaufräumen:** `python3 tests/webinstaller_test.py` — sichert die
+   Konfiguration, installiert gegen eine Wegwerf-Datenbank (`pridechecker_installtest`),
+   verifiziert Schema, Standarddaten und Admin-Konto und stellt danach alles wieder her.
+3. Manuell: Konfiguration entfernen + `config/` für den Webserver beschreibbar machen →
+   Formular erscheint; nach Abschluss schreibt der Installer die Konfiguration und
+   sperrt sich selbst.
