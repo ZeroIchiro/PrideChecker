@@ -43,6 +43,25 @@ $renderPicker = static function (string $lookupType, string $name, array $select
     <div class="form-columns">
         <div class="form-main">
 
+            <?php if ($type === 'werk'): ?>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="f-title"><?= pc_t('Titel') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
+                        <input type="text" id="f-title" name="title" maxlength="190" value="<?= pc_e($values['title']) ?>">
+                        <?php if (!empty($errors['title'])): ?><p class="field-error"><?= pc_e($errors['title']) ?></p><?php endif; ?>
+                    </div>
+                    <div class="field">
+                        <label for="f-title-lang"><?= pc_t('Sprache (Haupttitel)') ?></label>
+                        <select id="f-title-lang" name="title_lang">
+                            <option value=""><?= pc_t('Sprache wählen …') ?></option>
+                            <?php foreach (\PC\Languages::all() as $code => $name): ?>
+                                <option value="<?= pc_e($code) ?>"<?= ($values['title_lang'] ?? '') === $code ? ' selected' : '' ?>><?= pc_e($name) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <?php foreach ($config['fields'] as $key => $field): ?>
                 <?php if (!empty($field['manual'])): ?>
                     <?php continue; // wird im typspezifischen Block gerendert (z. B. Titel + Sprache in einer Zeile) ?>
@@ -69,6 +88,9 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                                placeholder="https:// …" value="<?= pc_e($values[$key] ?? '') ?>">
                     <?php elseif ($field['type'] === 'date'): ?>
                         <input type="date" id="<?= $fieldId ?>" name="<?= pc_e($key) ?>" value="<?= pc_e($values[$key] ?? '') ?>">
+                    <?php elseif ($field['type'] === 'year'): ?>
+                        <input type="number" id="<?= $fieldId ?>" name="<?= pc_e($key) ?>" min="1900" max="2100" step="1"
+                               inputmode="numeric" value="<?= pc_e($values[$key] ?? '') ?>">
                     <?php elseif ($field['type'] === 'enum'): ?>
                         <select id="<?= $fieldId ?>" name="<?= pc_e($key) ?>">
                             <option value=""><?= pc_t('— bitte wählen —') ?></option>
@@ -128,23 +150,6 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                     <?php foreach ($errors as $ekey => $emsg): if (str_starts_with((string) $ekey, 'source_')): ?><p class="field-error"><?= pc_e($emsg) ?></p><?php endif; endforeach; ?>
                 </div>
             <?php elseif ($type === 'werk'): ?>
-                <div class="field-row">
-                    <div class="field">
-                        <label for="f-title"><?= pc_t('Titel') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
-                        <input type="text" id="f-title" name="title" maxlength="190" value="<?= pc_e($values['title']) ?>">
-                        <?php if (!empty($errors['title'])): ?><p class="field-error"><?= pc_e($errors['title']) ?></p><?php endif; ?>
-                    </div>
-                    <div class="field">
-                        <label for="f-title-lang"><?= pc_t('Sprache (Haupttitel)') ?></label>
-                        <select id="f-title-lang" name="title_lang">
-                            <option value=""><?= pc_t('Sprache wählen …') ?></option>
-                            <?php foreach (\PC\Languages::all() as $code => $name): ?>
-                                <option value="<?= pc_e($code) ?>"<?= ($values['title_lang'] ?? '') === $code ? ' selected' : '' ?>><?= pc_e($name) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                </div>
-
                 <div class="field">
                     <span class="field-label"><?= pc_t('Weitere Titel') ?></span>
                     <p class="field-help"><?= pc_e(pc_t('admin.titles.help')) ?></p>
