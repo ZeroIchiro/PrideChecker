@@ -47,6 +47,12 @@ $flash    = pc_flash_take();
 
         <a class="btn btn-ghost btn-small" href="<?= pc_url('suche') ?>"><?= pc_t('Suche') ?></a>
 
+        <?php if (\PC\Auth::check()): ?>
+            <a class="btn btn-ghost btn-small" href="<?= pc_url('admin') ?>"><?= pc_t('Redaktion') ?></a>
+        <?php else: ?>
+            <a class="btn btn-ghost btn-small" href="<?= pc_url('admin/login') ?>"><?= pc_t('Admin-Login') ?></a>
+        <?php endif; ?>
+
         <nav class="lang-nav" aria-label="<?= pc_e(pc_t('Sprache')) ?>">
             <a href="<?= pc_e(pc_lang_switch_url('de')) ?>"<?= PC\I18n::locale() === 'de' ? ' aria-current="true"' : '' ?>>DE</a>
             <a href="<?= pc_e(pc_lang_switch_url('en')) ?>"<?= PC\I18n::locale() === 'en' ? ' aria-current="true"' : '' ?>>EN</a>

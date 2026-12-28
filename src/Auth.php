@@ -30,11 +30,23 @@ final class Auth
         if (!isset(self::LEVELS[$user['role']])) {
             return null;
         }
+        // Idle-Timeout: 60 Minuten ohne aufgerufene Admin-Seite beendet die
+        // Anmeldung (nur Admin-Sessions, öffentliche Besucher bleiben unberührt).
+        $now = time();
+        $lastActivity = (int) Session::get('pc_last_activity', 0);
+        if ($lastActivity > 0 && ($now - $lastActivity) > self::IDLE_TIMEOUT) {
+            self::logout();
+            return null;
+        }
+        Session::set('pc_last_activity', $now);
         self::$user = $user;
         return self::$user;
     }
 
     public const LEVELS = ['author' => 1, 'editor' => 2, 'admin' => 3];
+
+    /** Idle-Timeout für angemeldete Redakteure (Sekunden). */
+    private const IDLE_TIMEOUT = 3600;
 
     public static function check(): bool
     {

@@ -64,6 +64,8 @@ return [
 
     'admin.legal.help' => 'Freies HTML erlaubt (Links, Listen, Adressblöcke). Je Sprache ein Feld: Die öffentliche Seite zeigt die Sprache des Besuchers; fehlt sie, greift die jeweils andere. Der Inhalt wird ungefiltert angezeigt — bitte sorgfältig prüfen.',
     'admin.legal.fallback' => 'Ohne Inhalt in beiden Sprachen zeigt die öffentliche Seite den Platzhalter-Hinweis.',
+
+    'admin.hint.reuse.help' => 'Erzeugt einen neuen Entwurf mit den Angaben aus der Meldung (Name/Titel, Mitteilung). Quellen und Bereiche ergänzt die Redaktion; nach dem Speichern wird die Meldung als übernommen markiert.',
     'admin.orgs.help' => 'Art und Anmerkung dokumentieren die Art der Verbindung. Eine bloße Verbindung ist kein Beleg für Zustimmung zu allen Positionen.',
     'admin.sources.help' => 'Wichtig: finanzielle Unterstützungen und Organisationsunterstützungen brauchen mindestens eine freigegebene Quelle, bevor die Aktivität freigegeben werden kann.',
     'admin.sources.inline.help' => 'Jede Quelle hängt direkt am Profil. Primär = eigene Worte und Dokumente, Sekundär = Berichte über die Person.',

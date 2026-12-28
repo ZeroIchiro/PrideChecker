@@ -40,6 +40,11 @@ $renderPicker = static function (string $lookupType, string $name, array $select
 <form method="post" action="<?= $action ?>" class="admin-form">
     <?= pc_csrf_field() ?>
 
+    <?php if (!empty($source_hint)): ?>
+        <p class="field-help"><?= pc_e(pc_t('Vorbefüllt aus Meldung #:n. Nach dem Speichern wird die Meldung als übernommen markiert.', [':n' => (string) $source_hint['id']])) ?></p>
+        <input type="hidden" name="hinweis_id" value="<?= (int) $source_hint['id'] ?>">
+    <?php endif; ?>
+
     <div class="form-columns">
         <div class="form-main">
 

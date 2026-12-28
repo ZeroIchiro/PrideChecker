@@ -35,6 +35,15 @@ $statusLabels = ['new' => 'Neu', 'in_review' => 'In Prüfung', 'accepted' => 'An
 
         <?php if ($canManage): ?>
             <section class="side-box">
+                <h2><?= pc_t('Übernehmen') ?></h2>
+                <div class="form-actions" style="flex-direction:column;align-items:stretch;gap:.5rem">
+                    <a class="btn btn-primary" href="<?= pc_url('admin/person/neu?hinweis=' . (int) $submission['id']) ?>"><?= pc_t('Als Person anlegen') ?></a>
+                    <a class="btn btn-ghost" href="<?= pc_url('admin/werk/neu?hinweis=' . (int) $submission['id']) ?>"><?= pc_t('Als Werk anlegen') ?></a>
+                </div>
+                <p class="field-help"><?= pc_e(pc_t('admin.hint.reuse.help')) ?></p>
+            </section>
+
+            <section class="side-box">
                 <h2><?= pc_t('Bearbeiten') ?></h2>
                 <form method="post" action="<?= pc_url('admin/hinweise/' . (int) $submission['id'] . '/status') ?>">
                     <?= pc_csrf_field() ?>

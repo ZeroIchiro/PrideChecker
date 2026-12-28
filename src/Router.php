@@ -20,6 +20,12 @@ final class Router
         }
         $path = self::requestPath();
 
+        // Admin-Bereich darf nie durch Zwischenspeicher (Proxies, Browser-
+        // Rückknopf) ausgeliefert werden.
+        if (str_starts_with($path, '/admin')) {
+            header('Cache-Control: no-store, max-age=0');
+        }
+
         $allowed = [];
 
         foreach (Routes::all() as [$routeMethod, $pattern, $handler, $guard]) {

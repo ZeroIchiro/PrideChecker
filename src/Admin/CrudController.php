@@ -80,6 +80,20 @@ final class CrudController
         $errors = Flash::takeErrors();
         $values = is_array($errors['values'] ?? null) ? $errors['values'] : $this->valuesFromRecord($config, $record);
 
+        // Hinweis/Meldung als Vorlage für einen neuen Eintrag übernehmen:
+        // Name/Titel + Mitteilung vorbefüllen (nur bei frischen Formularen).
+        $sourceHint = null;
+        $hinweisId = (int) ($_GET['hinweis'] ?? 0);
+        if ($hinweisId > 0 && $id === 0 && !is_array($errors['values'] ?? null)) {
+            $sourceHint = \PC\Repositories\SubmissionRepository::find($hinweisId);
+            if ($sourceHint === null) {
+                $hinweisId = 0;
+            } else {
+                $values[$config['title_col']] = $sourceHint['subject_label'];
+                $values['description'] = $sourceHint['message'];
+            }
+        }
+
         pc_render('admin/form', [
             'config'    => $config,
             'type'      => $params['type'],
@@ -88,6 +102,8 @@ final class CrudController
             'values'    => $values,
             'relations' => $relations,
             'werk_fields' => $params['type'] === 'werk' ? FieldRepository::all('werk') : [],
+            'source_hint' => $sourceHint,
+            'hinweis_id' => $hinweisId,
             'errors'    => $errors['messages'] ?? [],
             'canPublish' => Auth::can('publish'),
             'canManage' => Auth::can('manage'),
@@ -162,7 +178,22 @@ final class CrudController
         });
 
         $statusNow = $record !== null ? (string) $record['review_status'] : 'draft';
-        Flash::set('ok', \pc_t(':label gespeichert (Status: :status).', [':label' => \pc_t($config['label']), ':status' => \pc_status_label($statusNow)]));
+        $savedMessage = \pc_t(':label gespeichert (Status: :status).', [':label' => \pc_t($config['label']), ':status' => \pc_status_label($statusNow)]);
+
+        // Ursprungs-Meldung als übernommen markieren (Übernahme-Flow).
+        $hintId = (int) ($_POST['hinweis_id'] ?? 0);
+        if ($hintId > 0) {
+            $typeLabel = $params['type'] === 'person' ? \pc_t('Person') : \pc_t('Werk');
+            if (\PC\Repositories\SubmissionRepository::setStatus(
+                $hintId,
+                'resolved',
+                \pc_t('Übernommen als :type #:id.', [':type' => $typeLabel, ':id' => (string) $savedId])
+            )) {
+                $savedMessage .= ' ' . \pc_t('Meldung #:n als übernommen markiert.', [':n' => (string) $hintId]);
+            }
+        }
+
+        Flash::set('ok', $savedMessage);
         \pc_redirect("admin/{$params['type']}/{$savedId}");
     }
 

@@ -107,6 +107,9 @@ def main():
     code, _, _ = browser.get("/person/gibt-es-nicht")
     check("Unbekannte Person → 404", code == 404, f"(got {code})")
 
+    code, _, body = browser.get("/")
+    check("Admin-Login-Button im öffentlichen Menü", code == 200 and "Admin-Login" in body and "/admin/login" in body)
+
     print("\n— Admin-Schutz —")
     code, url, _ = browser.get("/admin")
     check("/admin ohne Login → Redirect zum Login", code == 200 and "/admin/login" in url, f"(code {code}, url {url})")
@@ -370,6 +373,30 @@ def main():
     check("Admin: DE/EN-Umschalter vorhanden", "lang=de" in body and "lang=en" in body)
     code, _, body = browser.get("/impressum")
     check("Impressum ohne Inhalt zeigt Platzhalter", code == 200 and "Platzhalter" in body)
+
+    hint_id, _ = sql("SELECT id FROM pridechecker.pc_submissions WHERE subject_label='E2E-Hinweis 1'")
+    werk_field, _ = sql("SELECT id FROM pridechecker.pc_fields WHERE kind='werk' AND name='Film'")
+    code, _, body = browser.get(f"/admin/hinweise/{hint_id}")
+    check("Hinweis-Detail: Übernahme-Buttons", code == 200 and "Als Person anlegen" in body and "Als Werk anlegen" in body)
+    code, _, formHtml = browser.get(f"/admin/werk/neu?hinweis={hint_id}")
+    check("Werk-Formular aus Hinweis vorbefüllt", "E2E-Hinweis 1" in formHtml and 'name="hinweis_id"' in formHtml)
+    token = browser.csrf_from(formHtml)
+    m_action = re.search(r'<form method="post" action="([^"]+)" class="admin-form">', formHtml)
+    code, url, _ = browser.post(m_action.group(1), {
+        "pc_csrf": token, "title": "E2E-Werk aus Hinweis", "title_lang": "", "year": "",
+        "title_langs[]": "", "title_alts[]": "",
+        "description": "Belegter Hinweis für den Testlauf.",
+        "public_note": "", "internal_note": "",
+        "field_ids[]": werk_field, "person_ids[]": "", "werk_roles[]": "",
+        "hinweis_id": hint_id,
+    })
+    m = re.search(r"/admin/werk/(\d+)$", url)
+    check("Werk aus Hinweis gespeichert", m is not None, f"(url {url})")
+    if m:
+        status, _ = sql(f"SELECT status FROM pridechecker.pc_submissions WHERE id={hint_id}")
+        check("Hinweis nach Übernahme resolved", status == "resolved", f"(got {status})")
+        note, _ = sql(f"SELECT admin_note FROM pridechecker.pc_submissions WHERE id={hint_id}")
+        check("Übernahmeverweis in Notiz", "Übernommen als Werk" in note, f"(got {note})")
     code, _, _ = browser.post("/admin/logout", {"pc_csrf": browser.csrf_from(browser.get("/admin")[2])})
 
     print("\n— i18n (Sprachumschalter) —")

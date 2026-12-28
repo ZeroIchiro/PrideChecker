@@ -59,4 +59,10 @@ if (!headers_sent()) {
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()');
     header('Content-Type: text/html; charset=utf-8');
+    if (\PC\Session::isHttps()) {
+        header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    }
+    // CSP: keine Inline-Scripts im Projekt (nur externe Dateien); Inline-Styles
+    // sind bewusst erlaubt. frame-ancestors verhindert Klickjacking-Rahmen.
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 }

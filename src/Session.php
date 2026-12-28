@@ -16,6 +16,7 @@ final class Session
             return;
         }
 
+        ini_set('session.use_strict_mode', '1');
         $secure = self::isHttps() || ((PC_CONFIG['app']['https'] ?? null) === true);
 
         session_name('PCSESSID');
