@@ -6,7 +6,7 @@
 python3 tests/e2e_test.py http://localhost/pridechecker
 ```
 
-Erwartetes Ergebnis: **55 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
+Erwartetes Ergebnis: **63 bestanden, 0 fehlgeschlagen** (Stand 2026-12-28,
 getestet gegen PHP 8.5.4 / MariaDB 11.8.6 / Apache 2.4). Die Suite räumt ihre
 Testdatensätze (Präfix `E2E-`) selbst auf.
 
@@ -16,7 +16,8 @@ finanzieller Unterstützungen ohne freigegebene Quelle, Umlaut-Slugs,
 XSS-Escaping, öffentliche Suche (Seite + JSON-API, keine Entwürfe),
 Hinweis-/Korrekturformular (Zeitfalle, Honeypot, Rate-Limit 3/h),
 CSRF-Ablehnung, Login-Sperrschutz, Sprachumschalter DE/EN (inkl. Session-Halt
-und `lang`-Attribut).
+und `lang`-Attribut), Haltungs-Schalter Pro/Anti (Badges, Listen- und API-Filter,
+Meldeformular).
 
 ## Manuelle Prüfungen
 
@@ -62,6 +63,11 @@ und `lang`-Attribut).
 3. Ohne Parameter entscheidet `Accept-Language` des Browsers (Standard: Deutsch).
 4. `<html lang="…">` folgt der aktiven Sprache; Admin-Oberfläche ist ebenfalls übersetzt.
 5. Inhalte (Personen etc.) werden in ihrer Erfassungssprache angezeigt — die Übersetzung betrifft die Oberfläche.
+
+### 6. Haltung (Pro/Anti)
+1. Redaktion: Anlegen/Bearbeiten zeigt den rot/grünen Schalter; Listen haben den Filter „Alle Haltungen/Pro/Anti" mit farbigen Badges.
+2. Öffentlich: Detailseiten und Karten zeigen das Badge; `/datenbank?haltung=pro` listet nur Pro-Einträge (dito `anti`), Such-API über `haltung=`.
+3. Meldeformular: Pflichtfeld „Ausrichtung" (Pro/Anti) — die Meldung zeigt die Haltung in der Redaktionsverwaltung.
 
 ### 6. Installer
 1. **Gesperrter Zustand:** `/install.php` zeigt bei vorhandener Konfiguration nur den

@@ -21,6 +21,12 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['catego
                 <option value="organisation"<?= $query['type'] === 'organisation' ? ' selected' : '' ?>><?= pc_t('Organisationen') ?></option>
                 <option value="activity"<?= $query['type'] === 'activity' ? ' selected' : '' ?>><?= pc_t('Aktivitäten') ?></option>
             </select>
+            <label class="visually-hidden" for="s-stance">Haltung</label>
+            <select id="s-stance" name="haltung">
+                <option value=""><?= pc_t('Alle Haltungen') ?></option>
+                <option value="pro"<?= $query['stance'] === 'pro' ? ' selected' : '' ?>><?= pc_t('Pro') ?></option>
+                <option value="anti"<?= $query['stance'] === 'anti' ? ' selected' : '' ?>><?= pc_t('Anti') ?></option>
+            </select>
             <label class="visually-hidden" for="s-category">Aktivitätsart</label>
             <select id="s-category" name="kategorie">
                 <option value=""><?= pc_t('Alle Aktivitätsarten') ?></option>
@@ -91,6 +97,7 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['catego
                             <article class="activity-item">
                                 <div class="activity-meta">
                                     <span class="badge badge-category"><?= pc_e(pc_category_label($a['category'])) ?></span>
+                                    <span class="badge badge-stance badge-stance-<?= pc_e($a['stance']) ?>"><?= pc_t($a['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span>
                                     <?php if (!empty($a['event_date'])): ?>
                                         <time datetime="<?= pc_e($a['event_date']) ?>"><?= pc_e(pc_format_date($a['event_date'])) ?></time>
                                     <?php endif; ?>

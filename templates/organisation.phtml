@@ -10,7 +10,8 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($organisation['n
         <div class="detail-id">
             <span class="detail-avatar avatar-letter" aria-hidden="true">O</span>
             <div>
-                <h1><?= pc_e($organisation['name']) ?></h1>
+                <h1><?= pc_e($organisation['name']) ?>
+                    <span class="badge badge-stance badge-stance-<?= pc_e($organisation['stance']) ?>"><?= pc_t($organisation['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span></h1>
                 <ul class="chip-list">
                     <?php foreach ($detail['fields'] as $field): ?>
                         <li class="chip"><?= pc_e($field['name']) ?></li>

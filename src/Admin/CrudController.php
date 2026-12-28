@@ -335,6 +335,14 @@ final class CrudController
                     }
                     $data[$key] = $value;
                     break;
+
+                case 'stance':
+                    $value = trim($raw);
+                    if (!in_array($value, ['anti', 'pro'], true)) {
+                        $errors[$key] = \pc_t(':label: bitte Pro oder Anti wählen.', [':label' => \pc_t($field['label'] ?? $key)]);
+                    }
+                    $data[$key] = $value;
+                    break;
             }
         }
 
@@ -536,6 +544,9 @@ final class CrudController
         if ($type === 'person' || $type === 'organisation') {
             $filters['feld'] = Validator::text((string) ($_GET['feld'] ?? ''), 120);
         }
+        if ($type === 'person' || $type === 'organisation' || $type === 'activity') {
+            $filters['haltung'] = in_array($_GET['haltung'] ?? '', ['pro', 'anti'], true) ? (string) $_GET['haltung'] : '';
+        }
 
         $sortWhitelist = [
             'person' => ['name', 'updated_at'],
@@ -610,6 +621,10 @@ final class CrudController
         if (!empty($filters['quelltyp'])) {
             $where[] = 't.source_type = ?';
             $params[] = $filters['quelltyp'];
+        }
+        if (!empty($filters['haltung'])) {
+            $where[] = 't.stance = ?';
+            $params[] = $filters['haltung'];
         }
         if (!empty($filters['feld'])) {
             $pivot = $type === 'person' ? 'pc_person_fields' : 'pc_organisation_fields';

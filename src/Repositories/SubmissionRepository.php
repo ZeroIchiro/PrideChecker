@@ -18,10 +18,11 @@ final class SubmissionRepository
     {
         return Database::insert(
             'INSERT INTO pc_submissions
-                (kind, subject_type, subject_label, subject_id, sender_name, sender_email, message, ip_hash)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                (kind, stance, subject_type, subject_label, subject_id, sender_name, sender_email, message, ip_hash)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $data['kind'],
+                $data['stance'],
                 $data['subject_type'],
                 $data['subject_label'],
                 $data['subject_id'],
@@ -47,6 +48,10 @@ final class SubmissionRepository
         if (($filters['kind'] ?? '') !== '') {
             $where[] = 'kind = ?';
             $params[] = $filters['kind'];
+        }
+        if (($filters['stance'] ?? '') !== '') {
+            $where[] = 'stance = ?';
+            $params[] = $filters['stance'];
         }
         if (($filters['status'] ?? '') !== '') {
             $where[] = 'status = ?';

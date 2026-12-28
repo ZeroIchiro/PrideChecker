@@ -33,6 +33,8 @@ try {
 try {
     $count = Installer::applySchema($pdo, PC_ROOT . '/install/schema.sql');
     echo "✓ Schema angelegt/aktualisiert ({$count} Statements)\n";
+    Installer::migrate($pdo);
+    echo "✓ Migrationen geprüft\n";
     Installer::seedDefaults($pdo);
     echo "✓ Tätigkeitsbereiche geprüft/ergänzt\n";
     echo "✓ Einstellungen geprüft/ergänzt\n";

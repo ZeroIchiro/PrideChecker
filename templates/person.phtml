@@ -14,7 +14,8 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
                 <span class="detail-avatar avatar-letter" aria-hidden="true"><?= pc_e(mb_strtoupper(mb_substr($person['name'], 0, 1))) ?></span>
             <?php endif; ?>
             <div>
-                <h1><?= pc_e($person['name']) ?></h1>
+                <h1><?= pc_e($person['name']) ?>
+                    <span class="badge badge-stance badge-stance-<?= pc_e($person['stance']) ?>"><?= pc_t($person['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span></h1>
                 <?php if (!empty($person['stage_name'])): ?>
                     <p class="stage-name"><?= pc_t('bekannt als') ?> <?= pc_e($person['stage_name']) ?></p>
                 <?php endif; ?>

@@ -46,6 +46,12 @@ final class PersonRepository
             array_push($params, $like, $like, $like);
         }
 
+        $stance = (string) ($filters['stance'] ?? '');
+        if (in_array($stance, ['pro', 'anti'], true)) {
+            $where[] = 'p.stance = ?';
+            $params[] = $stance;
+        }
+
         $fieldSlug = trim((string) ($filters['field'] ?? ''));
         if ($fieldSlug !== '') {
             $where[] = 'EXISTS (

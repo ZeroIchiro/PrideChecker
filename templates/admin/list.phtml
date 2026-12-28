@@ -28,6 +28,15 @@ $baseQuery = array_filter([
         <?php endforeach; ?>
     </select>
 
+    <?php if ($type === 'person' || $type === 'organisation' || $type === 'activity'): ?>
+        <label class="visually-hidden" for="l-stance">Haltung</label>
+        <select id="l-stance" name="haltung">
+            <option value=""><?= pc_t('Alle Haltungen') ?></option>
+            <option value="pro"<?= ($filters['haltung'] ?? '') === 'pro' ? ' selected' : '' ?>><?= pc_t('Pro') ?></option>
+            <option value="anti"<?= ($filters['haltung'] ?? '') === 'anti' ? ' selected' : '' ?>><?= pc_t('Anti') ?></option>
+        </select>
+    <?php endif; ?>
+
     <?php if ($type === 'activity'): ?>
         <label class="visually-hidden" for="l-cat">Kategorie</label>
         <select id="l-cat" name="kategorie">
@@ -62,6 +71,7 @@ $baseQuery = array_filter([
             <tr>
                 <th><?= pc_e(pc_t($type === 'person' || $type === 'organisation' ? 'Name' : 'Titel')) ?></th>
                 <th><?= pc_t('Details') ?></th>
+                <th><?= pc_t('Haltung') ?></th>
                 <th><?= pc_t('Status') ?></th>
                 <th><?= pc_t('Letzte Änderung') ?></th>
                 <th class="col-actions"><?= pc_t('Aktionen') ?></th>
@@ -88,6 +98,7 @@ $baseQuery = array_filter([
                             <?php if (!empty($row['publisher'])): ?> · <?= pc_e($row['publisher']) ?><?php endif; ?>
                         <?php endif; ?>
                     </td>
+                    <td><?php if (isset($row['stance'])): ?><span class="badge badge-stance badge-stance-<?= pc_e($row['stance']) ?>"><?= pc_t($row['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span><?php else: ?>—<?php endif; ?></td>
                     <td><span class="badge badge-status <?= pc_e(pc_status_class($row['review_status'])) ?>"><?= pc_e(pc_status_label($row['review_status'])) ?></span></td>
                     <td><?= pc_e(pc_format_datetime($row['updated_at'])) ?></td>
                     <td class="col-actions">

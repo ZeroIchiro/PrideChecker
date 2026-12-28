@@ -41,6 +41,12 @@ final class OrganisationRepository
             array_push($params, $like, $like);
         }
 
+        $stance = (string) ($filters['stance'] ?? '');
+        if (in_array($stance, ['pro', 'anti'], true)) {
+            $where[] = 'o.stance = ?';
+            $params[] = $stance;
+        }
+
         $fieldSlug = trim((string) ($filters['field'] ?? ''));
         if ($fieldSlug !== '') {
             $where[] = 'EXISTS (

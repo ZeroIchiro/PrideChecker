@@ -49,6 +49,16 @@ $action = pc_url($kind === 'hint' ? 'hinweis-einreichen' : 'korrektur-melden');
             </div>
 
             <div class="field">
+                <span class="field-label"><?= pc_t('Ausrichtung') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></span>
+                <div class="stance-toggle">
+                    <label class="stance-opt stance-pro"><input type="radio" name="stance" value="pro"<?= $values['stance'] === 'pro' ? ' checked' : '' ?> required><span><?= pc_t('Pro') ?></span></label>
+                    <label class="stance-opt stance-anti"><input type="radio" name="stance" value="anti"<?= $values['stance'] === 'anti' ? ' checked' : '' ?> required><span><?= pc_t('Anti') ?></span></label>
+                </div>
+                <p class="field-help"><?= pc_e(pc_t('submission.stance.help')) ?></p>
+                <?php if (!empty($errors['stance'])): ?><p class="field-error"><?= pc_e($errors['stance']) ?></p><?php endif; ?>
+            </div>
+
+            <div class="field">
                 <label for="message"><?= pc_t('Mitteilung') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
                 <textarea id="message" name="message" rows="8" required
                           placeholder="<?= pc_e(pc_t('Was ist passiert? Bitte Quelle(n) nennen (Link, Datum, Auszug).')) ?>"><?= pc_e($values['message']) ?></textarea>

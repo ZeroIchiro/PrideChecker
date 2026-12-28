@@ -61,7 +61,10 @@ final class SubmissionController
     {
         $meta = self::KINDS[$kind];
 
+        $stance = trim((string) ($_POST['stance'] ?? ''));
+
         $values = [
+            'stance'        => $stance,
             'subject_label' => Validator::text((string) ($_POST['subject_label'] ?? ''), 255),
             'sender_name'   => Validator::text((string) ($_POST['sender_name'] ?? ''), 190),
             'sender_email'  => trim((string) ($_POST['sender_email'] ?? '')),
@@ -71,6 +74,9 @@ final class SubmissionController
         $errors = [];
         if ($values['subject_label'] === '') {
             $errors['subject_label'] = pc_t('Bitte gib an, worum es geht (Person, Organisation oder Aktivität).');
+        }
+        if (!in_array($stance, ['pro', 'anti'], true)) {
+            $errors['stance'] = pc_t('Bitte wähle die Ausrichtung (Pro oder Anti).');
         }
         if (mb_strlen($values['message']) < 20) {
             $errors['message'] = pc_t('Bitte beschreibe den Hinweis mit mindestens 20 Zeichen.');
@@ -97,6 +103,7 @@ final class SubmissionController
 
         SubmissionRepository::create([
             'kind'           => $kind,
+            'stance'         => $stance,
             'subject_type'   => 'general',
             'subject_label'  => $values['subject_label'],
             'subject_id'     => null,

@@ -8,6 +8,7 @@
     <div class="container">
         <p class="activity-meta">
             <span class="badge badge-category"><?= pc_e(pc_category_label($activity['category'])) ?></span>
+            <span class="badge badge-stance badge-stance-<?= pc_e($activity['stance']) ?>"><?= pc_t($activity['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span>
             <?php if (!empty($activity['event_date'])): ?>
                 <time datetime="<?= pc_e($activity['event_date']) ?>"><?= pc_e(pc_format_date($activity['event_date'])) ?></time>
             <?php endif; ?>

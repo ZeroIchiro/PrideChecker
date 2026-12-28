@@ -89,6 +89,7 @@ final class SearchController
             'slug'     => $p['slug'],
             'url'      => pc_url('person/' . rawurlencode($p['slug'])),
             'title'    => $p['name'],
+            'stance'   => $p['stance'],
             'subtitle' => $p['stage_name'] !== '' ? $p['stage_name'] : null,
             'text'     => pc_excerpt((string) ($p['description'] ?? ''), 140),
             'meta'     => $p['field_names'] ?? '',
@@ -103,6 +104,7 @@ final class SearchController
             'slug'     => $o['slug'],
             'url'      => pc_url('organisation/' . rawurlencode($o['slug'])),
             'title'    => $o['name'],
+            'stance'   => $o['stance'],
             'subtitle' => null,
             'text'     => pc_excerpt((string) ($o['description'] ?? ''), 140),
             'meta'     => $o['field_names'] ?? '',
@@ -117,6 +119,7 @@ final class SearchController
             'slug'     => $a['slug'],
             'url'      => pc_url('aktivitaet/' . rawurlencode($a['slug'])),
             'title'    => $a['title'],
+            'stance'   => $a['stance'],
             'subtitle' => \pc_category_label($a['category']),
             'text'     => pc_excerpt((string) ($a['description'] ?? ''), 140),
             'meta'     => implode(', ', $names),
@@ -138,10 +141,16 @@ final class SearchController
             $category = '';
         }
 
+        $stance = trim((string) ($_GET['haltung'] ?? ''));
+        if (!in_array($stance, ['pro', 'anti'], true)) {
+            $stance = '';
+        }
+
         return [
             'q'        => trim((string) ($_GET['q'] ?? '')),
             'type'     => $type !== '' ? $type : null,
             'field'    => trim((string) ($_GET['feld'] ?? '')),
+            'stance'   => $stance,
             'category' => $category,
             'from'     => trim((string) ($_GET['von'] ?? '')),
             'to'       => trim((string) ($_GET['bis'] ?? '')),
@@ -157,7 +166,7 @@ final class SearchController
         if (mb_strlen($query['q']) >= $min) {
             return true;
         }
-        foreach (['field', 'category', 'from', 'to', 'org', 'person'] as $key) {
+        foreach (['field', 'stance', 'category', 'from', 'to', 'org', 'person'] as $key) {
             if ($query[$key] !== '') {
                 return true;
             }

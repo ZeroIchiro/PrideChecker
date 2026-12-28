@@ -72,6 +72,33 @@ final class Installer
         return $count;
     }
 
+    /**
+     * Migrationen für Bestandsinstallationen (idempotent): fehlende Spalten
+     * werden ergänzt; frische Installationen bekommen sie über schema.sql.
+     */
+    public static function migrate(PDO $pdo): void
+    {
+        $migrations = [
+            ['pc_persons', 'stance',
+             "ALTER TABLE pc_persons ADD COLUMN stance ENUM('anti','pro') NOT NULL DEFAULT 'anti' AFTER stage_name"],
+            ['pc_organisations', 'stance',
+             "ALTER TABLE pc_organisations ADD COLUMN stance ENUM('anti','pro') NOT NULL DEFAULT 'anti' AFTER name"],
+            ['pc_activities', 'stance',
+             "ALTER TABLE pc_activities ADD COLUMN stance ENUM('anti','pro') NOT NULL DEFAULT 'anti' AFTER category"],
+            ['pc_submissions', 'stance',
+             "ALTER TABLE pc_submissions ADD COLUMN stance ENUM('anti','pro') NULL AFTER kind"],
+        ];
+
+        foreach ($migrations as [$table, $column, $sql]) {
+            // SHOW COLUMNS akzeptiert keine Prepared-Statement-Platzhalter;
+            // die Bezeichner stammen aus der obigen festen Liste.
+            $check = $pdo->query("SHOW COLUMNS FROM `{$table}` LIKE '{$column}'");
+            if ($check->fetch() === false) {
+                $pdo->exec($sql);
+            }
+        }
+    }
+
     /** Standard-Tätigkeitsbereiche + Einstellungen (idempotent). */
     public static function seedDefaults(PDO $pdo): void
     {

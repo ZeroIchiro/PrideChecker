@@ -180,6 +180,14 @@ return [
     'Überarbeitung' => 'Revision',
     'zu' => 'about',
 
+    'Haltung' => 'Stance',
+    'Ausrichtung' => 'Stance',
+    'Alle Haltungen' => 'All stances',
+    'submission.stance.help' => 'Pro = documents publicly declared support for LGBTQ+ rights. Anti = documents statements and actions against LGBTQ+ rights.',
+    ':label: bitte Pro oder Anti wählen.' => ':label: please choose Pro or Anti.',
+    'Bitte wähle die Ausrichtung (Pro oder Anti).' => 'Please choose the stance (Pro or Anti).',
+    'Anti (gegen LGBTQ+-Rechte)' => 'Anti (against LGBTQ+ rights)',
+    'Pro (für LGBTQ+-Rechte)' => 'Pro (for LGBTQ+ rights)',
     // --- Rechtliches ---
     'Platzhalter.' => 'Placeholder.',
     'recht.notice.privacy' => 'This text is a placeholder and must be filled in by the operator with the actual, legally reviewed privacy notice. Data processed by this installation: session cookie for the editorial system, salted IP hash for tips/corrections (spam protection, automatic expiry through rotation), no other personal data without input.',

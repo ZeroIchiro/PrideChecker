@@ -29,6 +29,7 @@ final class EntityConfig
                 'title_col' => 'name',
                 'fields'    => [
                     'name'        => ['type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 190],
+                    'stance'      => ['type' => 'stance', 'label' => 'Haltung', 'required' => true],
                     'stage_name'  => ['type' => 'text', 'label' => 'Künstlername', 'max' => 190],
                     'description' => ['type' => 'textarea', 'label' => 'Biografische Beschreibung', 'max' => 8000],
                     'fields'      => ['type' => 'multi_field', 'label' => 'Tätigkeitsbereiche', 'kind' => 'person'],
@@ -48,6 +49,7 @@ final class EntityConfig
                 'title_col' => 'name',
                 'fields'    => [
                     'name'        => ['type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 190],
+                    'stance'      => ['type' => 'stance', 'label' => 'Haltung', 'required' => true],
                     'description' => ['type' => 'textarea', 'label' => 'Beschreibung', 'max' => 8000],
                     'website_url' => ['type' => 'url', 'label' => 'Offizielle Webseite'],
                     'fields'      => ['type' => 'multi_field', 'label' => 'Tätigkeitsbereiche', 'kind' => 'organisation'],
@@ -77,6 +79,7 @@ final class EntityConfig
                         ],
                     ],
                     'event_date'  => ['type' => 'date', 'label' => 'Ereignisdatum'],
+                    'stance'      => ['type' => 'stance', 'label' => 'Haltung', 'required' => true],
                     'description' => ['type' => 'textarea', 'label' => 'Beschreibung', 'max' => 12000],
                     'context'     => ['type' => 'textarea', 'label' => 'Redaktioneller Kontext (öffentlich)', 'max' => 8000],
                     'persons'     => ['type' => 'multi_relation', 'label' => 'Beteiligte Personen', 'target' => 'person'],

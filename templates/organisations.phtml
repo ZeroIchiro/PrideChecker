@@ -19,6 +19,12 @@
                     <option value="<?= pc_e($field['slug']) ?>"<?= $filters['field'] === $field['slug'] ? ' selected' : '' ?>><?= pc_e($field['name']) ?></option>
                 <?php endforeach; ?>
             </select>
+            <label class="visually-hidden" for="o-stance">Haltung</label>
+            <select id="o-stance" name="haltung">
+                <option value=""><?= pc_t('Alle Haltungen') ?></option>
+                <option value="pro"<?= $filters['stance'] === 'pro' ? ' selected' : '' ?>><?= pc_t('Pro') ?></option>
+                <option value="anti"<?= $filters['stance'] === 'anti' ? ' selected' : '' ?>><?= pc_t('Anti') ?></option>
+            </select>
             <button type="submit" class="btn btn-primary"><?= pc_t('Filtern') ?></button>
             <?php if ($filters['q'] !== '' || $filters['field'] !== ''): ?>
                 <a class="btn btn-ghost" href="<?= pc_url('organisationen') ?>"><?= pc_t('Zurücksetzen') ?></a>
@@ -40,7 +46,8 @@
             <div class="org-grid">
                 <?php foreach ($result['items'] as $org): ?>
                     <a class="card org-card" href="<?= pc_url('organisation/' . rawurlencode($org['slug'])) ?>">
-                        <h2><?= pc_e($org['name']) ?></h2>
+                        <h2><?= pc_e($org['name']) ?>
+                            <span class="badge badge-stance badge-stance-<?= pc_e($org['stance']) ?>"><?= pc_t($org['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span></h2>
                         <?php if (!empty($org['description'])): ?>
                             <p><?= pc_e(pc_excerpt($org['description'], 160)) ?></p>
                         <?php endif; ?>

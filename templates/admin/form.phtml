@@ -73,6 +73,11 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                                 <option value="<?= pc_e($optKey) ?>"<?= ($values[$key] ?? '') === $optKey ? ' selected' : '' ?>><?= pc_e(pc_t($optLabel)) ?></option>
                             <?php endforeach; ?>
                         </select>
+                    <?php elseif ($field['type'] === 'stance'): ?>
+                        <div class="stance-toggle" role="radiogroup" aria-label="<?= pc_e(pc_t($field['label'])) ?>">
+                            <label class="stance-opt stance-pro"><input type="radio" name="<?= pc_e($key) ?>" value="pro"<?= ($values[$key] ?? '') === 'pro' ? ' checked' : '' ?>><span><?= pc_t('Pro') ?></span></label>
+                            <label class="stance-opt stance-anti"><input type="radio" name="<?= pc_e($key) ?>" value="anti"<?= ($values[$key] ?? '') === 'anti' ? ' checked' : '' ?>><span><?= pc_t('Anti') ?></span></label>
+                        </div>
                     <?php endif; ?>
 
                     <?php if (!empty($errors[$key])): ?><p class="field-error"><?= pc_e($errors[$key]) ?></p><?php endif; ?>

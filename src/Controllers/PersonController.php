@@ -15,8 +15,9 @@ final class PersonController
     public function index(array $params = []): void
     {
         $filters = [
-            'q'     => (string) ($_GET['q'] ?? ''),
-            'field' => (string) ($_GET['feld'] ?? ''),
+            'q'      => (string) ($_GET['q'] ?? ''),
+            'field'  => (string) ($_GET['feld'] ?? ''),
+            'stance' => in_array($_GET['haltung'] ?? '', ['pro', 'anti'], true) ? (string) $_GET['haltung'] : '',
         ];
 
         $page = max(1, (int) ($_GET['seite'] ?? 1));

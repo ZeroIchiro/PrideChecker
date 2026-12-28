@@ -30,6 +30,11 @@ verbreitet und keine automatischen Einstufungen vorgenommen.
 | Aktivitäten | `pc_activities` | Aussagen, Engagement, Finanzierung, Kampagnen |
 | Quellen | `pc_sources` | Belege mit Primär-/Sekundär-Kennzeichnung und Archiv-URL |
 
+Jeder Eintrag trägt eine **Haltung** (Pro/Anti, grün/rot markiert): „Anti"
+dokumentiert Aussagen und Handlungen gegen LGBTQ+-Rechte, „Pro" dokumentiert
+öffentlich bekundete Unterstützung — so werden langfristig beide Richtungen
+erfasst, filterbar in Listen, Suche und API.
+
 Alle Beziehungen (Person↔Aktivität, Organisation↔Aktivität, Aktivität↔Quelle,
 Person↔Organisation) laufen über Pivot-Tabellen mit Fremdschlüsseln —
 doppelte oder ungültige Zuordnungen sind technisch ausgeschlossen.
@@ -61,17 +66,18 @@ Details: [`docs/INSTALL.md`](docs/INSTALL.md).
 python3 tests/e2e_test.py http://localhost/pridechecker
 ```
 
-Die Suite deckt 54 Prüfpunkte ab (öffentliche Seiten, Login/CSRF, CRUD,
+Die Suite deckt 63 Prüfpunkte ab (öffentliche Seiten, Login/CSRF, CRUD,
 Workflow-Regeln, Suche, Spamschutz, XSS-Escaping, Sprachumschalter) und räumt
 ihre Testdaten selbst wieder auf. Manuelle Prüfschritte: [`docs/TESTANLEITUNG.md`](docs/TESTANLEITUNG.md).
 
-## Stand Version 0.1.0
+## Stand Version 0.1.1
 
 Implementiert: vier Datentypen, gemeinsames Admin-Menü, strukturierte
 Eingabemasken mit AJAX-Auswahlfeldern, Beziehungsmodell, Quellenverwaltung,
 Freigabeworkflow mit Rollen, öffentliche Seite inkl. Startseiten-Struktur,
 Suche (Seite + JSON-API), Hinweis-/Korrekturformulare mit Spamschutz,
-deutsch/englische Oberfläche.
+deutsch/englische Oberfläche, Haltungs-Schalter Pro/Anti mit Filtern und
+Web-Installer.
 
 Bewusst nicht Teil von 0.1.0 (für spätere Versionen vorgemerkt):
 Datei-Uploads für Profilbilder (derzeit URL-Feld), Verwaltungsoberfläche für

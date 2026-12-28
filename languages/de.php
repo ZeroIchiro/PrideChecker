@@ -54,6 +54,7 @@ return [
 
     'submission.hint.lead' => 'Du kennens eine öffentlich dokumentierte Aussage, Aktivität oder Verbindung, die hier fehlt? Reiche einen Beleg ein. Wir prüfen jeden Hinweis redaktionell.',
     'submission.correction.lead' => 'Etwas ist unvollständig, veraltet oder fehlerhaft dargestellt? Melde es — Gegendarstellungen werden geprüft und dokumentiert.',
+    'submission.stance.help' => 'Pro = dokumentiert öffentlich bekundete Unterstützung für LGBTQ+-Rechte. Anti = dokumentiert Aussagen und Handlungen gegen LGBTQ+-Rechte.',
     'submission.privacy' => 'Datenminimierung: Name und E-Mail sind freiwillig — ohne Angabe können wir nicht antworten. Wir speichern keine IP-Adressen, sondern nur einen gesalzenen Hash zum Spamschutz. Meldungen werden nur für die redaktionelle Prüfung verwendet.',
 
     'admin.login.note' => 'Zugang nur für die Redaktion. Bei wiederholten Fehlversuchen wird der Zugang vorübergehend gesperrt.',

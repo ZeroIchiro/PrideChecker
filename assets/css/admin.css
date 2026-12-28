@@ -182,3 +182,16 @@ h2 { font-size: 1.15rem; margin: 0 0 .6em; }
 .lang-nav a { font-size: .78rem; font-weight: 700; color: var(--text-muted); padding: .2em .5em; border-radius: 7px; border: 1px solid transparent; }
 .lang-nav a:hover { text-decoration: none; color: var(--text); }
 .lang-nav a[aria-current="true"] { color: var(--accent-light); border-color: var(--border); }
+
+/* ---------- Haltungs-Schalter (Pro/Anti) ---------- */
+.stance-toggle { display: inline-flex; gap: .4rem; flex-wrap: wrap; }
+.stance-opt { position: relative; }
+.stance-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.stance-opt span { display: inline-flex; align-items: center; padding: .4em 1em;
+    border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted);
+    cursor: pointer; font-weight: 700; font-size: .88rem; transition: background .12s ease, color .12s ease; }
+.stance-opt input:focus-visible + span { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+.stance-opt.stance-pro input:checked + span { background: rgba(70,167,88,.18); border-color: rgba(70,167,88,.6); color: #7fd493; }
+.stance-opt.stance-anti input:checked + span { background: rgba(229,72,77,.15); border-color: rgba(229,72,77,.55); color: #ff9a9d; }
+.badge-stance-pro { background: rgba(70,167,88,.18); color: #7fd493; border: 1px solid rgba(70,167,88,.5); }
+.badge-stance-anti { background: rgba(229,72,77,.15); color: #ff9a9d; border: 1px solid rgba(229,72,77,.5); }

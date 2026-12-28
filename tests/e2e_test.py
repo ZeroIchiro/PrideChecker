@@ -142,7 +142,7 @@ def main():
         "stage_name": "E2E Alias", "description": "E2E-Testbeschreibung der Person.",
         "works": "Testwerk A\nTestwerk B", "image_url": "",
         "public_note": "", "internal_note": "",
-        "field_ids[]": "1", "pc_org_picker": "",
+        "field_ids[]": "1", "pc_org_picker": "", "stance": "pro",
     })
     person_url = url
     m = re.search(r"/admin/person/(\d+)$", url)
@@ -164,7 +164,7 @@ def main():
     code, url, _ = browser.post("/admin/person", {
         "pc_csrf": browser.csrf_from(browser.get("/admin/person/neu")[2]),
         "name": "E2E Müller-Lüdenscheidt", "description": "Umlaut-Slug-Test.",
-        "field_ids[]": "", "pc_org_picker": "",
+        "field_ids[]": "", "pc_org_picker": "", "stance": "pro",
     })
     m = re.search(r"/admin/person/(\d+)$", url)
     umlaut_id = m.group(1)
@@ -176,6 +176,7 @@ def main():
     code, _, body = browser.get("/person/e2e-test-script-alert-1-script")
     check("Freigegebene Person öffentlich sichtbar", code == 200 and "E2E-Test" in body)
     check("XSS escaped (kein rohes <script>)", "<script>alert(1)" not in body and "&lt;script&gt;" in body)
+    check("Haltungs-Badge Pro (grün) sichtbar", "badge-stance-pro" in body and ">Pro</span>" in body)
 
     print("\n— CRUD: Quelle + Aktivität + Workflow —")
     # Quelle anlegen
@@ -201,7 +202,7 @@ def main():
         "title": "E2E-Finanzierung", "category": "funding", "event_date": "2026-03-01",
         "description": "Unterstützung laut Beleg.", "context": "",
         "person_ids[]": person_id, "organisation_ids[]": "", "source_ids[]": "",
-        "public_note": "", "internal_note": "",
+        "public_note": "", "internal_note": "", "stance": "anti",
     })
     activity_id = re.search(r"/admin/activity/(\d+)$", url).group(1)
     check("Aktivität angelegt", activity_id is not None)
@@ -228,7 +229,7 @@ def main():
         "title": "E2E-Finanzierung", "category": "funding", "event_date": "2026-03-01",
         "description": "Unterstützung laut Beleg.", "context": "Kontext",
         "person_ids[]": person_id, "source_ids[]": source_id,
-        "public_note": "", "internal_note": "",
+        "public_note": "", "internal_note": "", "stance": "anti",
     })
     code, _, body = browser.get(f"/admin/activity/{activity_id}")
     token = browser.csrf_from(body)
@@ -238,6 +239,7 @@ def main():
     slug, _ = sql(f"SELECT slug FROM pridechecker.pc_activities WHERE id={activity_id}")
     code, _, body = browser.get(f"/aktivitaet/{slug}")
     check("Aktivität öffentlich sichtbar", code == 200 and "E2E-Finanzierung" in body)
+    check("Haltungs-Badge Anti (rot) sichtbar", "badge-stance-anti" in body)
     check("Quelle auf Aktivitätsseite", "E2E-Testquelle" in body)
     check("Aktivität verlinkt Person", "/person/e2e-test-script-alert-1-script" in body)
 
@@ -252,6 +254,16 @@ def main():
     check("Such-API findet freigegebene Person", data["total"] >= 1)
     check("Such-API liefert nur Felder ohne interne Notizen",
           all("internal_note" not in json.dumps(item) for item in data["items"]))
+
+    code, _, body = browser.get("/api/search?q=E2E&typ=person&haltung=pro")
+    data_pro = json.loads(body)
+    check("Such-API Filter haltung=pro findet Person", data_pro["total"] >= 1)
+    code, _, body = browser.get("/api/search?q=E2E&typ=person&haltung=anti")
+    check("Such-API Filter haltung=anti findet sie nicht", json.loads(body)["total"] == 0)
+    code, _, body = browser.get("/datenbank?haltung=pro&q=E2E")
+    check("Liste Filter haltung=pro", "E2E-Test" in body)
+    code, _, body = browser.get("/datenbank?haltung=anti")
+    check("Liste Filter haltung=anti ohne Treffer", "E2E-Test" not in body)
 
     code, _, body = browser.get("/suche?q=E2E-Finanzierung&typ=activity")
     check("Suchseite findet Aktivität", 'aktivitaet/e2e-finanzierung' in body)
@@ -273,7 +285,7 @@ def main():
         code, url, _ = browser.post("/hinweis-einreichen", {
             "pc_csrf": browser.csrf_from(browser.get("/hinweis-einreichen")[2]),
             "pc_opened_at": str(int(time.time()) - 10), "pc_website": "",
-            "subject_label": f"E2E-Hinweis {i}", "message": "Belegter Hinweis für den Testlauf.",
+            "subject_label": f"E2E-Hinweis {i}", "message": "Belegter Hinweis für den Testlauf.", "stance": "pro",
             "sender_name": "E2E Bot", "sender_email": "e2e@example.org",
         })
         check(f"Hinweis {i} angenommen (Rate-Limit 3/h)", "gesendet=1" in url, f"(url {url})")
@@ -297,6 +309,8 @@ def main():
     })
     check("Honeypot blockiert", "konnte nicht angenommen" in body)
 
+    count, _ = sql("SELECT COUNT(*) FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E%' AND stance='pro'")
+    check("Meldungen mit Haltung Pro gespeichert", count == "3", f"(got {count})")
     count, _ = sql("SELECT COUNT(*) FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E%'")
     check("3 Hinweise in Datenbank", count == "3", f"(got {count})")
 

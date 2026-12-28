@@ -9,7 +9,7 @@ declare(strict_types=1);
  */
 
 define('PC_ROOT', __DIR__);
-define('PC_VERSION', '0.1.0');
+define('PC_VERSION', '0.1.1');
 require PC_ROOT . '/src/Installer.php';
 require PC_ROOT . '/src/Slugger.php';
 
@@ -103,7 +103,7 @@ if ($installed) {
 
 /* Nur für den Fall, dass install.php außerhalb des App-Baums inkludiert wird. */
 if (!defined('PC_VERSION')) {
-    define('PC_VERSION', '0.1.0');
+    define('PC_VERSION', '0.1.1');
 }
 
 function pcBaseGuess(): string
@@ -166,6 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $values['create_db']
                     );
                     Installer::applySchema($pdo, PC_ROOT . '/install/schema.sql');
+                    Installer::migrate($pdo);
                     Installer::seedDefaults($pdo);
                     $adminResult = Installer::ensureAdmin($pdo, $values['admin_user'], $values['admin_pass']);
 

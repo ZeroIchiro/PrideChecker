@@ -110,6 +110,12 @@ final class ActivityRepository
             array_push($params, $like, $like, $like);
         }
 
+        $stance = (string) ($filters['stance'] ?? '');
+        if (in_array($stance, ['pro', 'anti'], true)) {
+            $where[] = 'a.stance = ?';
+            $params[] = $stance;
+        }
+
         $category = trim((string) ($filters['category'] ?? ''));
         if ($category !== '' && self::isValidCategory($category)) {
             $where[] = 'a.category = ?';

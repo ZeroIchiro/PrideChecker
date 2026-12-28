@@ -20,6 +20,7 @@ final class SubmissionAdminController
             'kind'   => in_array($_GET['art'] ?? '', ['hint', 'correction'], true) ? (string) $_GET['art'] : '',
             'status' => in_array($_GET['status'] ?? '', ['new', 'in_review', 'accepted', 'rejected', 'resolved'], true)
                 ? (string) $_GET['status'] : '',
+            'stance' => in_array($_GET['haltung'] ?? '', ['pro', 'anti'], true) ? (string) $_GET['haltung'] : '',
         ];
 
         $page = max(1, (int) ($_GET['seite'] ?? 1));
