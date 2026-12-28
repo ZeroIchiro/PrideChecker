@@ -9,7 +9,7 @@ declare(strict_types=1);
  */
 
 define('PC_ROOT', dirname(__DIR__));
-define('PC_VERSION', '0.3.8');
+define('PC_VERSION', '0.3.9');
 
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Europe/Berlin');
