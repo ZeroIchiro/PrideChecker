@@ -40,6 +40,15 @@ class Client:
             urllib.request.HTTPCookieProcessor(self.jar)
         )
 
+    def _url(self, path):
+        if path.startswith(("http://", "https://")):
+            return path
+        parsed = urllib.parse.urlparse(BASE)
+        base_path = parsed.path.rstrip("/")
+        if path == base_path or path.startswith(base_path + "/"):
+            return f"{parsed.scheme}://{parsed.netloc}{path}"
+        return BASE + path  # app-relativ ("/" = Anwendungsroot)
+
     def get(self, path):
         return self._request("GET", path)
 
@@ -47,7 +56,7 @@ class Client:
         return self._request("POST", path, data)
 
     def _request(self, method, path, data=None):
-        url = BASE + path
+        url = self._url(path)
         body = urllib.parse.urlencode(data).encode() if data else None
         req = urllib.request.Request(url, data=body, method=method)
         req.add_header("Content-Type", "application/x-www-form-urlencoded")
@@ -120,10 +129,15 @@ def main():
 
     # ---------- Person anlegen (mit XSS-Probe im Namen) ----------
     print("\n— CRUD: Person —")
-    code, _, body = browser.get("/admin/person/neu")
-    token = browser.csrf_from(body)
+    code, _, formHtml = browser.get("/admin/person/neu")
+    token = browser.csrf_from(formHtml)
+    # Anlegen über den echten Formular-Pfad: Action aus dem Formular lesen,
+    # damit ein POST auf eine GET-only-Route sofort auffällt.
+    m_action = re.search(r'<form method="post" action="([^"]+)" class="admin-form">', formHtml)
+    check("Anlegen-Formular postet nicht auf /neu", m_action is not None and not m_action.group(1).endswith("/neu"),
+          f"(action={m_action.group(1) if m_action else '?'})")
     xss_name = "E2E-Test <script>alert(1)</script>"
-    code, url, body = browser.post("/admin/person", {
+    code, url, body = browser.post(m_action.group(1) if m_action else "/admin/person", {
         "pc_csrf": token, "name": xss_name,
         "stage_name": "E2E Alias", "description": "E2E-Testbeschreibung der Person.",
         "works": "Testwerk A\nTestwerk B", "image_url": "",

@@ -5,7 +5,7 @@
  *            $canPublish, $canManage, $transitions, $formTitle
  */
 
-$action = pc_url($id > 0 ? "admin/{$type}/{$id}" : "admin/{$type}/neu");
+$action = pc_url($id > 0 ? "admin/{$type}/{$id}" : "admin/{$type}");
 $labels = $relations['labels'] ?? [];
 
 /** Rendert ein Token-Auswahlfeld. */
