@@ -21,7 +21,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($person['name'])
                 <?php endif; ?>
                 <ul class="chip-list">
                     <?php foreach ($detail['fields'] as $field): ?>
-                        <li class="chip"><?= pc_e($field['name']) ?></li>
+                        <li class="chip"><?= pc_e($field['slug'] === 'sonstiges' && ($person['field_detail'] ?? '') !== '' ? $field['name'] . ': ' . $person['field_detail'] : $field['name']) ?></li>
                     <?php endforeach; ?>
                 </ul>
             </div>

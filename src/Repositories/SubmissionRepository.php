@@ -18,8 +18,8 @@ final class SubmissionRepository
     {
         return Database::insert(
             'INSERT INTO pc_submissions
-                (kind, stance, subject_type, subject_label, subject_id, sender_name, sender_email, message, work_year, field_slugs, ip_hash)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                (kind, stance, subject_type, subject_label, subject_id, sender_name, sender_email, message, work_year, field_slugs, field_detail, ip_hash)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $data['kind'],
                 $data['stance'],
@@ -31,6 +31,7 @@ final class SubmissionRepository
                 $data['message'],
                 $data['work_year'] ?? null,
                 $data['field_slugs'] ?? null,
+                $data['field_detail'] ?? null,
                 $data['ip_hash'],
             ]
         );

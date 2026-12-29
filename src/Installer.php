@@ -174,6 +174,68 @@ final class Installer
             KEY idx_user (user_id),
             CONSTRAINT fk_pwres_user FOREIGN KEY (user_id) REFERENCES pc_users (id) ON DELETE CASCADE
         ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci");
+
+        // 0.5/1.0: Fünf feste Tätigkeitsbereiche (Dropdown) + Präzisierungsfeld.
+        $fd = $pdo->query("SHOW COLUMNS FROM pc_persons LIKE 'field_detail'")->fetch();
+        if ($fd === false) {
+            $pdo->exec("ALTER TABLE pc_persons ADD COLUMN field_detail VARCHAR(190) NULL AFTER stance");
+        }
+        $sfd = $pdo->query("SHOW COLUMNS FROM pc_submissions LIKE 'field_detail'")->fetch();
+        if ($sfd === false) {
+            $pdo->exec("ALTER TABLE pc_submissions ADD COLUMN field_detail VARCHAR(190) NULL AFTER field_slugs");
+        }
+
+        // Alte Tätigkeitsbereiche auf die fünf festen Kategorien abbilden —
+        // nur laufen lassen, solange Alt-Slugs existieren (idempotent).
+        $oldPerson = $pdo->query(
+            "SELECT id FROM pc_fields WHERE kind = 'person'
+             AND slug IN ('autor-innen','schauspiel','musiker-innen','regie','kultur-unterhaltung-sonstige')"
+        )->fetchAll();
+        if ($oldPerson !== []) {
+            $newFields = [
+                ['autor-in', 'Autor:in', 10],
+                ['schauspieler-in', 'Schauspieler:in (inkl. Synchron)', 20],
+                ['content-creator-in', 'Content Creator:in (inkl. Cosplay, Youtube, TikTok etc.)', 30],
+                ['musiker-in', 'Musiker:in', 40],
+                ['sonstiges', 'Sonstiges', 50],
+            ];
+            $upsert = $pdo->prepare(
+                "INSERT INTO pc_fields (kind, slug, name, sort) VALUES ('person', ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE name = VALUES(name), sort = VALUES(sort)"
+            );
+            foreach ($newFields as [$slug, $name, $sort]) {
+                $upsert->execute([$slug, $name, $sort]);
+            }
+
+            $idBySlug = [];
+            foreach ($pdo->query("SELECT id, slug FROM pc_fields WHERE kind = 'person'")->fetchAll() as $row) {
+                $idBySlug[$row['slug']] = (int) $row['id'];
+            }
+            $mapping = [
+                'autor-innen'                   => 'autor-in',
+                'schauspiel'                    => 'schauspieler-in',
+                'musiker-innen'                 => 'musiker-in',
+                'regie'                         => 'sonstiges',
+                'kultur-unterhaltung-sonstige'  => 'sonstiges',
+            ];
+            $move = $pdo->prepare(
+                "INSERT IGNORE INTO pc_person_fields (person_id, field_id)
+                 SELECT pf.person_id, ? FROM pc_person_fields pf WHERE pf.field_id = ?"
+            );
+            $deleteField = $pdo->prepare("DELETE FROM pc_fields WHERE kind = 'person' AND slug = ?");
+            $renameSubmission = $pdo->prepare(
+                "UPDATE pc_submissions
+                 SET field_slugs = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', field_slugs, ','), ?, ?))
+                 WHERE field_slugs LIKE ?"
+            );
+            foreach ($mapping as $oldSlug => $newSlug) {
+                if (isset($idBySlug[$oldSlug]) && isset($idBySlug[$newSlug])) {
+                    $move->execute([$idBySlug[$newSlug], $idBySlug[$oldSlug]]);
+                }
+                $deleteField->execute([$oldSlug]); // Pivot-Zeilen kaskadieren (FK ON DELETE CASCADE)
+                $renameSubmission->execute([$oldSlug . ',', $newSlug . ',', '%' . $oldSlug . '%']);
+            }
+        }
     }
 
     /** Standard-Tätigkeitsbereiche + Medienarten + Einstellungen (idempotent). */
@@ -181,8 +243,9 @@ final class Installer
     {
         $defaultFields = [
             'person' => [
-                ['Autor:innen', 10], ['Musiker:innen', 20], ['Schauspiel', 30],
-                ['Regie', 40], ['Kultur & Unterhaltung (sonstige)', 90],
+                ['Autor:in', 10], ['Schauspieler:in (inkl. Synchron)', 20],
+                ['Content Creator:in (inkl. Cosplay, Youtube, TikTok etc.)', 30],
+                ['Musiker:in', 40], ['Sonstiges', 50],
             ],
             'werk' => [
                 ['Serie', 10], ['Film', 20], ['Buch', 30],

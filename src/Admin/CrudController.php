@@ -96,6 +96,8 @@ final class CrudController
                 if ($params['type'] === 'person' && !empty($sourceHint['stance'])) {
                     $values['stance'] = $sourceHint['stance'];
                 }
+                // Präzisierungsfeld (Sonstiges) aus der Meldung übernehmen.
+                $values['field_detail'] = (string) ($sourceHint['field_detail'] ?? '');
                 // Kategorien/Art aus den Slugs in Auswahl + Chip-Labels übernehmen.
                 $slugs = array_values(array_filter(array_map('trim', explode(',', (string) $sourceHint['field_slugs']))));
                 if ($slugs !== [] && isset($config['fields']['fields'])) {
@@ -128,6 +130,7 @@ final class CrudController
             'values'    => $values,
             'relations' => $relations,
             'werk_fields' => $params['type'] === 'werk' ? FieldRepository::all('werk') : [],
+            'person_fields' => $params['type'] === 'person' ? FieldRepository::all('person') : [],
             'source_hint' => $sourceHint,
             'hinweis_id' => $hinweisId,
             'errors'    => $errors['messages'] ?? [],

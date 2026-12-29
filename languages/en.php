@@ -539,6 +539,11 @@ return [
     'Übernommen als :type #:id.' => 'Processed as :type #:id.',
     'Meldung #:n als übernommen markiert.' => 'Submission #:n marked as processed.',
     'admin.hint.reuse.help' => 'Creates a new draft with the submission\'s details (name/title, message). Sources and categories are added by the editors; after saving, the submission is marked as processed.',
+    'Tätigkeitsbereich' => 'Field',
+    'Tätigkeitsbereich (optional)' => 'Field (optional)',
+    'Tätigkeitsbereich — Präzisierung (nur bei Sonstiges)' => 'Field — specification (only for "Other")',
+    'Bitte präzisieren' => 'Please specify',
+    'admin.field.detail.help' => 'Shown publicly next to the category, e.g. "Other: Drag performer". Only for "Other".',
 
     'Worauf bezieht sich dein Hinweis?' => 'What is your tip about?',
     'Name bzw. Titel' => 'Name or title',

@@ -31,7 +31,7 @@ $statusLabels = ['new' => 'Neu', 'in_review' => 'In Prüfung', 'accepted' => 'An
                 <li><?= pc_t('E-Mail:') ?> <?= $submission['sender_email'] !== null && $submission['sender_email'] !== '' ? pc_e($submission['sender_email']) : pc_t('— (optional nicht angegeben)') ?></li>
                 <li><?= pc_t('Typ:') ?> <?= pc_e(pc_t(['person' => 'Person', 'werk' => 'Werk', 'general' => 'Allgemein'][$submission['subject_type']] ?? $submission['subject_type'])) ?></li>
                 <?php if (!empty($submission['work_year'])): ?><li><?= pc_t('Jahr:') ?> <?= pc_e($submission['work_year']) ?></li><?php endif; ?>
-                <?php if (!empty($field_names)): ?><li><?= pc_t('Bereiche/Art:') ?> <?= pc_e(implode(', ', $field_names)) ?></li><?php endif; ?>
+                <?php if (!empty($field_names)): ?><li><?= pc_t('Bereiche/Art:') ?> <?= pc_e(implode(', ', $field_names)) ?><?php if ($field_detail !== ''): ?> — <?= pc_e($field_detail) ?><?php endif; ?></li><?php endif; ?>
                 <li><?= pc_t('IP-Hash:') ?> <code><?= pc_e(mb_substr($submission['ip_hash'], 0, 16)) ?>…</code></li>
             </ul>
         </section>

@@ -49,4 +49,18 @@
         radio.addEventListener('change', apply);
     });
     apply();
+    /* ---------- Tätigkeitsbereich: Präzisierungsfeld nur bei Sonstiges ---------- */
+    Array.prototype.forEach.call(form.querySelectorAll('select[data-detail-target]'), function (select) {
+        var wrap = document.getElementById(select.getAttribute('data-detail-target'));
+        if (!wrap) {
+            return;
+        }
+        var apply = function () {
+            var option = select.options[select.selectedIndex];
+            var show = option !== undefined && option.getAttribute('data-slug') === 'sonstiges';
+            wrap.style.display = show ? '' : 'none';
+        };
+        select.addEventListener('change', apply);
+        apply();
+    });
 })();

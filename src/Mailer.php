@@ -189,7 +189,8 @@ final class Mailer
                 $lines[] = 'Jahr: ' . $data['work_year'];
             }
             if (!empty($data['field_slugs'])) {
-                $lines[] = 'Bereiche/Art: ' . str_replace(',', ', ', (string) $data['field_slugs']);
+                $lines[] = 'Bereiche/Art: ' . str_replace(',', ', ', (string) $data['field_slugs'])
+                    . (!empty($data['field_detail']) ? ' — ' . $data['field_detail'] : '');
             }
             $lines[] = '';
             $lines[] = 'Beschreibung/Belege:';

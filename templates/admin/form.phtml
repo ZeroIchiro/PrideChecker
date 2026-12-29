@@ -74,6 +74,9 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                 <?php if ($field['type'] === 'multi_field' && empty($field['single'])): ?>
                     <?php continue; ?>
                 <?php endif; ?>
+                <?php if ($key === 'field_detail'): ?>
+                    <?php continue; // wird im Tätigkeitsbereich-Dropdown mitgerendert ?>
+                <?php endif; ?>
                 <div class="field">
                     <?php $fieldId = 'f-' . $key; ?>
                     <label for="<?= $fieldId ?>">
@@ -109,6 +112,19 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                             <label class="stance-opt stance-anti"><input type="radio" name="<?= pc_e($key) ?>" value="anti"<?= ($values[$key] ?? '') === 'anti' ? ' checked' : '' ?>><span><?= pc_t('Anti') ?></span></label>
                             <label class="stance-opt stance-mixed"><input type="radio" name="<?= pc_e($key) ?>" value="mixed"<?= ($values[$key] ?? '') === 'mixed' ? ' checked' : '' ?>><span><?= pc_t('Teils-Teils') ?></span></label>
                             <label class="stance-opt stance-unconfirmed"><input type="radio" name="<?= pc_e($key) ?>" value="unconfirmed"<?= ($values[$key] ?? '') === 'unconfirmed' ? ' checked' : '' ?>><span><?= pc_t('Unbestätigt') ?></span></label>
+                        </div>
+                    <?php elseif ($field['type'] === 'field_select'): ?>
+                        <?php $personFieldSelected = (array) ($values['field_ids'] ?? ($relations['field_ids'] ?? [])); ?>
+                        <select id="<?= $fieldId ?>" name="field_ids[]" data-detail-target="<?= $fieldId ?>-detail">
+                            <option value=""><?= pc_t('Bitte wählen') ?></option>
+                            <?php foreach (($person_fields ?? []) as $personField): ?>
+                                <option value="<?= pc_e($personField['id']) ?>" data-slug="<?= pc_e($personField['slug']) ?>"<?= in_array($personField['id'], $personFieldSelected) ? ' selected' : '' ?>><?= pc_e($personField['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div id="<?= $fieldId ?>-detail" style="margin-top:.5rem<?= ($values['field_detail'] ?? '') === '' ? ';display:none' : '' ?>">
+                            <label for="<?= $fieldId ?>-detail-input"><?= pc_t('Bitte präzisieren') ?></label>
+                            <input type="text" id="<?= $fieldId ?>-detail-input" name="field_detail" maxlength="190" value="<?= pc_e($values['field_detail'] ?? '') ?>">
+                            <p class="field-help"><?= pc_e(pc_t('admin.field.detail.help')) ?></p>
                         </div>
                     <?php elseif ($field['type'] === 'multi_field'): ?>
                         <?php $werkFieldSelected = (array) ($values['field_ids'] ?? ($relations['field_ids'] ?? [])); ?>

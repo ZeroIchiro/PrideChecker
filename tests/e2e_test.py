@@ -140,12 +140,13 @@ def main():
           f"(action={m_action.group(1) if m_action else '?'})")
     check("Quellen-Editor im Personen-Formular", "Quelle hinzufügen" in formHtml and "source_class[]" in formHtml)
     xss_name = "E2E-Test <script>alert(1)</script>"
+    autor_in_id, _ = sql("SELECT id FROM pridechecker.pc_fields WHERE kind='person' AND slug='autor-in'")
     code, url, body = browser.post(m_action.group(1) if m_action else "/admin/person", {
         "pc_csrf": token, "name": xss_name,
         "stage_name": "E2E Alias", "description": "E2E-Testbeschreibung der Person.",
         "works": "Testwerk A\nTestwerk B", "image_url": "",
         "public_note": "", "internal_note": "",
-        "field_ids[]": "1", "stance": "pro",
+        "field_ids[]": str(autor_in_id), "stance": "pro",
         "source_class[]": "primary", "source_title[]": "E2E-Testquelle",
         "source_url[]": "https://example.org/e2e", "source_publisher[]": "Test Verlag",
         "source_published_at[]": "2026-01-15", "source_archive_url[]": "",
@@ -225,6 +226,17 @@ def main():
     check("Filter Haltung=mixed listet die Person", "Probe Mixed Haltung" in body)
     code, _, body = browser.get("/datenbank?haltung=pro")
     check("Filter Haltung=pro listet sie NICHT", "Probe Mixed Haltung" not in body)
+
+    print("\n— Tätigkeitsbereiche: Dropdown + Sonstiges-Präzisierung —")
+    sonstiges_id, _ = sql("SELECT id FROM pridechecker.pc_fields WHERE kind='person' AND slug='sonstiges'")
+    sql("INSERT INTO pridechecker.pc_persons (name, slug, stance, field_detail, review_status, last_reviewed_at) "
+        "VALUES ('Probe Sonstiges Detail','probe-sonstiges-detail','pro','Drag-Performer:in','published',NOW())")
+    sql(f"INSERT INTO pridechecker.pc_person_fields (person_id, field_id) "
+        f"SELECT p.id, {sonstiges_id} FROM pridechecker.pc_persons p WHERE p.slug='probe-sonstiges-detail'")
+    code, _, body = browser.get("/person/probe-sonstiges-detail")
+    check("Chip Sonstiges mit Präzisierung", "Sonstiges: Drag-Performer:in" in body)
+    code, _, body = browser.get("/admin/person/neu")
+    check("Admin: Tätigkeitsbereich als Dropdown", 'data-detail-target' in body and 'data-slug="sonstiges"' in body)
     code, _, body = browser.get("/hinweis-einreichen")
     check("Öffentliches Formular: 4 Haltungen", 'value="mixed"' in body and 'value="unconfirmed"' in body)
     code, _, body = browser.get(f"/admin/person/{person_id}")
@@ -306,8 +318,8 @@ def main():
 
     print("\n— Formulare: Strukturierter Hinweis (0.4.0) —")
     code, _, formHtml = browser.get("/hinweis-einreichen")
-    check("Hinweis-Formular: Typ-Auswahl vorhanden", code == 200 and 'name="subject_type"' in formHtml and "Tätigkeitsbereiche (optional)" in formHtml)
-    person_slug, _ = sql("SELECT slug FROM pridechecker.pc_fields WHERE kind='person' AND name='Autor:innen'")
+    check("Hinweis-Formular: Typ-Auswahl vorhanden", code == 200 and 'name="subject_type"' in formHtml and "Tätigkeitsbereich (optional)" in formHtml)
+    person_slug, _ = sql("SELECT slug FROM pridechecker.pc_fields WHERE kind='person' AND slug='autor-in'")
     werk_slug, _ = sql("SELECT slug FROM pridechecker.pc_fields WHERE kind='werk' AND name='Serie'")
 
     code, url, _ = browser.post("/hinweis-einreichen", {
@@ -321,6 +333,18 @@ def main():
     hid, _ = sql("SELECT id FROM pridechecker.pc_submissions WHERE subject_label='E2E Struktur-Person'")
     slugs_, _ = sql(f"SELECT field_slugs FROM pridechecker.pc_submissions WHERE id={hid}")
     check("Kategorien gespeichert", slugs_ == person_slug, f"(got {slugs_})")
+
+    code, url, _ = browser.post("/hinweis-einreichen", {
+        "pc_csrf": browser.csrf_from(browser.get("/hinweis-einreichen")[2]),
+        "pc_opened_at": str(int(time.time()) - 10), "pc_website": "",
+        "subject_type": "person", "subject_label": "E2E Struktur-Sonstiges", "stance": "pro",
+        "field_slugs[]": "sonstiges", "field_detail": "Drag-Performer:in",
+        "message": "Sonstiges-Hinweis mit mindestens 20 Zeichen.",
+        "sender_name": "", "sender_email": "",
+    })
+    check("Sonstiges-Hinweis mit Präzisierung angenommen", "gesendet=1" in url, f"(url {url})")
+    sd_detail, _ = sql("SELECT field_detail FROM pridechecker.pc_submissions WHERE subject_label='E2E Struktur-Sonstiges'")
+    check("Präzisierung gespeichert", sd_detail == "Drag-Performer:in", f"(got {sd_detail})")
 
     code, url, _ = browser.post("/hinweis-einreichen", {
         "pc_csrf": browser.csrf_from(browser.get("/hinweis-einreichen")[2]),
@@ -349,13 +373,14 @@ def main():
     check("Zeitfalle blockiert Bot-Posts", "konnte nicht angenommen" in body)
 
     time.sleep(3)
-    person_slug, _ = sql("SELECT slug FROM pridechecker.pc_fields WHERE kind='person' AND name='Autor:innen'")
+    person_slug, _ = sql("SELECT slug FROM pridechecker.pc_fields WHERE kind='person' AND slug='autor-in'")
     for i in range(1, 4):
         code, url, _ = browser.post("/hinweis-einreichen", {
             "pc_csrf": browser.csrf_from(browser.get("/hinweis-einreichen")[2]),
             "pc_opened_at": str(int(time.time()) - 10), "pc_website": "",
             "subject_type": "person", "subject_label": f"E2E-Hinweis {i}", "stance": "pro",
-            "field_slugs[]": person_slug, "message": "Belegter Hinweis für den Testlauf.",
+            "field_slugs[]": person_slug, "field_detail": "E2E-Präzisierung",
+            "message": "Belegter Hinweis für den Testlauf.",
             "sender_name": "E2E Bot", "sender_email": "e2e@example.org",
         })
         check(f"Hinweis {i} angenommen (Rate-Limit 3/h)", "gesendet=1" in url, f"(url {url})")
@@ -476,11 +501,12 @@ def main():
     werk_field, _ = sql("SELECT id FROM pridechecker.pc_fields WHERE kind='werk' AND name='Film'")
     code, _, body = browser.get(f"/admin/hinweise/{hint_id}")
     check("Hinweis-Detail: Übernahme-Buttons", code == 200 and "Als Person anlegen" in body and "Als Werk anlegen" in body)
-    check("Meldungs-Detail zeigt Typ/Bereiche", "Bereiche/Art:" in body and "Autor:innen" in body)
+    check("Meldungs-Detail zeigt Typ/Bereiche", "Bereiche/Art:" in body and "Autor:in" in body)
     code, _, personForm = browser.get(f"/admin/person/neu?hinweis={hint_id}")
-    check("Person-Übernahme vorbefüllt (Name/Bereiche/Haltung/Text)", "E2E-Hinweis 1" in personForm
-          and 'name="field_ids[]" value="' in personForm
+    check("Person-Übernahme vorbefüllt (Name/Bereich/Haltung/Text/Präzisierung)", "E2E-Hinweis 1" in personForm
+          and 'data-slug="autor-in" selected' in personForm
           and 'value="pro" checked' in personForm
+          and 'name="field_detail"' in personForm and 'value="E2E-Präzisierung"' in personForm
           and "Belegter Hinweis für den Testlauf." in personForm)
     code, _, formHtml = browser.get(f"/admin/werk/neu?hinweis={hint_id}")
     check("Werk-Formular aus Hinweis vorbefüllt", "E2E-Hinweis 1" in formHtml and 'name="hinweis_id"' in formHtml)

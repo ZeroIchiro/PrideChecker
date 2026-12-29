@@ -68,11 +68,16 @@ $fieldSlugs = (array) ($values['field_slugs'] ?? []);
 
             <?php if ($isHint): ?>
                 <div class="field type-group" data-for="person">
-                    <span class="field-label"><?= pc_t('Tätigkeitsbereiche (optional)') ?></span>
-                    <div class="check-grid">
+                    <label for="hint-field"><?= pc_t('Tätigkeitsbereich (optional)') ?></label>
+                    <select id="hint-field" name="field_slugs[]" data-detail-target="hint-field-detail">
+                        <option value=""><?= pc_t('Bitte wählen') ?></option>
                         <?php foreach (($person_fields ?? []) as $personField): ?>
-                            <label class="check-opt"><input type="checkbox" name="field_slugs[]" value="<?= pc_e($personField['slug']) ?>"<?= in_array($personField['slug'], $fieldSlugs, true) ? ' checked' : '' ?>><span><?= pc_e($personField['name']) ?></span></label>
+                            <option value="<?= pc_e($personField['slug']) ?>" data-slug="<?= pc_e($personField['slug']) ?>"<?= in_array($personField['slug'], $fieldSlugs, true) ? ' selected' : '' ?>><?= pc_e($personField['name']) ?></option>
                         <?php endforeach; ?>
+                    </select>
+                    <div id="hint-field-detail" style="margin-top:.5rem<?= ($values['field_detail'] ?? '') === '' ? ';display:none' : '' ?>">
+                        <label for="hint-field-detail-input"><?= pc_t('Bitte präzisieren') ?></label>
+                        <input type="text" id="hint-field-detail-input" name="field_detail" maxlength="190" value="<?= pc_e($values['field_detail'] ?? '') ?>">
                     </div>
                 </div>
 

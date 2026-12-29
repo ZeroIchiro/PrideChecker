@@ -48,6 +48,7 @@ final class SubmissionAdminController
             'field_names' => FieldRepository::namesForSlugs(
                 array_filter(array_map('trim', explode(',', (string) ($submission['field_slugs'] ?? ''))))
             ),
+            'field_detail' => (string) ($submission['field_detail'] ?? ''),
         ], pc_t('Meldung #:id', [':id' => $submission['id']]), ['layout' => 'admin/layout', 'nav' => 'submissions']);
     }
 

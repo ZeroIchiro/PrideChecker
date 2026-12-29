@@ -52,6 +52,7 @@ final class SubmissionController
             'message'       => '',
             'work_year'     => '',
             'field_slugs'   => [],
+            'field_detail'  => '',
         ];
 
         pc_render($meta['form'], [
@@ -90,6 +91,7 @@ final class SubmissionController
             'message'       => Validator::longText((string) ($_POST['message'] ?? ''), 10000),
             'work_year'     => $workYear,
             'field_slugs'   => [],
+            'field_detail'  => Validator::text((string) ($_POST['field_detail'] ?? ''), 190),
         ];
 
         $errors = [];
@@ -107,13 +109,14 @@ final class SubmissionController
         }
         $values['sender_email'] = $values['sender_email'] !== '' ? (string) Validator::email($values['sender_email']) : '';
 
-        // Kategorien/Art: nur Slugs der passenden Art; beim Werk genau eine.
+        // Kategorien/Art: nur Slugs der passenden Art; jeweils genau eine
+        // (Tätigkeitsbereich und Art des Werks sind Einzel-Auswahlen).
         $fieldKind = $subjectType === 'werk' ? 'werk' : 'person';
         $values['field_slugs'] = \PC\Repositories\FieldRepository::validSlugs(
             array_map('strval', (array) ($_POST['field_slugs'] ?? [])),
             $fieldKind
         );
-        if ($subjectType === 'werk' && count($values['field_slugs']) > 1) {
+        if (count($values['field_slugs']) > 1) {
             $values['field_slugs'] = array_slice($values['field_slugs'], 0, 1);
         }
 
@@ -145,6 +148,7 @@ final class SubmissionController
             'message'        => $values['message'],
             'work_year'      => $values['work_year'],
             'field_slugs'    => $values['field_slugs'] !== [] ? implode(',', $values['field_slugs']) : null,
+            'field_detail'   => $values['field_detail'] !== '' ? $values['field_detail'] : null,
             'ip_hash'        => \pc_ip_hash(),
         ];
         SubmissionRepository::create($payload);
