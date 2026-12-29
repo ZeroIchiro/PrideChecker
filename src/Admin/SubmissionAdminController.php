@@ -8,6 +8,7 @@ namespace PC\Admin;
 
 use PC\Auth;
 use PC\Flash;
+use PC\Repositories\FieldRepository;
 use PC\Repositories\SettingRepository;
 use PC\Repositories\SubmissionRepository;
 use PC\Validator;
@@ -44,6 +45,9 @@ final class SubmissionAdminController
         pc_render('admin/submission', [
             'submission' => $submission,
             'canManage'  => Auth::can('publish'),
+            'field_names' => FieldRepository::namesForSlugs(
+                array_filter(array_map('trim', explode(',', (string) ($submission['field_slugs'] ?? ''))))
+            ),
         ], pc_t('Meldung #:id', [':id' => $submission['id']]), ['layout' => 'admin/layout', 'nav' => 'submissions']);
     }
 

@@ -7,9 +7,23 @@ CREATE TABLE IF NOT EXISTS pc_users (
     username      VARCHAR(64) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role          ENUM('author','editor','admin') NOT NULL DEFAULT 'author',
+    email         VARCHAR(190) NULL,
     created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_login_at DATETIME NULL,
     UNIQUE KEY uq_username (username)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+-- Passwort-Reset: Einmal-Token (nur SHA-256-Hash gespeichert, 60 Min. gültig).
+CREATE TABLE IF NOT EXISTS pc_password_resets (
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    used_at    DATETIME NULL,
+    KEY idx_token (token_hash),
+    KEY idx_user (user_id),
+    CONSTRAINT fk_pwres_user FOREIGN KEY (user_id) REFERENCES pc_users (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS pc_login_attempts (
@@ -135,6 +149,8 @@ CREATE TABLE IF NOT EXISTS pc_submissions (
     sender_name   VARCHAR(190) NULL,
     sender_email  VARCHAR(190) NULL,
     message       TEXT NOT NULL,
+    work_year     SMALLINT UNSIGNED NULL,
+    field_slugs   TEXT NULL,
     status        ENUM('new','in_review','accepted','rejected','resolved') NOT NULL DEFAULT 'new',
     admin_note    TEXT NULL,
     ip_hash       CHAR(64) NOT NULL,

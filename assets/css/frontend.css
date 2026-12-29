@@ -368,3 +368,7 @@ h3 { font-size: 1.08rem; }
 .stance-opt.stance-anti input:checked + span { background: rgba(229,72,77,.15); border-color: rgba(229,72,77,.55); color: #ff9a9d; }
 .badge-stance-pro { background: rgba(70,167,88,.18); color: #7fd493; border: 1px solid rgba(70,167,88,.5); }
 .badge-stance-anti { background: rgba(229,72,77,.15); color: #ff9a9d; border: 1px solid rgba(229,72,77,.5); }
+
+.check-grid { display: grid; gap: .35rem; margin-top: .35rem; }
+.check-opt { display: flex; gap: .55rem; align-items: baseline; padding: .45rem .65rem; border: 1px solid var(--border, rgba(255,255,255,.12)); border-radius: 8px; cursor: pointer; }
+.check-opt input { accent-color: var(--accent, #8b5cf6); }

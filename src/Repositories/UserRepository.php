@@ -43,4 +43,14 @@ final class UserRepository
             password_hash($password, PASSWORD_DEFAULT), $id,
         ]);
     }
+
+    public static function findById(int $id): ?array
+    {
+        return Database::one('SELECT id, username, password_hash, role, email FROM pc_users WHERE id = ?', [$id]);
+    }
+
+    public static function updateEmail(int $id, string $email): void
+    {
+        Database::run('UPDATE pc_users SET email = ? WHERE id = ?', [$email, $id]);
+    }
 }

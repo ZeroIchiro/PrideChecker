@@ -96,6 +96,27 @@ final class CrudController
                 if ($params['type'] === 'person' && !empty($sourceHint['stance'])) {
                     $values['stance'] = $sourceHint['stance'];
                 }
+                // Kategorien/Art aus den Slugs in Auswahl + Chip-Labels übernehmen.
+                $slugs = array_values(array_filter(array_map('trim', explode(',', (string) $sourceHint['field_slugs']))));
+                if ($slugs !== [] && isset($config['fields']['fields'])) {
+                    $kind = (string) $config['fields']['fields']['kind'];
+                    $bySlug = [];
+                    foreach (\PC\Repositories\FieldRepository::all($kind) as $fieldRow) {
+                        $bySlug[$fieldRow['slug']] = $fieldRow;
+                    }
+                    $ids = [];
+                    $labels = [];
+                    foreach ($slugs as $slug) {
+                        if (isset($bySlug[$slug])) {
+                            $ids[] = (int) $bySlug[$slug]['id'];
+                            $labels[(int) $bySlug[$slug]['id']] = $bySlug[$slug]['name'];
+                        }
+                    }
+                    if ($ids !== []) {
+                        $relations['field_ids'] = $ids;
+                        $relations['labels']['field'] = ($relations['labels']['field'] ?? []) + $labels;
+                    }
+                }
             }
         }
 

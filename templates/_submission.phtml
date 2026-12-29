@@ -1,13 +1,18 @@
 <?php
 /**
  * PrideChecker — Gemeinsames Formular-Partial für Hinweis/Korrektur.
- * Variablen: $kind ('hint'|'correction'), $values, $errors
+ * Variablen: $kind ('hint'|'correction'), $values, $errors,
+ *            $person_fields, $werk_fields
+ * Hinweise tragen die strukturierten Felder der Admin-Formulare
+ * (ohne redaktionelle Notizen); Korrekturen bleiben wie bisher.
  */
 $action = pc_url($kind === 'hint' ? 'hinweis-einreichen' : 'korrektur-melden');
+$isHint = $kind === 'hint';
+$fieldSlugs = (array) ($values['field_slugs'] ?? []);
 ?>
 <section class="page-head">
     <div class="container">
-        <?php if ($kind === 'hint'): ?>
+        <?php if ($isHint): ?>
             <p class="eyebrow rainbow-line"><?= pc_t('Recherche-Tipp') ?></p>
             <h1><?= pc_t('Hinweis einreichen') ?></h1>
             <p class="lead"><?= pc_e(pc_t('submission.hint.lead')) ?></p>
@@ -31,7 +36,7 @@ $action = pc_url($kind === 'hint' ? 'hinweis-einreichen' : 'korrektur-melden');
             <div class="flash flash-error" role="alert"><?= pc_e($errors['form']) ?></div>
         <?php endif; ?>
 
-        <form class="stack-form" action="<?= $action ?>" method="post" novalidate>
+        <form class="stack-form" action="<?= $action ?>" method="post" novalidate id="pc-submission-form">
             <?= pc_csrf_field() ?>
             <input type="hidden" name="pc_opened_at" value="<?= time() ?>">
             <!-- Honeypot: für Menschen unsichtbar, muss leer bleiben -->
@@ -40,26 +45,68 @@ $action = pc_url($kind === 'hint' ? 'hinweis-einreichen' : 'korrektur-melden');
                 <input type="text" id="pc_website" name="pc_website" tabindex="-1" autocomplete="off">
             </div>
 
+            <?php if ($isHint): ?>
+                <div class="field">
+                    <span class="field-label"><?= pc_t('Worauf bezieht sich dein Hinweis?') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></span>
+                    <div class="stance-toggle">
+                        <label class="stance-opt"><input type="radio" name="subject_type" value="person"<?= ($values['subject_type'] ?? 'person') === 'person' ? ' checked' : '' ?>><span><?= pc_t('Person') ?></span></label>
+                        <label class="stance-opt"><input type="radio" name="subject_type" value="werk"<?= ($values['subject_type'] ?? '') === 'werk' ? ' checked' : '' ?>><span><?= pc_t('Werk') ?></span></label>
+                        <label class="stance-opt"><input type="radio" name="subject_type" value="general"<?= ($values['subject_type'] ?? '') === 'general' ? ' checked' : '' ?>><span><?= pc_t('Allgemein') ?></span></label>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <div class="field">
-                <label for="subject_label"><?= pc_t('Worum geht es?') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
+                <label for="subject_label" id="subject-label-text"<?= $isHint ? ' data-label-person="Name der Person" data-label-werk="Titel des Werks" data-label-general="Worum geht es?"' : '' ?>>
+                    <?= $isHint ? pc_t('Name bzw. Titel') : pc_t('Worum geht es?') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span>
+                </label>
                 <input type="text" id="subject_label" name="subject_label" required maxlength="255"
-                       placeholder="<?= pc_e(pc_t('z. B. Name der Person/Organisation oder Titel der Aktivität')) ?>"
+                       placeholder="<?= $isHint ? pc_e(pc_t('z. B. Dana Terrace oder „The Owl House“')) : pc_e(pc_t('z. B. Name der Person/Organisation oder Titel der Aktivität')) ?>"
                        value="<?= pc_e($values['subject_label']) ?>">
                 <?php if (!empty($errors['subject_label'])): ?><p class="field-error"><?= pc_e($errors['subject_label']) ?></p><?php endif; ?>
             </div>
 
-            <div class="field">
-                <span class="field-label"><?= pc_t('Ausrichtung') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></span>
-                <div class="stance-toggle">
-                    <label class="stance-opt stance-pro"><input type="radio" name="stance" value="pro"<?= $values['stance'] === 'pro' ? ' checked' : '' ?> required><span><?= pc_t('Pro') ?></span></label>
-                    <label class="stance-opt stance-anti"><input type="radio" name="stance" value="anti"<?= $values['stance'] === 'anti' ? ' checked' : '' ?> required><span><?= pc_t('Anti') ?></span></label>
+            <?php if ($isHint): ?>
+                <div class="field type-group" data-for="person">
+                    <span class="field-label"><?= pc_t('Tätigkeitsbereiche (optional)') ?></span>
+                    <div class="check-grid">
+                        <?php foreach (($person_fields ?? []) as $personField): ?>
+                            <label class="check-opt"><input type="checkbox" name="field_slugs[]" value="<?= pc_e($personField['slug']) ?>"<?= in_array($personField['slug'], $fieldSlugs, true) ? ' checked' : '' ?>><span><?= pc_e($personField['name']) ?></span></label>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
-                <p class="field-help"><?= pc_e(pc_t('submission.stance.help')) ?></p>
-                <?php if (!empty($errors['stance'])): ?><p class="field-error"><?= pc_e($errors['stance']) ?></p><?php endif; ?>
-            </div>
+
+                <div class="field type-group" data-for="werk">
+                    <label for="work_year"><?= pc_t('Jahr (Erscheinungsjahr, optional)') ?></label>
+                    <input type="number" id="work_year" name="work_year" min="1000" max="2100" step="1"
+                           inputmode="numeric" value="<?= pc_e((string) ($values['work_year'] ?? '')) ?>">
+                </div>
+
+                <div class="field type-group" data-for="werk">
+                    <label for="werk-art"><?= pc_t('Art des Werks (optional)') ?></label>
+                    <select name="field_slugs[]" id="werk-art">
+                        <option value=""><?= pc_t('Bitte wählen') ?></option>
+                        <?php foreach (($werk_fields ?? []) as $werkField): ?>
+                            <option value="<?= pc_e($werkField['slug']) ?>"<?= in_array($werkField['slug'], $fieldSlugs, true) ? ' selected' : '' ?>><?= pc_e($werkField['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!$isHint || ($values['subject_type'] ?? 'person') !== 'werk'): ?>
+                <div class="field type-group" data-for="person general">
+                    <span class="field-label"><?= pc_t('Ausrichtung') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></span>
+                    <div class="stance-toggle">
+                        <label class="stance-opt stance-pro"><input type="radio" name="stance" value="pro"<?= $values['stance'] === 'pro' ? ' checked' : '' ?> required><span><?= pc_t('Pro') ?></span></label>
+                        <label class="stance-opt stance-anti"><input type="radio" name="stance" value="anti"<?= $values['stance'] === 'anti' ? ' checked' : '' ?> required><span><?= pc_t('Anti') ?></span></label>
+                    </div>
+                    <p class="field-help"><?= pc_e(pc_t('submission.stance.help')) ?></p>
+                    <?php if (!empty($errors['stance'])): ?><p class="field-error"><?= pc_e($errors['stance']) ?></p><?php endif; ?>
+                </div>
+            <?php endif; ?>
 
             <div class="field">
-                <label for="message"><?= pc_t('Mitteilung') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
+                <label for="message"><?= pc_t('Beschreibung / Belege') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
                 <textarea id="message" name="message" rows="8" required
                           placeholder="<?= pc_e(pc_t('Was ist passiert? Bitte Quelle(n) nennen (Link, Datum, Auszug).')) ?>"><?= pc_e($values['message']) ?></textarea>
                 <?php if (!empty($errors['message'])): ?><p class="field-error"><?= pc_e($errors['message']) ?></p><?php endif; ?>

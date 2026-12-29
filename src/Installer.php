@@ -138,6 +138,32 @@ final class Installer
         if ($stance === false) {
             $pdo->exec("ALTER TABLE pc_persons ADD COLUMN stance ENUM('anti','pro') NOT NULL DEFAULT 'anti' AFTER stage_name");
         }
+
+        // 0.4.0: Hinweis-Struktur (Jahr, Kategorien), Nutzer-E-Mail und
+        // Passwort-Reset-Tabelle — jeweils idempotent.
+        $wy = $pdo->query("SHOW COLUMNS FROM pc_submissions LIKE 'work_year'")->fetch();
+        if ($wy === false) {
+            $pdo->exec("ALTER TABLE pc_submissions ADD COLUMN work_year SMALLINT UNSIGNED NULL AFTER message");
+        }
+        $fs = $pdo->query("SHOW COLUMNS FROM pc_submissions LIKE 'field_slugs'")->fetch();
+        if ($fs === false) {
+            $pdo->exec("ALTER TABLE pc_submissions ADD COLUMN field_slugs TEXT NULL AFTER work_year");
+        }
+        $ue = $pdo->query("SHOW COLUMNS FROM pc_users LIKE 'email'")->fetch();
+        if ($ue === false) {
+            $pdo->exec("ALTER TABLE pc_users ADD COLUMN email VARCHAR(190) NULL AFTER role");
+        }
+        $pdo->exec("CREATE TABLE IF NOT EXISTS pc_password_resets (
+            id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            user_id    INT UNSIGNED NOT NULL,
+            token_hash CHAR(64) NOT NULL,
+            expires_at DATETIME NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            used_at    DATETIME NULL,
+            KEY idx_token (token_hash),
+            KEY idx_user (user_id),
+            CONSTRAINT fk_pwres_user FOREIGN KEY (user_id) REFERENCES pc_users (id) ON DELETE CASCADE
+        ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci");
     }
 
     /** Standard-Tätigkeitsbereiche + Medienarten + Einstellungen (idempotent). */

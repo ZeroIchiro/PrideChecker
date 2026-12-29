@@ -12,13 +12,65 @@ use PC\Validator;
 
 final class FieldRepository
 {
-    /** Alle Bereiche einer Art (person|organisation), sortiert. */
+    /** Alle Bereiche einer Art (person|werk), sortiert. */
     public static function all(string $kind): array
     {
         return Database::all(
             'SELECT id, slug, name FROM pc_fields WHERE kind = ? ORDER BY sort, name',
             [$kind]
         );
+    }
+
+    /** Prüft Slugs gegen eine Art und liefert die gültigen (in Eingabereihenfolge). */
+    public static function validSlugs(array $slugs, string $kind): array
+    {
+        $slugs = array_values(array_unique(array_filter(array_map('strval', $slugs))));
+        if ($slugs === []) {
+            return [];
+        }
+        $rows = Database::all(
+            'SELECT slug FROM pc_fields WHERE kind = ? AND slug IN (' . implode(',', array_fill(0, count($slugs), '?')) . ')',
+            array_merge([$kind], $slugs)
+        );
+        return array_values(array_intersect($slugs, array_column($rows, 'slug')));
+    }
+
+    /** IDs zu gültigen Slugs einer Art (für Pivot-Zuordnungen). */
+    public static function idsForSlugs(array $slugs, string $kind): array
+    {
+        $slugs = array_values(array_unique(array_filter(array_map('strval', $slugs))));
+        if ($slugs === []) {
+            return [];
+        }
+        $rows = Database::all(
+            'SELECT id, slug FROM pc_fields WHERE kind = ? AND slug IN (' . implode(',', array_fill(0, count($slugs), '?')) . ')',
+            array_merge([$kind], $slugs)
+        );
+        $bySlug = [];
+        foreach ($rows as $row) {
+            $bySlug[$row['slug']] = (int) $row['id'];
+        }
+        $ids = [];
+        foreach ($slugs as $slug) {
+            if (isset($bySlug[$slug])) {
+                $ids[] = $bySlug[$slug];
+            }
+        }
+        return $ids;
+    }
+
+    /** Namen zu Slugs (anzeigeorientiert, artübergreifend). */
+    public static function namesForSlugs(array $slugs): array
+    {
+        $slugs = array_values(array_filter(array_map('strval', $slugs)));
+        if ($slugs === []) {
+            return [];
+        }
+        $rows = Database::all(
+            'SELECT name FROM pc_fields WHERE slug IN (' . implode(',', array_fill(0, count($slugs), '?')) . ')',
+            $slugs
+        );
+        return array_column($rows, 'name');
     }
 
     /** Bereich per Slug, inklusive Prüfung der Art. */

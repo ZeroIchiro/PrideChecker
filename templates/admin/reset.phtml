@@ -1,0 +1,25 @@
+<?php
+/** PrideChecker — Admin: Neues Passwort setzen. Variablen: $token, $error */
+?>
+<h1><?= pc_t('Neues Passwort setzen') ?></h1>
+
+<?php if (!empty($error)): ?>
+    <div class="flash flash-error" role="alert"><?= pc_e($error) ?></div>
+<?php endif; ?>
+
+<form method="post" action="<?= pc_url('admin/passwort-zuruecksetzen') ?>" class="admin-form narrow">
+    <?= pc_csrf_field() ?>
+    <input type="hidden" name="token" value="<?= pc_e($token) ?>">
+
+    <div class="field">
+        <label for="f-new"><?= pc_t('Neues Passwort (mindestens 8 Zeichen)') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
+        <input type="password" id="f-new" name="password" required minlength="8" autocomplete="new-password">
+    </div>
+    <div class="field">
+        <label for="f-repeat"><?= pc_t('Neues Passwort (Wiederholung)') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
+        <input type="password" id="f-repeat" name="password_repeat" required minlength="8" autocomplete="new-password">
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><?= pc_t('Passwort setzen') ?></button>
+    </div>
+</form>

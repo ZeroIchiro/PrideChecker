@@ -23,6 +23,16 @@ return [
         'admin_pass' => 'BITTE-ERSETZEN',
     ],
 
+    // Mailversand (SMTP mit STARTTLS) für Hinweis-Benachrichtigungen und
+    // Passwort-Resets. Ohne 'host' wird kein Mail versendet.
+    'mail' => [
+        'host' => '',                          // z. B. 'smtp.example.org'
+        'port' => 587,
+        'user' => '',                          // SMTP-Benutzer
+        'pass' => 'BITTE-ERSETZEN',            // SMTP-Passwort
+        'from' => 'pridechecker@example.org',  // Absenderadresse
+    ],
+
     'app' => [
         // null = automatisch erkennen; true = HTTPS erzwingen (Cookie-Flag "Secure").
         'https' => null,

@@ -44,16 +44,22 @@ final class SubmissionController
     {
         $meta = self::KINDS[$kind];
         $values = [
+            'subject_type'  => 'person',
+            'stance'        => '',
             'subject_label' => trim((string) ($_GET['betreff'] ?? '')),
             'sender_name'   => '',
             'sender_email'  => '',
             'message'       => '',
+            'work_year'     => '',
+            'field_slugs'   => [],
         ];
 
         pc_render($meta['form'], [
-            'kind'    => $kind,
-            'values'  => $values,
-            'errors'  => [],
+            'kind'          => $kind,
+            'values'        => $values,
+            'errors'        => [],
+            'person_fields' => \PC\Repositories\FieldRepository::all('person'),
+            'werk_fields'   => \PC\Repositories\FieldRepository::all('werk'),
         ], pc_t($meta['title']));
     }
 
@@ -61,21 +67,36 @@ final class SubmissionController
     {
         $meta = self::KINDS[$kind];
 
+        // Nur Hinweise wählen den Typ; Korrekturen bleiben allgemein.
+        $subjectType = 'general';
+        if ($kind === 'hint') {
+            $candidate = (string) ($_POST['subject_type'] ?? '');
+            $subjectType = in_array($candidate, ['person', 'werk', 'general'], true) ? $candidate : 'general';
+        }
+
         $stance = trim((string) ($_POST['stance'] ?? ''));
+        $workYear = null;
+        if ($subjectType === 'werk') {
+            $year = Validator::int((string) ($_POST['work_year'] ?? ''));
+            $workYear = ($year !== null && $year >= 1000 && $year <= 2100) ? $year : null;
+        }
 
         $values = [
+            'subject_type'  => $subjectType,
             'stance'        => $stance,
             'subject_label' => Validator::text((string) ($_POST['subject_label'] ?? ''), 255),
             'sender_name'   => Validator::text((string) ($_POST['sender_name'] ?? ''), 190),
             'sender_email'  => trim((string) ($_POST['sender_email'] ?? '')),
             'message'       => Validator::longText((string) ($_POST['message'] ?? ''), 10000),
+            'work_year'     => $workYear,
+            'field_slugs'   => [],
         ];
 
         $errors = [];
         if ($values['subject_label'] === '') {
-            $errors['subject_label'] = pc_t('Bitte gib an, worum es geht (Person, Organisation oder Aktivität).');
+            $errors['subject_label'] = pc_t('Bitte gib an, worum es geht (Person, Werk oder ein allgemeines Thema).');
         }
-        if (!in_array($stance, ['pro', 'anti'], true)) {
+        if ($subjectType !== 'werk' && !in_array($stance, ['pro', 'anti'], true)) {
             $errors['stance'] = pc_t('Bitte wähle die Ausrichtung (Pro oder Anti).');
         }
         if (mb_strlen($values['message']) < 20) {
@@ -86,6 +107,16 @@ final class SubmissionController
         }
         $values['sender_email'] = $values['sender_email'] !== '' ? (string) Validator::email($values['sender_email']) : '';
 
+        // Kategorien/Art: nur Slugs der passenden Art; beim Werk genau eine.
+        $fieldKind = $subjectType === 'werk' ? 'werk' : 'person';
+        $values['field_slugs'] = \PC\Repositories\FieldRepository::validSlugs(
+            array_map('strval', (array) ($_POST['field_slugs'] ?? [])),
+            $fieldKind
+        );
+        if ($subjectType === 'werk' && count($values['field_slugs']) > 1) {
+            $values['field_slugs'] = array_slice($values['field_slugs'], 0, 1);
+        }
+
         // Spamschutz
         if (!$this->spamCheckOk($errors)) {
             // Bewusst ohne Details antworten, damit Angreifer nichts lernen.
@@ -94,24 +125,31 @@ final class SubmissionController
 
         if ($errors !== []) {
             pc_render($meta['form'], [
-                'kind'    => $kind,
-                'values'  => $values,
-                'errors'  => $errors,
+                'kind'          => $kind,
+                'values'        => $values,
+                'errors'        => $errors,
+                'person_fields' => \PC\Repositories\FieldRepository::all('person'),
+                'werk_fields'   => \PC\Repositories\FieldRepository::all('werk'),
             ], pc_t($meta['title']));
             return;
         }
 
-        SubmissionRepository::create([
+        $payload = [
             'kind'           => $kind,
-            'stance'         => $stance,
-            'subject_type'   => 'general',
+            'stance'         => $subjectType === 'werk' ? null : $stance,
+            'subject_type'   => $subjectType,
             'subject_label'  => $values['subject_label'],
             'subject_id'     => null,
             'sender_name'    => $values['sender_name'],
             'sender_email'   => $values['sender_email'],
             'message'        => $values['message'],
+            'work_year'      => $values['work_year'],
+            'field_slugs'    => $values['field_slugs'] !== [] ? implode(',', $values['field_slugs']) : null,
             'ip_hash'        => \pc_ip_hash(),
-        ]);
+        ];
+        SubmissionRepository::create($payload);
+
+        \PC\Mailer::notifySubmission($kind, $payload);
 
         \pc_redirect($kind === 'hint' ? 'hinweis-einreichen?gesendet=1' : 'korrektur-melden?gesendet=1');
     }

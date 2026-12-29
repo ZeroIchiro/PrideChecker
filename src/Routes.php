@@ -61,6 +61,12 @@ final class Routes
             ['POST', '/admin/updates/repairschema', [SettingsController::class, 'repairSchema'], 'auth'],
             ['GET',  '/admin/rechtliches',        [SettingsController::class, 'legalForm'], 'auth'],
             ['POST', '/admin/rechtliches',        [SettingsController::class, 'legalSave'], 'auth'],
+            ['GET',  '/admin/konto',              [AuthController::class, 'accountForm'], 'auth'],
+            ['POST', '/admin/konto',              [AuthController::class, 'accountSave'], 'auth'],
+            ['GET',  '/admin/passwort-vergessen', [AuthController::class, 'forgotForm'], null],
+            ['POST', '/admin/passwort-vergessen', [AuthController::class, 'forgotSubmit'], null],
+            ['GET',  '/admin/passwort-zuruecksetzen', [AuthController::class, 'resetForm'], null],
+            ['POST', '/admin/passwort-zuruecksetzen', [AuthController::class, 'resetSubmit'], null],
             ['GET',  '/admin/api/lookup',         [LookupController::class, 'search'], 'auth'],
 
             ['GET',  '/admin/{type}',             [Admin\CrudController::class, 'index'],  'auth'],

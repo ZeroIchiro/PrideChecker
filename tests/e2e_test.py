@@ -89,6 +89,7 @@ def main():
     # Saubere Ausgangslage: Test-Reste früherer Läufe entfernen (Präfix E2E).
     for c in [
         "DELETE FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E%' OR sender_name='E2E Bot'",
+        "DELETE FROM pridechecker.pc_password_resets",
         "DELETE FROM pridechecker.pc_login_attempts WHERE username LIKE 'e2e%'",
         "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%'",
         "DELETE FROM pridechecker.pc_works WHERE title LIKE 'E2E%'",
@@ -286,6 +287,38 @@ def main():
     code, _, body = browser.get("/werke?q=Espa%C3%B1ol")
     check("Werkliste durchsucht weitere Titel", "E2E-Werk" in body)
 
+    print("\n— Formulare: Strukturierter Hinweis (0.4.0) —")
+    code, _, formHtml = browser.get("/hinweis-einreichen")
+    check("Hinweis-Formular: Typ-Auswahl vorhanden", code == 200 and 'name="subject_type"' in formHtml and "Tätigkeitsbereiche (optional)" in formHtml)
+    person_slug, _ = sql("SELECT slug FROM pridechecker.pc_fields WHERE kind='person' AND name='Autor:innen'")
+    werk_slug, _ = sql("SELECT slug FROM pridechecker.pc_fields WHERE kind='werk' AND name='Serie'")
+
+    code, url, _ = browser.post("/hinweis-einreichen", {
+        "pc_csrf": browser.csrf_from(browser.get("/hinweis-einreichen")[2]),
+        "pc_opened_at": str(int(time.time()) - 10), "pc_website": "",
+        "subject_type": "person", "subject_label": "E2E Struktur-Person", "stance": "pro",
+        "field_slugs[]": person_slug, "message": "Strukturierter Hinweis mit mindestens 20 Zeichen.",
+        "sender_name": "E2E Bot", "sender_email": "",
+    })
+    check("Strukturierter Personen-Hinweis angenommen", "gesendet=1" in url, f"(url {url})")
+    hid, _ = sql("SELECT id FROM pridechecker.pc_submissions WHERE subject_label='E2E Struktur-Person'")
+    slugs_, _ = sql(f"SELECT field_slugs FROM pridechecker.pc_submissions WHERE id={hid}")
+    check("Kategorien gespeichert", slugs_ == person_slug, f"(got {slugs_})")
+
+    code, url, _ = browser.post("/hinweis-einreichen", {
+        "pc_csrf": browser.csrf_from(browser.get("/hinweis-einreichen")[2]),
+        "pc_opened_at": str(int(time.time()) - 10), "pc_website": "",
+        "subject_type": "werk", "subject_label": "E2E Struktur-Werk", "work_year": "2020",
+        "field_slugs[]": werk_slug, "message": "Strukturierter Werk-Hinweis mit mindestens 20 Zeichen.",
+        "sender_name": "", "sender_email": "",
+    })
+    check("Strukturierter Werk-Hinweis angenommen", "gesendet=1" in url, f"(url {url})")
+    wyear, _ = sql("SELECT work_year FROM pridechecker.pc_submissions WHERE subject_label='E2E Struktur-Werk'")
+    check("Jahr gespeichert", wyear == "2020", f"(got {wyear})")
+
+    # Rate-Limit-Slots für die folgenden Hinweis-Tests freigeben
+    sql("DELETE FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E Struktur%'")
+
     print("\n— Formulare: Hinweis/Korrektur + Spamschutz —")
     code, _, body = browser.get("/hinweis-einreichen")
     token = browser.csrf_from(body)
@@ -299,11 +332,13 @@ def main():
     check("Zeitfalle blockiert Bot-Posts", "konnte nicht angenommen" in body)
 
     time.sleep(3)
+    person_slug, _ = sql("SELECT slug FROM pridechecker.pc_fields WHERE kind='person' AND name='Autor:innen'")
     for i in range(1, 4):
         code, url, _ = browser.post("/hinweis-einreichen", {
             "pc_csrf": browser.csrf_from(browser.get("/hinweis-einreichen")[2]),
             "pc_opened_at": str(int(time.time()) - 10), "pc_website": "",
-            "subject_label": f"E2E-Hinweis {i}", "message": "Belegter Hinweis für den Testlauf.", "stance": "pro",
+            "subject_type": "person", "subject_label": f"E2E-Hinweis {i}", "stance": "pro",
+            "field_slugs[]": person_slug, "message": "Belegter Hinweis für den Testlauf.",
             "sender_name": "E2E Bot", "sender_email": "e2e@example.org",
         })
         check(f"Hinweis {i} angenommen (Rate-Limit 3/h)", "gesendet=1" in url, f"(url {url})")
@@ -378,6 +413,12 @@ def main():
     werk_field, _ = sql("SELECT id FROM pridechecker.pc_fields WHERE kind='werk' AND name='Film'")
     code, _, body = browser.get(f"/admin/hinweise/{hint_id}")
     check("Hinweis-Detail: Übernahme-Buttons", code == 200 and "Als Person anlegen" in body and "Als Werk anlegen" in body)
+    check("Meldungs-Detail zeigt Typ/Bereiche", "Bereiche/Art:" in body and "Autor:innen" in body)
+    code, _, personForm = browser.get(f"/admin/person/neu?hinweis={hint_id}")
+    check("Person-Übernahme vorbefüllt (Name/Bereiche/Haltung/Text)", "E2E-Hinweis 1" in personForm
+          and 'name="field_ids[]" value="' in personForm
+          and 'value="pro" checked' in personForm
+          and "Belegter Hinweis für den Testlauf." in personForm)
     code, _, formHtml = browser.get(f"/admin/werk/neu?hinweis={hint_id}")
     check("Werk-Formular aus Hinweis vorbefüllt", "E2E-Hinweis 1" in formHtml and 'name="hinweis_id"' in formHtml)
     token = browser.csrf_from(formHtml)
