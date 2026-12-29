@@ -6,8 +6,9 @@ CREATE TABLE IF NOT EXISTS pc_users (
     id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     username      VARCHAR(64) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    role          ENUM('author','editor','admin') NOT NULL DEFAULT 'author',
+    role          ENUM('editor','admin') NOT NULL DEFAULT 'editor',
     email         VARCHAR(190) NULL,
+    active        TINYINT(1) NOT NULL DEFAULT 1,
     created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_login_at DATETIME NULL,
     UNIQUE KEY uq_username (username)

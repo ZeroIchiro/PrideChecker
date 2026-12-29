@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace PC;
 
+use PC\Database;
+use PC\Repositories\UserRepository;
+
 final class Auth
 {
     private const SESSION_KEY = 'pc_admin_user';
@@ -23,11 +26,11 @@ final class Auth
         if (self::$user !== null) {
             return self::$user;
         }
-        $user = Session::get(self::SESSION_KEY);
-        if (!is_array($user) || !isset($user['id'], $user['username'], $user['role'])) {
+        $sessionUser = Session::get(self::SESSION_KEY);
+        if (!is_array($sessionUser) || !isset($sessionUser['id'], $sessionUser['username'], $sessionUser['role'])) {
             return null;
         }
-        if (!isset(self::LEVELS[$user['role']])) {
+        if (!isset(self::LEVELS[$sessionUser['role']])) {
             return null;
         }
         // Idle-Timeout: 60 Minuten ohne aufgerufene Admin-Seite beendet die
@@ -38,12 +41,27 @@ final class Auth
             self::logout();
             return null;
         }
+        // Live-Gegenprüfung gegen die Datenbank: Deaktivierung greift sofort,
+        // Rollen-Änderungen werden in die Session übernommen.
+        $row = \PC\Repositories\UserRepository::findById((int) $sessionUser['id']);
+        if ($row === null || (int) $row['active'] !== 1) {
+            self::logout();
+            return null;
+        }
+        if ($row['role'] !== $sessionUser['role']) {
+            Session::set(self::SESSION_KEY, [
+                'id'       => (int) $row['id'],
+                'username' => $row['username'],
+                'role'     => $row['role'],
+            ]);
+            $sessionUser['role'] = $row['role'];
+        }
         Session::set('pc_last_activity', $now);
-        self::$user = $user;
+        self::$user = $sessionUser;
         return self::$user;
     }
 
-    public const LEVELS = ['author' => 1, 'editor' => 2, 'admin' => 3];
+    public const LEVELS = ['editor' => 1, 'admin' => 2];
 
     /** Idle-Timeout für angemeldete Redakteure (Sekunden). */
     private const IDLE_TIMEOUT = 3600;
@@ -66,7 +84,7 @@ final class Auth
     public static function can(string $capability): bool
     {
         return match ($capability) {
-            'edit'    => self::level() >= self::LEVELS['author'],
+            'edit'    => self::level() >= self::LEVELS['editor'],
             'publish' => self::level() >= self::LEVELS['editor'],
             'manage'  => self::level() >= self::LEVELS['admin'],
             default   => false,
@@ -104,12 +122,16 @@ final class Auth
         }
 
         $user = Database::one(
-            'SELECT id, username, password_hash, role FROM pc_users WHERE username = ?',
+            'SELECT id, username, password_hash, role, active FROM pc_users WHERE username = ?',
             [$username]
         );
 
         if ($user === null || !password_verify($password, $user['password_hash'])) {
             RateLimiter::recordLoginFailure($ipHash, $username);
+            return false;
+        }
+        if ((int) $user['active'] !== 1) {
+            // Deaktivierte Konten: bewusst dieselbe generische Meldung.
             return false;
         }
 

@@ -236,6 +236,17 @@ final class Installer
                 $renameSubmission->execute([$oldSlug . ',', $newSlug . ',', '%' . $oldSlug . '%']);
             }
         }
+
+        // 1.0.x: Rollen Editor/Admin (Author entfällt) + Aktiv-Kennzeichnung.
+        $activeCol = $pdo->query("SHOW COLUMNS FROM pc_users LIKE 'active'")->fetch();
+        if ($activeCol === false) {
+            $pdo->exec("ALTER TABLE pc_users ADD COLUMN active TINYINT(1) NOT NULL DEFAULT 1 AFTER email");
+        }
+        $roleType = (string) (($pdo->query("SHOW COLUMNS FROM pc_users LIKE 'role'")->fetch() ?? [])['Type'] ?? '');
+        if ($roleType !== '' && !str_contains($roleType, "('editor','admin')")) {
+            $pdo->exec("UPDATE pc_users SET role = 'editor' WHERE role = 'author'");
+            $pdo->exec("ALTER TABLE pc_users MODIFY COLUMN role ENUM('editor','admin') NOT NULL DEFAULT 'editor'");
+        }
     }
 
     /** Standard-Tätigkeitsbereiche + Medienarten + Einstellungen (idempotent). */

@@ -92,6 +92,7 @@ def main():
         "DELETE FROM pridechecker.pc_password_resets",
         "DELETE FROM pridechecker.pc_login_attempts",
         "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%' OR name LIKE 'Probe %'",
+        "DELETE FROM pridechecker.pc_users WHERE username LIKE 'e2e%'",
         "DELETE FROM pridechecker.pc_works WHERE title LIKE 'E2E%'",
     ]:
         sql(c)
@@ -477,6 +478,71 @@ def main():
     check("Mail-Felder nach Bereinigung leer", 'name="mail_host" value=""' in body and "Noch kein Passwort gespeichert" in body,
           f"(host-leer: {'name=\"mail_host\" value=\"\"' in body}; Hinweis da: {'Noch kein Passwort gespeichert' in body})")
 
+    print("\n— Benutzerverwaltung —")
+    code, _, body = browser.get("/admin/benutzer")
+    check("Benutzerseite zeigt Konten", code == 200 and "Neuer Benutzer" in body and "Letzte Anmeldung" in body)
+    code, url, body = browser.post("/admin/benutzer", {
+        "pc_csrf": browser.csrf_from(browser.get("/admin/benutzer")[2]),
+        "username": "e2e-editor", "role": "editor", "email": "editor@example.org",
+        "password": "e2e-editor-pass-1", "password_repeat": "e2e-editor-pass-1",
+    })
+    check("Editor-Konto angelegt", "Benutzer angelegt" in body)
+    editor_id, _ = sql("SELECT id FROM pridechecker.pc_users WHERE username='e2e-editor'")
+
+    editor = Client()
+    code, _, body = editor.get("/admin/login")
+    editor.post("/admin/login", {"username": "e2e-editor", "password": "e2e-editor-pass-1",
+                                 "pc_csrf": editor.csrf_from(body), "return_to": ""})
+    code, url, body = editor.get("/admin/hinweise")
+    check("Editor sieht Meldungen", code == 200 and "/admin/login" not in url)
+    code, url, body = editor.get("/admin/person/neu")
+    check("Editor darf Inhalte anlegen", code == 200 and "/admin/login" not in url)
+    code, url, body = editor.get("/admin/benutzer")
+    check("Editor kein Zugriff auf Benutzerverwaltung", "/admin/benutzer" not in url and "vorbehalten" in body)
+    code, url, body = editor.get("/admin/einstellungen")
+    check("Editor kein Zugriff auf Einstellungen", "/admin/einstellungen" not in url and "vorbehalten" in body)
+
+    # Live-Sperre: Deaktivierung beendet die laufende Session sofort
+    code, url, body = browser.post(f"/admin/benutzer/{editor_id}", {
+        "pc_csrf": browser.csrf_from(browser.get(f"/admin/benutzer/{editor_id}")[2]),
+        "role": "editor", "active": "", "email": "editor@example.org",
+        "new_password": "", "new_password_repeat": "",
+    })
+    check("Editor deaktiviert", "Konto gespeichert" in body)
+    code, url, body = editor.get("/admin/hinweise")
+    check("Session des Editors endet sofort", "/admin/login" in url)
+    code, url, body = editor.post("/admin/login", {"username": "e2e-editor", "password": "e2e-editor-pass-1",
+        "pc_csrf": editor.csrf_from(editor.get("/admin/login")[2]), "return_to": ""})
+    check("Gesperrter Editor bleibt draußen", "Anmeldung fehlgeschlagen" in body)
+
+    # Reaktivierung
+    code, url, body = browser.post(f"/admin/benutzer/{editor_id}", {
+        "pc_csrf": browser.csrf_from(browser.get(f"/admin/benutzer/{editor_id}")[2]),
+        "role": "editor", "active": "1", "email": "editor@example.org",
+        "new_password": "", "new_password_repeat": "",
+    })
+    check("Editor reaktiviert", "Konto gespeichert" in body)
+    editor2 = Client()
+    code, _, body = editor2.get("/admin/login")
+    editor2.post("/admin/login", {"username": "e2e-editor", "password": "e2e-editor-pass-1",
+                                  "pc_csrf": editor2.csrf_from(body), "return_to": ""})
+    code, url, body = editor2.get("/admin/hinweise")
+    check("Reaktivierter Editor kommt wieder rein", code == 200 and "/admin/login" not in url)
+
+    # Schutzleisten am eigenen Konto
+    admin_user, _ = admin_credentials()
+    admin_id, _ = sql(f"SELECT id FROM pridechecker.pc_users WHERE username='{admin_user}'")
+    code, url, body = browser.post(f"/admin/benutzer/{admin_id}", {
+        "pc_csrf": browser.csrf_from(browser.get(f"/admin/benutzer/{admin_id}")[2]),
+        "role": "editor", "active": "1", "email": "", "new_password": "", "new_password_repeat": "",
+    })
+    check("Eigene Rolle schützt", "eigene Rolle kann nicht geändert" in body)
+    code, url, body = browser.post(f"/admin/benutzer/{admin_id}", {
+        "pc_csrf": browser.csrf_from(browser.get(f"/admin/benutzer/{admin_id}")[2]),
+        "role": "admin", "active": "", "email": "", "new_password": "", "new_password_repeat": "",
+    })
+    check("Selbst-Deaktivierung schützt", "nicht selbst deaktivieren" in body)
+
     print("\n— Web-Installer (Sperrzustand) —")
     code, _, body = browser.get("/install.php")
     check("Installer gesperrt (bereits installiert)", code == 200 and "Bereits installiert" in body)
@@ -548,6 +614,7 @@ def main():
         "DELETE FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E%' OR sender_name='E2E Bot'",
         "DELETE FROM pridechecker.pc_login_attempts WHERE username LIKE 'e2e%' OR username='falsch'",
         "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%' OR name LIKE 'Probe %'",
+        "DELETE FROM pridechecker.pc_users WHERE username LIKE 'e2e%'",
         "DELETE FROM pridechecker.pc_works WHERE title LIKE 'E2E%'",
     ]
     for c in cleanup:

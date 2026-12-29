@@ -13,6 +13,7 @@ $navItems = [
     'werk'         => [pc_t('Werke'), 'admin/werk'],
     'submissions'  => [pc_t('Hinweise & Korrekturen'), 'admin/hinweise'],
     'settings'     => [pc_t('Einstellungen'), 'admin/einstellungen'],
+    'benutzer'     => [pc_t('Benutzer'), 'admin/benutzer'],
     'konto'        => [pc_t('Mein Konto'), 'admin/konto'],
     'legal'        => [pc_t('Rechtliches'), 'admin/rechtliches'],
 ];
@@ -39,7 +40,7 @@ $navItems = [
             <a href="<?= pc_e(pc_lang_switch_url('en')) ?>"<?= PC\I18n::locale() === 'en' ? ' aria-current="true"' : '' ?>>EN</a>
         </nav>
         <div class="admin-user">
-            <span class="role-badge role-<?= pc_e($auth_user['role']) ?>"><?= pc_e(pc_t(['admin' => 'Administrator', 'editor' => 'Redakteur', 'author' => 'Autor'][$auth_user['role']] ?? $auth_user['role'])) ?></span>
+            <span class="role-badge role-<?= pc_e($auth_user['role']) ?>"><?= pc_e(pc_t(['admin' => 'Administrator', 'editor' => 'Redakteur'][$auth_user['role']] ?? $auth_user['role'])) ?></span>
             <span><?= pc_e($auth_user['username']) ?></span>
             <form method="post" action="<?= pc_url('admin/logout') ?>">
                 <?= pc_csrf_field() ?>

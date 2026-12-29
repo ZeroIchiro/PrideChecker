@@ -1,0 +1,50 @@
+<?php
+/** PrideChecker — Benutzer bearbeiten. Variablen: $target, $current, $isSelf */
+?>
+<h1><?= pc_t('Benutzer bearbeiten') ?>: <?= pc_e($target['username']) ?></h1>
+
+<form method="post" action="<?= pc_url('admin/benutzer/' . (int) $target['id']) ?>" class="admin-form narrow">
+    <?= pc_csrf_field() ?>
+
+    <section class="admin-block">
+        <div class="field-row">
+            <div class="field">
+                <label for="u-role"><?= pc_t('Rolle') ?></label>
+                <select id="u-role" name="role">
+                    <option value="editor"<?= $target['role'] === 'editor' ? ' selected' : '' ?>><?= pc_t('Redakteur') ?></option>
+                    <option value="admin"<?= $target['role'] === 'admin' ? ' selected' : '' ?>><?= pc_t('Administrator') ?></option>
+                </select>
+                <?php if ($isSelf): ?><p class="field-help"><?= pc_e(pc_t('Die eigene Rolle kann nicht geändert werden.')) ?></p><?php endif; ?>
+            </div>
+            <div class="field">
+                <label for="u-active"><?= pc_t('Status') ?></label>
+                <label class="check-opt"><input type="checkbox" id="u-active" name="active" value="1"<?= (int) $target['active'] === 1 ? ' checked' : '' ?>><span><?= pc_t('Aktiv (kann sich anmelden)') ?></span></label>
+                <?php if ($isSelf): ?><p class="field-help"><?= pc_e(pc_t('Du kannst dich nicht selbst deaktivieren.')) ?></p><?php endif; ?>
+            </div>
+        </div>
+        <div class="field">
+            <label for="u-email"><?= pc_t('E-Mail (für Passwort-Reset)') ?></label>
+            <input type="email" id="u-email" name="email" maxlength="190" autocomplete="off" value="<?= pc_e($target['email'] ?? '') ?>">
+        </div>
+    </section>
+
+    <section class="admin-block">
+        <h2><?= pc_t('Passwort ändern') ?></h2>
+        <p class="field-help"><?= pc_e(pc_t('Leer lassen, um das aktuelle Passwort zu behalten.')) ?></p>
+        <div class="field-row">
+            <div class="field">
+                <label for="u-new"><?= pc_t('Neues Passwort (mindestens 8 Zeichen)') ?></label>
+                <input type="password" id="u-new" name="new_password" minlength="8" autocomplete="new-password">
+            </div>
+            <div class="field">
+                <label for="u-repeat"><?= pc_t('Neues Passwort (Wiederholung)') ?></label>
+                <input type="password" id="u-repeat" name="new_password_repeat" minlength="8" autocomplete="new-password">
+            </div>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><?= pc_t('Speichern') ?></button>
+        <a class="btn btn-ghost" href="<?= pc_url('admin/benutzer') ?>"><?= pc_t('Zurück zur Übersicht') ?></a>
+    </div>
+</form>

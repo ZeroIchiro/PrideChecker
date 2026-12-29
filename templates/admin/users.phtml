@@ -1,0 +1,69 @@
+<?php
+/** PrideChecker — Benutzerverwaltung. Variablen: $users, $current (Session-Benutzer) */
+?>
+<h1><?= pc_t('Benutzer') ?></h1>
+<p class="muted"><?= pc_e(pc_t('admin.users.help')) ?></p>
+
+<section class="admin-block">
+    <h2><?= pc_t('Neuer Benutzer') ?></h2>
+    <form method="post" action="<?= pc_url('admin/benutzer') ?>" class="admin-form narrow">
+        <?= pc_csrf_field() ?>
+        <div class="field-row">
+            <div class="field">
+                <label for="u-name"><?= pc_t('Benutzername') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
+                <input type="text" id="u-name" name="username" required maxlength="64" autocomplete="off">
+            </div>
+            <div class="field">
+                <label for="u-role"><?= pc_t('Rolle') ?></label>
+                <select id="u-role" name="role">
+                    <option value="editor"><?= pc_t('Redakteur') ?></option>
+                    <option value="admin"><?= pc_t('Administrator') ?></option>
+                </select>
+            </div>
+        </div>
+        <div class="field">
+            <label for="u-email"><?= pc_t('E-Mail (optional)') ?></label>
+            <input type="email" id="u-email" name="email" maxlength="190" autocomplete="off">
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="u-pass"><?= pc_t('Start-Passwort (mindestens 8 Zeichen)') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
+                <input type="password" id="u-pass" name="password" required minlength="8" autocomplete="new-password">
+            </div>
+            <div class="field">
+                <label for="u-repeat"><?= pc_t('Start-Passwort (Wiederholung)') ?> <span class="req"><?= pc_t('Pflichtfeld') ?></span></label>
+                <input type="password" id="u-repeat" name="password_repeat" required minlength="8" autocomplete="new-password">
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><?= pc_t('Anlegen') ?></button>
+        </div>
+    </form>
+</section>
+
+<section class="admin-block">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th><?= pc_t('Benutzername') ?></th>
+                <th><?= pc_t('Rolle') ?></th>
+                <th><?= pc_t('E-Mail') ?></th>
+                <th><?= pc_t('Status') ?></th>
+                <th><?= pc_t('Letzte Anmeldung') ?></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($users as $user): ?>
+                <tr>
+                    <td><?= pc_e($user['username']) ?></td>
+                    <td><?= pc_e(pc_t($user['role'] === 'admin' ? 'Administrator' : 'Redakteur')) ?></td>
+                    <td><?= pc_e($user['email'] !== null && $user['email'] !== '' ? $user['email'] : '—') ?></td>
+                    <td><?php if ((int) $user['active'] === 1): ?><span class="badge badge-status is-published"><?= pc_t('Aktiv') ?></span><?php else: ?><span class="badge badge-status is-draft"><?= pc_t('Gesperrt') ?></span><?php endif; ?></td>
+                    <td><?= !empty($user['last_login_at']) ? pc_e(pc_format_datetime($user['last_login_at'])) : '—' ?></td>
+                    <td><a class="btn btn-ghost" href="<?= pc_url('admin/benutzer/' . (int) $user['id']) ?>"><?= pc_t('Bearbeiten') ?></a></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>

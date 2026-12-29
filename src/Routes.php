@@ -14,6 +14,7 @@ use PC\Admin\CrudController;
 use PC\Admin\DashboardController;
 use PC\Admin\LookupController;
 use PC\Admin\SettingsController;
+use PC\Admin\UserAdminController;
 use PC\Admin\SubmissionAdminController;
 use PC\Controllers\HomeController;
 use PC\Controllers\PersonController;
@@ -57,6 +58,10 @@ final class Routes
             ['GET',  '/admin/einstellungen',      [SettingsController::class, 'form'], null],
             ['POST', '/admin/einstellungen',      [SettingsController::class, 'save'], null],
             ['POST', '/admin/einstellungen/mailtest', [SettingsController::class, 'testMail'], null],
+            ['GET',  '/admin/benutzer',           [UserAdminController::class, 'index'], 'auth'],
+            ['POST', '/admin/benutzer',           [UserAdminController::class, 'create'], 'auth'],
+            ['GET',  '/admin/benutzer/{id}',      [UserAdminController::class, 'editForm'], 'auth'],
+            ['POST', '/admin/benutzer/{id}',      [UserAdminController::class, 'update'], 'auth'],
             ['POST', '/admin/updates/check',      [SettingsController::class, 'runCheck'], 'auth'],
             ['POST', '/admin/updates/apply',      [SettingsController::class, 'applyUpdate'], 'auth'],
             ['POST', '/admin/updates/repairschema', [SettingsController::class, 'repairSchema'], 'auth'],

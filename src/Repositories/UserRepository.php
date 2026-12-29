@@ -46,11 +46,42 @@ final class UserRepository
 
     public static function findById(int $id): ?array
     {
-        return Database::one('SELECT id, username, password_hash, role, email FROM pc_users WHERE id = ?', [$id]);
+        return Database::one('SELECT id, username, password_hash, role, email, active FROM pc_users WHERE id = ?', [$id]);
     }
 
     public static function updateEmail(int $id, string $email): void
     {
         Database::run('UPDATE pc_users SET email = ? WHERE id = ?', [$email, $id]);
+    }
+
+    public static function updateRole(int $id, string $role): void
+    {
+        Database::run('UPDATE pc_users SET role = ? WHERE id = ?', [$role, $id]);
+    }
+
+    public static function setActive(int $id, bool $active): void
+    {
+        Database::run('UPDATE pc_users SET active = ? WHERE id = ?', [$active ? 1 : 0, $id]);
+    }
+
+    public static function countActiveAdmins(): int
+    {
+        return (int) Database::value("SELECT COUNT(*) FROM pc_users WHERE role = 'admin' AND active = 1");
+    }
+
+    /** Alle Konten für die Benutzerverwaltung. */
+    public static function allUsers(): array
+    {
+        return Database::all(
+            'SELECT id, username, role, email, active, created_at, last_login_at FROM pc_users ORDER BY username'
+        );
+    }
+
+    public static function create(string $username, string $password, string $role, string $email): int
+    {
+        return Database::insert(
+            'INSERT INTO pc_users (username, password_hash, role, email) VALUES (?, ?, ?, ?)',
+            [$username, password_hash($password, PASSWORD_DEFAULT), $role, $email !== '' ? $email : null]
+        );
     }
 }
