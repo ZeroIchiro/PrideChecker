@@ -413,8 +413,8 @@ final class CrudController
 
                 case 'stance':
                     $value = trim($raw);
-                    if (!in_array($value, ['anti', 'pro'], true)) {
-                        $errors[$key] = \pc_t(':label: bitte Pro oder Anti wählen.', [':label' => \pc_t($field['label'] ?? $key)]);
+                    if (!array_key_exists($value, \pc_stances())) {
+                        $errors[$key] = \pc_t(':label: Bitte eine Haltung wählen (Pro, Anti, Teils-Teils oder Unbestätigt).', [':label' => \pc_t($field['label'] ?? $key)]);
                     }
                     $data[$key] = $value;
                     break;

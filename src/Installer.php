@@ -153,6 +153,16 @@ final class Installer
         if ($ue === false) {
             $pdo->exec("ALTER TABLE pc_users ADD COLUMN email VARCHAR(190) NULL AFTER role");
         }
+        // 0.4.x: Haltungs-Erweiterung (Teils-Teils, Unbestätigt) — ENUM
+        // erweitern, bestehende Werte bleiben erhalten.
+        $stanceType = (string) (($pdo->query("SHOW COLUMNS FROM pc_persons LIKE 'stance'")->fetch() ?? [])['Type'] ?? '');
+        if ($stanceType !== '' && !str_contains($stanceType, 'mixed')) {
+            $pdo->exec("ALTER TABLE pc_persons MODIFY COLUMN stance ENUM('anti','pro','mixed','unconfirmed') NOT NULL DEFAULT 'anti'");
+        }
+        $subStanceType = (string) (($pdo->query("SHOW COLUMNS FROM pc_submissions LIKE 'stance'")->fetch() ?? [])['Type'] ?? '');
+        if ($subStanceType !== '' && !str_contains($subStanceType, 'mixed')) {
+            $pdo->exec("ALTER TABLE pc_submissions MODIFY COLUMN stance ENUM('anti','pro','mixed','unconfirmed') NULL");
+        }
         $pdo->exec("CREATE TABLE IF NOT EXISTS pc_password_resets (
             id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             user_id    INT UNSIGNED NOT NULL,

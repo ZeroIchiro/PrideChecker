@@ -27,6 +27,8 @@
                 <option value=""><?= pc_t('Alle Haltungen') ?></option>
                 <option value="pro"<?= $filters['stance'] === 'pro' ? ' selected' : '' ?>><?= pc_t('Pro') ?></option>
                 <option value="anti"<?= $filters['stance'] === 'anti' ? ' selected' : '' ?>><?= pc_t('Anti') ?></option>
+                <option value="mixed"<?= $filters['stance'] === 'mixed' ? ' selected' : '' ?>><?= pc_t('Teils-Teils') ?></option>
+                <option value="unconfirmed"<?= $filters['stance'] === 'unconfirmed' ? ' selected' : '' ?>><?= pc_t('Unbestätigt') ?></option>
             </select>
             <button type="submit" class="btn btn-primary"><?= pc_t('Filtern') ?></button>
             <?php if ($filters['q'] !== '' || $filters['field'] !== ''): ?>
@@ -55,7 +57,7 @@
                             <span class="avatar avatar-letter" aria-hidden="true"><?= pc_e(mb_strtoupper(mb_substr($person['name'], 0, 1))) ?></span>
                         <?php endif; ?>
                         <span class="person-name"><?= pc_e($person['name']) ?>
-                            <span class="badge badge-stance badge-stance-<?= pc_e($person['stance']) ?>"><?= pc_t($person['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span></span>
+                            <span class="badge badge-stance badge-stance-<?= pc_e($person['stance']) ?>"><?= pc_t(\pc_stance_label($person['stance'])) ?></span></span>
                         <?php if (!empty($person['stage_name'])): ?>
                             <span class="person-stage"><?= pc_e($person['stage_name']) ?></span>
                         <?php endif; ?>

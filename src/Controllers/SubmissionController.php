@@ -96,7 +96,7 @@ final class SubmissionController
         if ($values['subject_label'] === '') {
             $errors['subject_label'] = pc_t('Bitte gib an, worum es geht (Person, Werk oder ein allgemeines Thema).');
         }
-        if ($subjectType !== 'werk' && !in_array($stance, ['pro', 'anti'], true)) {
+        if ($subjectType !== 'werk' && !array_key_exists($stance, \pc_stances())) {
             $errors['stance'] = pc_t('Bitte wähle die Ausrichtung (Pro oder Anti).');
         }
         if (mb_strlen($values['message']) < 20) {

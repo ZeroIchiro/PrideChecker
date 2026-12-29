@@ -183,7 +183,7 @@ final class Mailer
             $lines = ['Es ist eine neue Meldung eingegangen.', '', 'Art: ' . $kindLabel, 'Typ: ' . $typeLabel,
                 'Betreff: ' . $data['subject_label']];
             if (!empty($data['stance'])) {
-                $lines[] = 'Haltung: ' . mb_strtoupper($data['stance']);
+                $lines[] = 'Haltung: ' . \PC\pc_stance_label((string) $data['stance']);
             }
             if (!empty($data['work_year'])) {
                 $lines[] = 'Jahr: ' . $data['work_year'];

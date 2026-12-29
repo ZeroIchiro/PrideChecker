@@ -107,6 +107,8 @@ $renderPicker = static function (string $lookupType, string $name, array $select
                         <div class="stance-toggle" role="radiogroup" aria-label="<?= pc_e(pc_t($field['label'])) ?>">
                             <label class="stance-opt stance-pro"><input type="radio" name="<?= pc_e($key) ?>" value="pro"<?= ($values[$key] ?? '') === 'pro' ? ' checked' : '' ?>><span><?= pc_t('Pro') ?></span></label>
                             <label class="stance-opt stance-anti"><input type="radio" name="<?= pc_e($key) ?>" value="anti"<?= ($values[$key] ?? '') === 'anti' ? ' checked' : '' ?>><span><?= pc_t('Anti') ?></span></label>
+                            <label class="stance-opt stance-mixed"><input type="radio" name="<?= pc_e($key) ?>" value="mixed"<?= ($values[$key] ?? '') === 'mixed' ? ' checked' : '' ?>><span><?= pc_t('Teils-Teils') ?></span></label>
+                            <label class="stance-opt stance-unconfirmed"><input type="radio" name="<?= pc_e($key) ?>" value="unconfirmed"<?= ($values[$key] ?? '') === 'unconfirmed' ? ' checked' : '' ?>><span><?= pc_t('Unbestätigt') ?></span></label>
                         </div>
                     <?php elseif ($field['type'] === 'multi_field'): ?>
                         <?php $werkFieldSelected = (array) ($values['field_ids'] ?? ($relations['field_ids'] ?? [])); ?>

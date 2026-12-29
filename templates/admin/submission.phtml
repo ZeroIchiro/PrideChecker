@@ -25,7 +25,7 @@ $statusLabels = ['new' => 'Neu', 'in_review' => 'In Prüfung', 'accepted' => 'An
         <section class="side-box">
             <h2><?= pc_t('Meta') ?></h2>
             <ul class="meta-list">
-                <li><?= pc_t('Ausrichtung') ?>: <?php if (!empty($submission['stance'])): ?><span class="badge badge-stance badge-stance-<?= pc_e($submission['stance']) ?>"><?= pc_t($submission['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span><?php else: ?>—<?php endif; ?></li>
+                <li><?= pc_t('Ausrichtung') ?>: <?php if (!empty($submission['stance'])): ?><span class="badge badge-stance badge-stance-<?= pc_e($submission['stance']) ?>"><?= pc_t(\pc_stance_label($submission['stance'])) ?></span><?php else: ?>—<?php endif; ?></li>
                 <li><?= pc_t('Eingegangen:') ?> <?= pc_e(pc_format_datetime($submission['created_at'])) ?></li>
                 <li><?= pc_t('Name:') ?> <?= $submission['sender_name'] !== null && $submission['sender_name'] !== '' ? pc_e($submission['sender_name']) : pc_t('— (optional nicht angegeben)') ?></li>
                 <li><?= pc_t('E-Mail:') ?> <?= $submission['sender_email'] !== null && $submission['sender_email'] !== '' ? pc_e($submission['sender_email']) : pc_t('— (optional nicht angegeben)') ?></li>

@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS pc_persons (
     slug             VARCHAR(190) NOT NULL,
     name             VARCHAR(190) NOT NULL,
     stage_name       VARCHAR(190) NULL,
-    stance           ENUM('anti','pro') NOT NULL DEFAULT 'anti',
+    stance           ENUM('anti','pro','mixed','unconfirmed') NOT NULL DEFAULT 'anti',
     description      TEXT NULL,
     works            TEXT NULL,
     image_url        VARCHAR(1000) NULL,
@@ -142,7 +142,7 @@ CREATE TABLE IF NOT EXISTS pc_work_persons (
 CREATE TABLE IF NOT EXISTS pc_submissions (
     id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     kind          ENUM('hint','correction') NOT NULL,
-    stance        ENUM('anti','pro') NULL,
+    stance        ENUM('anti','pro','mixed','unconfirmed') NULL,
     subject_type  ENUM('person','werk','general') NOT NULL DEFAULT 'general',
     subject_label VARCHAR(255) NOT NULL,
     subject_id    BIGINT UNSIGNED NULL,

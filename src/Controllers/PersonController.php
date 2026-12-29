@@ -17,7 +17,7 @@ final class PersonController
         $filters = [
             'q'      => (string) ($_GET['q'] ?? ''),
             'field'  => (string) ($_GET['feld'] ?? ''),
-            'stance' => in_array($_GET['haltung'] ?? '', ['pro', 'anti'], true) ? (string) $_GET['haltung'] : '',
+            'stance' => array_key_exists((string) ($_GET['haltung'] ?? ''), \pc_stances()) ? (string) $_GET['haltung'] : '',
         ];
 
         $page = max(1, (int) ($_GET['seite'] ?? 1));

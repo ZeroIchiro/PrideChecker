@@ -24,6 +24,8 @@ $hasQuery = trim($query['q']) !== '' || $query['field'] !== '' || $query['stance
                 <option value=""><?= pc_t('Alle Haltungen') ?></option>
                 <option value="pro"<?= $query['stance'] === 'pro' ? ' selected' : '' ?>><?= pc_t('Pro') ?></option>
                 <option value="anti"<?= $query['stance'] === 'anti' ? ' selected' : '' ?>><?= pc_t('Anti') ?></option>
+                <option value="mixed"<?= $query['stance'] === 'mixed' ? ' selected' : '' ?>><?= pc_t('Teils-Teils') ?></option>
+                <option value="unconfirmed"<?= $query['stance'] === 'unconfirmed' ? ' selected' : '' ?>><?= pc_t('Unbestätigt') ?></option>
             </select>
             <button type="submit" class="btn btn-primary"><?= pc_t('Suchen') ?></button>
         </form>

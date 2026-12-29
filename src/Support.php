@@ -196,6 +196,23 @@ function pc_ip_hash(): string
     return hash('sha256', $salt . '|' . ($_SERVER['REMOTE_ADDR'] ?? 'cli'));
 }
 
+/** Gültige Haltungen (Wert => Anzeige-Label). */
+function pc_stances(): array
+{
+    return [
+        'pro'         => 'Pro',
+        'anti'        => 'Anti',
+        'mixed'       => 'Teils-Teils',
+        'unconfirmed' => 'Unbestätigt',
+    ];
+}
+
+/** Anzeige-Label einer Haltung (leer bei unbekannt/leer). */
+function pc_stance_label(?string $stance): string
+{
+    return pc_stances()[(string) $stance] ?? '';
+}
+
 /* ---------- Bezeichnungen ---------- */
 
 function pc_status_label(string $status): string

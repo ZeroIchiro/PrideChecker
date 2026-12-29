@@ -91,7 +91,7 @@ def main():
         "DELETE FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E%' OR sender_name='E2E Bot'",
         "DELETE FROM pridechecker.pc_password_resets",
         "DELETE FROM pridechecker.pc_login_attempts",
-        "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%'",
+        "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%' OR name LIKE 'Probe %'",
         "DELETE FROM pridechecker.pc_works WHERE title LIKE 'E2E%'",
     ]:
         sql(c)
@@ -212,6 +212,23 @@ def main():
     check("XSS escaped (kein rohes <script>)", "<script>alert(1)" not in body and "&lt;script&gt;" in body)
     check("Haltungs-Badge Pro (grün) sichtbar", "badge-stance-pro" in body and ">Pro</span>" in body)
     check("Quelle am Profil (Primärquelle)", "E2E-Testquelle" in body and "Primärquelle" in body)
+
+    print("\n— Haltungen: Teils-Teils + Unbestätigt —")
+    sql("INSERT INTO pridechecker.pc_persons (name, slug, stance, review_status, last_reviewed_at) VALUES "
+        "('Probe Mixed Haltung','probe-mixed-haltung','mixed','published',NOW()), "
+        "('Probe Unconfirmed Haltung','probe-unconfirmed-haltung','unconfirmed','published',NOW())")
+    code, _, body = browser.get("/person/probe-mixed-haltung")
+    check("Badge Teils-Teils (gelb)", "badge-stance-mixed" in body and ">Teils-Teils</span>" in body)
+    code, _, body = browser.get("/person/probe-unconfirmed-haltung")
+    check("Badge Unbestätigt (grau)", "badge-stance-unconfirmed" in body and ">Unbestätigt</span>" in body)
+    code, _, body = browser.get("/datenbank?haltung=mixed")
+    check("Filter Haltung=mixed listet die Person", "Probe Mixed Haltung" in body)
+    code, _, body = browser.get("/datenbank?haltung=pro")
+    check("Filter Haltung=pro listet sie NICHT", "Probe Mixed Haltung" not in body)
+    code, _, body = browser.get("/hinweis-einreichen")
+    check("Öffentliches Formular: 4 Haltungen", 'value="mixed"' in body and 'value="unconfirmed"' in body)
+    code, _, body = browser.get(f"/admin/person/{person_id}")
+    check("Admin-Formular: 4 Haltungen", 'value="mixed"' in body and 'value="unconfirmed"' in body)
 
     print("\n— CRUD: Werk + Verknüpfung —")
     code, _, formHtml = browser.get("/admin/werk/neu")
@@ -504,7 +521,7 @@ def main():
     cleanup = [
         "DELETE FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E%' OR sender_name='E2E Bot'",
         "DELETE FROM pridechecker.pc_login_attempts WHERE username LIKE 'e2e%' OR username='falsch'",
-        "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%'",
+        "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%' OR name LIKE 'Probe %'",
         "DELETE FROM pridechecker.pc_works WHERE title LIKE 'E2E%'",
     ]
     for c in cleanup:

@@ -19,6 +19,8 @@ $statusLabels = ['new' => pc_t('Neu'), 'in_review' => pc_t('In Prüfung'), 'acce
         <option value=""><?= pc_t('Alle Haltungen') ?></option>
         <option value="pro"<?= $filters['stance'] === 'pro' ? ' selected' : '' ?>><?= pc_t('Pro') ?></option>
         <option value="anti"<?= $filters['stance'] === 'anti' ? ' selected' : '' ?>><?= pc_t('Anti') ?></option>
+        <option value="mixed"<?= $filters['stance'] === 'mixed' ? ' selected' : '' ?>><?= pc_t('Teils-Teils') ?></option>
+        <option value="unconfirmed"<?= $filters['stance'] === 'unconfirmed' ? ' selected' : '' ?>><?= pc_t('Unbestätigt') ?></option>
     </select>
     <label class="visually-hidden" for="sub-status">Status</label>
     <select id="sub-status" name="status">
@@ -45,7 +47,7 @@ $statusLabels = ['new' => pc_t('Neu'), 'in_review' => pc_t('In Prüfung'), 'acce
             <?php foreach ($result['items'] as $s): ?>
                 <tr>
                     <td><?= (int) $s['id'] ?></td>
-                    <td><?= pc_e(pc_t($s['kind'] === 'hint' ? 'Hinweis' : 'Korrektur')) ?><?php if (!empty($s['stance'])): ?> <span class="badge badge-stance badge-stance-<?= pc_e($s['stance']) ?>"><?= pc_t($s['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span><?php endif; ?></td>
+                    <td><?= pc_e(pc_t($s['kind'] === 'hint' ? 'Hinweis' : 'Korrektur')) ?><?php if (!empty($s['stance'])): ?> <span class="badge badge-stance badge-stance-<?= pc_e($s['stance']) ?>"><?= pc_t(\pc_stance_label($s['stance'])) ?></span><?php endif; ?></td>
                     <td class="cell-title"><a href="<?= pc_url('admin/hinweise/' . (int) $s['id']) ?>"><?= pc_e(\PC\Validator::text($s['subject_label'], 80)) ?></a></td>
                     <td><span class="badge badge-status <?= pc_e($s['status'] === 'new' ? 'is-review' : '') ?>"><?= pc_e($statusLabels[$s['status']] ?? $s['status']) ?></span></td>
                     <td><?= pc_e(pc_format_datetime($s['created_at'])) ?></td>

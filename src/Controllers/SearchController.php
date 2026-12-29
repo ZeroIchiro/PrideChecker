@@ -115,7 +115,7 @@ final class SearchController
         }
 
         $stance = trim((string) ($_GET['haltung'] ?? ''));
-        if (!in_array($stance, ['pro', 'anti'], true)) {
+        if (!array_key_exists($stance, \pc_stances())) {
             $stance = '';
         }
 

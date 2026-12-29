@@ -99,6 +99,8 @@ $fieldSlugs = (array) ($values['field_slugs'] ?? []);
                     <div class="stance-toggle">
                         <label class="stance-opt stance-pro"><input type="radio" name="stance" value="pro"<?= $values['stance'] === 'pro' ? ' checked' : '' ?> required><span><?= pc_t('Pro') ?></span></label>
                         <label class="stance-opt stance-anti"><input type="radio" name="stance" value="anti"<?= $values['stance'] === 'anti' ? ' checked' : '' ?> required><span><?= pc_t('Anti') ?></span></label>
+                        <label class="stance-opt stance-mixed"><input type="radio" name="stance" value="mixed"<?= $values['stance'] === 'mixed' ? ' checked' : '' ?> required><span><?= pc_t('Teils-Teils') ?></span></label>
+                        <label class="stance-opt stance-unconfirmed"><input type="radio" name="stance" value="unconfirmed"<?= $values['stance'] === 'unconfirmed' ? ' checked' : '' ?> required><span><?= pc_t('Unbestätigt') ?></span></label>
                     </div>
                     <p class="field-help"><?= pc_e(pc_t('submission.stance.help')) ?></p>
                     <?php if (!empty($errors['stance'])): ?><p class="field-error"><?= pc_e($errors['stance']) ?></p><?php endif; ?>

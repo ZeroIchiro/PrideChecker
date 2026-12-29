@@ -32,6 +32,8 @@ $baseQuery = array_filter([
             <option value=""><?= pc_t('Alle Haltungen') ?></option>
             <option value="pro"<?= ($filters['haltung'] ?? '') === 'pro' ? ' selected' : '' ?>><?= pc_t('Pro') ?></option>
             <option value="anti"<?= ($filters['haltung'] ?? '') === 'anti' ? ' selected' : '' ?>><?= pc_t('Anti') ?></option>
+            <option value="mixed"<?= ($filters['haltung'] ?? '') === 'mixed' ? ' selected' : '' ?>><?= pc_t('Teils-Teils') ?></option>
+            <option value="unconfirmed"<?= ($filters['haltung'] ?? '') === 'unconfirmed' ? ' selected' : '' ?>><?= pc_t('Unbestätigt') ?></option>
         </select>
     <?php endif; ?>
 
@@ -75,7 +77,7 @@ $baseQuery = array_filter([
                             <?php if (!empty($row['year'])): ?> · <?= (int) $row['year'] ?><?php endif; ?>
                         <?php endif; ?>
                     </td>
-                    <td><?php if ($type === 'person'): ?><span class="badge badge-stance badge-stance-<?= pc_e($row['stance']) ?>"><?= pc_t($row['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span><?php else: ?>—<?php endif; ?></td>
+                    <td><?php if ($type === 'person'): ?><span class="badge badge-stance badge-stance-<?= pc_e($row['stance']) ?>"><?= pc_t(\pc_stance_label($row['stance'])) ?></span><?php else: ?>—<?php endif; ?></td>
                     <td><span class="badge badge-status <?= pc_e(pc_status_class($row['review_status'])) ?>"><?= pc_e(pc_status_label($row['review_status'])) ?></span></td>
                     <td><?= pc_e(pc_format_datetime($row['updated_at'])) ?></td>
                     <td class="col-actions">

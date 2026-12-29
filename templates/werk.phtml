@@ -64,7 +64,7 @@ $correctUrl = pc_url('korrektur-melden?betreff=' . rawurlencode($werk['title']))
                         <li>
                             <a href="<?= pc_url('person/' . rawurlencode($p['slug'])) ?>">
                                 <?= pc_e($p['name']) ?>
-                                <span class="badge badge-stance badge-stance-<?= pc_e($p['stance']) ?>"><?= pc_t($p['stance'] === 'pro' ? 'Pro' : 'Anti') ?></span>
+                                <span class="badge badge-stance badge-stance-<?= pc_e($p['stance']) ?>"><?= pc_t(\pc_stance_label($p['stance'])) ?></span>
                             </a>
                             <?php if (!empty($p['role'])): ?>
                                 <span class="rel-kind"><?= pc_e($p['role']) ?></span>
