@@ -388,6 +388,11 @@ def main():
         })
     count, _ = sql("SELECT COUNT(*) FROM pridechecker.pc_login_attempts WHERE username='e2e-sperr-test'")
     check("5 Fehlversuche protokolliert", count == "5", f"(got {count})")
+    code, _, body = browser3.post("/admin/login", {
+        "username": "e2e-sperr-test", "password": "falsch",
+        "pc_csrf": browser3.csrf_from(browser3.get("/admin/login")[2]),
+    })
+    check("6. Versuch zeigt expliziten Sperr-Hinweis", "Zu viele Fehlversuche" in body)
 
     print("\n— Web-Installer (Sperrzustand) —")
     code, _, body = browser.get("/install.php")

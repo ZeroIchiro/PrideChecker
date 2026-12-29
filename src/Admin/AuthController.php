@@ -45,9 +45,14 @@ final class AuthController
         }
 
         if (!Auth::attempt($username, $password)) {
+            // Gesperrt (zu viele Fehlversuche)? Bewusst VOR dem generischen
+            // Text unterscheidbar machen — sonst retryt man ins Leere.
+            $locked = $username !== '' && !\PC\RateLimiter::allowLogin(\pc_ip_hash(), $username);
             // Einheitliche Meldung — kein Rückschluss auf existierende Konten.
             pc_render('admin/login', [
-                'error'     => pc_t('Anmeldung fehlgeschlagen. Konto oder Passwort prüfen; bei wiederholten Fehlversuchen wird der Zugang vorübergehend gesperrt.'),
+                'error'     => $locked
+                    ? pc_t('Zu viele Fehlversuche: Der Zugang ist vorübergehend gesperrt. Bitte in 15 Minuten erneut versuchen.')
+                    : pc_t('Anmeldung fehlgeschlagen. Konto oder Passwort prüfen; bei wiederholten Fehlversuchen wird der Zugang vorübergehend gesperrt.'),
                 'return_to' => $returnTo,
             ], pc_t('Redaktion — Anmeldung'), ['layout' => 'admin/layout', 'nav' => '']);
             return;
