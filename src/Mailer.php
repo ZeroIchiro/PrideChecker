@@ -3,53 +3,70 @@ declare(strict_types=1);
 /**
  * PrideChecker — Minimaler SMTP-Versand (STARTTLS + AUTH LOGIN).
  *
- * Konfiguration in config/config.php:
- *   'mail' => [
- *       'host' => 'smtp.example.org',   // leer = kein Versand
- *       'port' => 587,
- *       'user' => 'benutzer',
- *       'pass' => 'geheim',
- *       'from' => 'pridechecker@example.org',
- *   ],
+ * Konfiguration, in dieser Reihenfolge:
+ *   1. Admin „Einstellungen → E-Mail-Versand" (pc_settings: mail_host,
+ *      mail_port, mail_user, mail_pass, mail_from)
+ *   2. Fallback: 'mail'-Block in config/config.php
  * Bewusst ohne Bibliotheken: Nur was für Hinweis-Benachrichtigungen und
- * Passwort-Resets nötig ist. Fehler scheitern still (false) — Meldungen
+ * Passwort-Resets nötig ist. Versandfehler scheitern still — Meldungen
  * sind bereits gespeichert, bevor der Versand versucht wird.
  */
 
 namespace PC;
 
+use PC\Repositories\SettingRepository;
+
 final class Mailer
 {
-    public static function configured(): bool
+    /** Effektive Konfiguration: GUI-Einstellungen überschreiben config.php. */
+    private static function config(): array
     {
         $config = PC_CONFIG['mail'] ?? [];
-        return is_array($config) && ($config['host'] ?? '') !== '';
+        if (!is_array($config)) {
+            $config = [];
+        }
+        foreach (['host', 'port', 'user', 'pass', 'from'] as $key) {
+            $value = SettingRepository::get('mail_' . $key);
+            if ($value !== '') {
+                $config[$key] = $value;
+            }
+        }
+        return $config;
     }
 
-    /** Sendet eine Text-Mail (UTF-8, quoted-printable). */
-    public static function send(string $to, string $subject, string $body): bool
+    public static function configured(): bool
     {
-        if (!self::configured()) {
-            return false;
+        return (self::config()['host'] ?? '') !== '';
+    }
+
+    /**
+     * Sendet eine Text-Mail (UTF-8, quoted-printable).
+     * true = gesendet; string = verständliche Fehlerursache.
+     */
+    public static function send(string $to, string $subject, string $body): true|string
+    {
+        $config = self::config();
+        $host = (string) ($config['host'] ?? '');
+        if ($host === '') {
+            return 'Kein SMTP-Host konfiguriert.';
         }
-        $config = PC_CONFIG['mail'];
-        $host = (string) $config['host'];
         $port = (int) ($config['port'] ?? 587);
         $from = (string) ($config['from'] ?? '');
-        if ($from === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
-            return false;
+        if ($from === '' || !filter_var($from, FILTER_VALIDATE_EMAIL)) {
+            return 'Keine gültige Absenderadresse (From) konfiguriert.';
+        }
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            return 'Ungültige Ziel-Adresse.';
         }
 
         $socket = @fsockopen($host, $port, $errno, $errstr, 15);
         if ($socket === false) {
-            return false;
+            return 'Verbindung zu ' . $host . ':' . $port
+                . ' fehlgeschlagen (' . ($errstr !== '' ? $errstr : 'Zeitüberschreitung') . ').';
         }
         stream_set_timeout($socket, 15);
 
-        $fail = static function () use ($socket): bool {
-            fclose($socket);
-            return false;
-        };
+        $code = static fn (string $response): int => (int) substr($response, 0, 3);
         $read = static function () use ($socket): string {
             $data = '';
             while (($line = fgets($socket, 1024)) !== false) {
@@ -60,50 +77,62 @@ final class Mailer
             }
             return $data;
         };
-        $command = static function (string $line, array $expect) use ($socket, $read, $fail): ?string {
+        $command = static function (string $line) use ($socket, $read): string {
             fwrite($socket, $line . "\r\n");
-            $response = $read();
-            if (!in_array((int) substr($response, 0, 3), $expect, true)) {
-                return null;
-            }
-            return $response;
+            return $read();
         };
 
-        $ehloHost = (string) ($_SERVER['SERVER_NAME'] ?? 'localhost');
         $greeting = $read();
-        if ((int) substr($greeting, 0, 3) !== 220) {
-            return $fail();
+        if ($code($greeting) !== 220) {
+            fclose($socket);
+            return 'Server antwortet nicht korrekt (SMTP 220 erwartet).';
         }
-        $firstEhlo = $command('EHLO ' . $ehloHost, [250]);
-        if ($firstEhlo === null || !str_contains($firstEhlo, 'STARTTLS')) {
-            return $fail();
+        $ehloHost = (string) ($_SERVER['SERVER_NAME'] ?? 'localhost');
+        $first = $command('EHLO ' . $ehloHost);
+        if ($code($first) !== 250) {
+            fclose($socket);
+            return 'SMTP-Begrüßung (EHLO) abgelehnt.';
         }
-        if ($command('STARTTLS', [220]) === null) {
-            return $fail();
+        if (!str_contains($first, 'STARTTLS')) {
+            fclose($socket);
+            return 'Server bietet kein STARTTLS an — unverschlüsselter Versand wurde abgebrochen.';
+        }
+        if ($code($command('STARTTLS')) !== 220) {
+            fclose($socket);
+            return 'STARTTLS konnte nicht aktiviert werden.';
         }
         if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
-            return $fail();
+            fclose($socket);
+            return 'TLS-Handshake fehlgeschlagen (Zertifikat oder Protokoll).';
         }
-        if ($command('EHLO ' . $ehloHost, [250]) === null) {
-            return $fail();
+        if ($code($command('EHLO ' . $ehloHost)) !== 250) {
+            fclose($socket);
+            return 'SMTP-Begrüßung nach TLS abgelehnt.';
         }
-        if ($command('AUTH LOGIN', [334]) === null) {
-            return $fail();
+        if ($code($command('AUTH LOGIN')) !== 334) {
+            fclose($socket);
+            return 'Server unterstützt keine SMTP-Anmeldung (AUTH LOGIN).';
         }
-        if ($command(base64_encode((string) ($config['user'] ?? '')), [334]) === null) {
-            return $fail();
+        if ($code($command(base64_encode((string) ($config['user'] ?? '')))) !== 334) {
+            fclose($socket);
+            return 'SMTP-Anmeldung fehlgeschlagen (Benutzername abgelehnt).';
         }
-        if ($command(base64_encode((string) ($config['pass'] ?? '')), [235]) === null) {
-            return $fail();
+        if ($code($command(base64_encode((string) ($config['pass'] ?? '')))) !== 235) {
+            fclose($socket);
+            return 'SMTP-Anmeldung fehlgeschlagen (Benutzer oder Passwort falsch).';
         }
-        if ($command('MAIL FROM:<' . $from . '>', [250]) === null) {
-            return $fail();
+        if ($code($command('MAIL FROM:<' . $from . '>')) !== 250) {
+            fclose($socket);
+            return 'Absenderadresse wurde vom Server abgelehnt (MAIL FROM).';
         }
-        if ($command('RCPT TO:<' . $to . '>', [250, 251]) === null) {
-            return $fail();
+        $rcpt = $command('RCPT TO:<' . $to . '>');
+        if (!in_array($code($rcpt), [250, 251], true)) {
+            fclose($socket);
+            return 'Ziel-Adresse wurde vom Server abgelehnt (RCPT TO).';
         }
-        if ($command('DATA', [354]) === null) {
-            return $fail();
+        if ($code($command('DATA')) !== 354) {
+            fclose($socket);
+            return 'Server lehnt die Datenphase ab (DATA).';
         }
 
         $text = 'From: ' . $from . "\r\n"
@@ -117,12 +146,24 @@ final class Mailer
 
         fwrite($socket, $text . "\r\n.\r\n");
         $response = $read();
-        if ((int) substr($response, 0, 3) !== 250) {
-            return $fail();
+        if ($code($response) !== 250) {
+            fclose($socket);
+            return 'Nachricht wurde vom Server abgelehnt (Endantwort ' . substr($response, 0, 3) . ').';
         }
-        $command('QUIT', [221]);
+        $command('QUIT');
         fclose($socket);
         return true;
+    }
+
+    /** Testmail aus der Einstellungsseite (true oder Fehlerursache). */
+    public static function sendTest(string $to): true|string
+    {
+        return self::send(
+            $to,
+            'PrideChecker — Testmail',
+            "Dies ist eine Testmail aus den PrideChecker-Einstellungen.\r\n\r\n"
+            . 'Wenn diese Mail ankommt, ist der Mailversand korrekt konfiguriert.'
+        );
     }
 
     /** Benachrichtigung über eine neue Meldung (scheitert still). */

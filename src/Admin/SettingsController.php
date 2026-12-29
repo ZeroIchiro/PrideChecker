@@ -28,6 +28,13 @@ final class SettingsController
                 'items_per_page'   => SettingRepository::itemsPerPage(),
                 'search_min_chars' => SettingRepository::searchMinChars(),
             ],
+            'mail' => [
+                'host'     => SettingRepository::get('mail_host'),
+                'port'     => SettingRepository::get('mail_port') !== '' ? SettingRepository::get('mail_port') : '587',
+                'user'     => SettingRepository::get('mail_user'),
+                'from'     => SettingRepository::get('mail_from'),
+                'has_pass' => SettingRepository::get('mail_pass') !== '',
+            ],
             'update' => [
                 'channel'     => SettingRepository::get('update_channel', 'release'),
                 'auto'        => SettingRepository::get('update_auto', '1') === '1',
@@ -74,6 +81,16 @@ final class SettingsController
         $giteaRepo = Validator::text((string) ($_POST['update_gitea_repo'] ?? ''), 190);
         $giteaUrl = trim((string) ($_POST['update_gitea_url'] ?? ''));
 
+        // Mail-Konfiguration (GUI) — Passwort write-only: nur überschreiben,
+        // wenn ein neues eingetragen wurde.
+        $mailHost = Validator::text((string) ($_POST['mail_host'] ?? ''), 190);
+        $mailPortRaw = trim((string) ($_POST['mail_port'] ?? ''));
+        $mailPort = $mailPortRaw !== '' ? Validator::int($mailPortRaw) : null;
+        $mailUser = Validator::text((string) ($_POST['mail_user'] ?? ''), 190);
+        $mailPass = (string) ($_POST['mail_pass'] ?? '');
+        $mailFromRaw = trim((string) ($_POST['mail_from'] ?? ''));
+        $mailFrom = $mailFromRaw !== '' ? Validator::email($mailFromRaw) : '';
+
         $repoPattern = '~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~';
         if ($githubRepo !== '' && preg_match($repoPattern, $githubRepo) !== 1) {
             $errors[] = pc_t('GitHub-Repository muss im Format Besitzer/Repository angegeben werden.');
@@ -88,6 +105,12 @@ final class SettingsController
             } else {
                 $giteaUrl = rtrim($validatedUrl, '/');
             }
+        }
+        if ($mailPortRaw !== '' && ($mailPort === null || $mailPort < 1 || $mailPort > 65535)) {
+            $errors[] = pc_t('Mail-Port muss zwischen 1 und 65535 liegen.');
+        }
+        if ($mailFromRaw !== '' && $mailFrom === null) {
+            $errors[] = pc_t('Absenderadresse (From) sieht nicht gültig aus.');
         }
 
         if ($errors !== []) {
@@ -106,9 +129,43 @@ final class SettingsController
         SettingRepository::set('update_github_repo', $githubRepo);
         SettingRepository::set('update_gitea_url', $giteaUrl);
         SettingRepository::set('update_gitea_repo', $giteaRepo);
+        SettingRepository::set('mail_host', $mailHost);
+        SettingRepository::set('mail_port', $mailPort !== null ? (string) $mailPort : '');
+        SettingRepository::set('mail_user', $mailUser);
+        if ($mailPass !== '') {
+            SettingRepository::set('mail_pass', $mailPass);
+        }
+        SettingRepository::set('mail_from', (string) ($mailFrom ?? ''));
 
         Flash::set('ok', pc_t('Einstellungen gespeichert.'));
         pc_redirect('admin/einstellungen');
+    }
+
+    /** Testmail aus der Einstellungsseite (nur Administrator). */
+    public function testMail(array $params = []): void
+    {
+        if (!Auth::can('manage')) {
+            Flash::set('error', pc_t('Einstellungen sind der Administrator-Rolle vorbehalten.'));
+            \pc_redirect('admin');
+        }
+
+        $to = Validator::email((string) ($_POST['mail_test_to'] ?? ''));
+        if ($to === null) {
+            Flash::set('error', pc_t('Bitte eine gültige Ziel-Adresse für die Testmail angeben.'));
+            \pc_redirect('admin/einstellungen');
+        }
+        if (!\PC\Mailer::configured()) {
+            Flash::set('error', pc_t('Mail ist nicht konfiguriert: Kein SMTP-Host gesetzt.'));
+            \pc_redirect('admin/einstellungen');
+        }
+
+        $result = \PC\Mailer::sendTest($to);
+        if ($result === true) {
+            Flash::set('ok', pc_t('Testmail gesendet an :to', [':to' => $to]));
+        } else {
+            Flash::set('error', pc_t('Testmail fehlgeschlagen: :error', [':error' => $result]));
+        }
+        \pc_redirect('admin/einstellungen');
     }
 
     /** Live-Update-Prüfung aus der Einstellungsseite (nur Administrator). */

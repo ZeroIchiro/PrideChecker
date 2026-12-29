@@ -90,7 +90,7 @@ def main():
     for c in [
         "DELETE FROM pridechecker.pc_submissions WHERE subject_label LIKE 'E2E%' OR sender_name='E2E Bot'",
         "DELETE FROM pridechecker.pc_password_resets",
-        "DELETE FROM pridechecker.pc_login_attempts WHERE username LIKE 'e2e%'",
+        "DELETE FROM pridechecker.pc_login_attempts",
         "DELETE FROM pridechecker.pc_persons WHERE name LIKE 'E2E%'",
         "DELETE FROM pridechecker.pc_works WHERE title LIKE 'E2E%'",
     ]:
@@ -393,6 +393,47 @@ def main():
         "pc_csrf": browser3.csrf_from(browser3.get("/admin/login")[2]),
     })
     check("6. Versuch zeigt expliziten Sperr-Hinweis", "Zu viele Fehlversuche" in body)
+
+    print("\n— Mail-Konfiguration (GUI) + Testmail —")
+    # Der Sperrschutz-Test hat den Hauptbrowser abgemeldet — neu anmelden.
+    user, password = admin_credentials()
+    code, _, body = browser.get("/admin/login")
+    browser.post("/admin/login", {
+        "username": user, "password": password,
+        "pc_csrf": browser.csrf_from(body), "return_to": "",
+    })
+    old_email, _ = sql("SELECT IFNULL((SELECT value FROM pridechecker.pc_settings WHERE name='contact_email'),'')")
+    code, _, body = browser.get("/admin/einstellungen")
+    check("Einstellungen zeigen Mail-Sektion", code == 200 and "SMTP-Host" in body and "Testmail senden" in body)
+    code, url, body = browser.post("/admin/einstellungen", {
+        "pc_csrf": browser.csrf_from(browser.get("/admin/einstellungen")[2]),
+        "site_name": "PrideChecker", "slogan": "Their words. Their actions. The facts.",
+        "contact_email": "e2e@example.org", "items_per_page": "20", "search_min_chars": "2",
+        "update_channel": "release", "update_auto": "1", "update_auto_dev": "0",
+        "update_github_repo": "ZeroIchiro/pridechecker",
+        "update_gitea_url": "http://192.168.1.2:3001", "update_gitea_repo": "RaineSchroeder/PrideChecker",
+        "mail_host": "127.0.0.1", "mail_port": "1", "mail_user": "e2e", "mail_pass": "e2e-geheim",
+        "mail_from": "e2e@example.org",
+    })
+    check("Einstellungen mit Mail-Block gespeichert", "Einstellungen gespeichert" in body)
+    host_, _ = sql("SELECT value FROM pridechecker.pc_settings WHERE name='mail_host'")
+    check("mail_host in DB", host_ == "127.0.0.1", f"(got {host_})")
+    code, _, body = browser.get("/admin/einstellungen")
+    mpass = re.search(r'.{80}name="mail_pass".{120}', body, re.S)
+    check("SMTP-Passwort write-only", "e2e-geheim" not in body and "Passwort ist gespeichert" in body,
+          f"(geheim sichtbar: {'e2e-geheim' in body}; Hinweis da: {'Passwort ist gespeichert' in body}; Ausschnitt: {mpass.group(0) if mpass else '—'})")
+    code, url, body = browser.post("/admin/einstellungen/mailtest", {
+        "pc_csrf": browser.csrf_from(browser.get("/admin/einstellungen")[2]),
+        "mail_test_to": "e2e@example.org",
+    })
+    mflash = re.search(r'flash[^>]*>([^<]{0,160})', body)
+    check("Testmail meldet Fehlerursache (Port 1)", "Testmail fehlgeschlagen" in body and "Verbindung" in body,
+          f"(URL: {url}; Flash: {mflash.group(1) if mflash else 'keins'})")
+    sql("UPDATE pridechecker.pc_settings SET value='" + old_email + "' WHERE name='contact_email'")
+    sql("DELETE FROM pridechecker.pc_settings WHERE name LIKE 'mail_%'")
+    code, _, body = browser.get("/admin/einstellungen")
+    check("Mail-Felder nach Bereinigung leer", 'name="mail_host" value=""' in body and "Noch kein Passwort gespeichert" in body,
+          f"(host-leer: {'name=\"mail_host\" value=\"\"' in body}; Hinweis da: {'Noch kein Passwort gespeichert' in body})")
 
     print("\n— Web-Installer (Sperrzustand) —")
     code, _, body = browser.get("/install.php")
