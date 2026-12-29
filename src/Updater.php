@@ -249,6 +249,26 @@ final class Updater
         Installer::seedDefaults($this->pdo);
     }
 
+    /**
+     * Altlasten entfernen: Top-Level-Pfade, die frühere Pakete noch mitbrachten
+     * (0.3.2-ZIP: docs/, tests/, README.md), die aktuelle Paketierung aber nicht
+     * mehr enthält. Innerhalb der getauschten Ordner überlebt nichts — hier geht
+     * es nur um die Pfade außerhalb der Swap-Liste.
+     */
+    private const OBSOLETE_PATHS = ['docs', 'tests', 'README.md'];
+
+    private function removeObsoletePaths(): void
+    {
+        foreach (self::OBSOLETE_PATHS as $path) {
+            $full = PC_ROOT . '/' . $path;
+            if (is_dir($full)) {
+                $this->rrmdir($full);
+            } elseif (is_file($full)) {
+                @unlink($full);
+            }
+        }
+    }
+
     /* ---------- Internas ---------------------------------------------------- */
 
     private function setting(string $key, string $default = ''): string
@@ -427,6 +447,10 @@ final class Updater
             $this->rrmdir($stale);
             $this->rrmdir($newDir);
         }
+
+        // Altlasten früherer Pakete entfernen (z. B. docs/, tests/, README.md
+        // aus 0.3.2-ZIPs, die manuell entpackt wurden).
+        $this->removeObsoletePaths();
 
         // Ältere Backups aufräumen (neuestes behalten).
         $backups = glob($workDir . '/backup-*') ?: [];
